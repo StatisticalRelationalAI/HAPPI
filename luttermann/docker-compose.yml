@@ -1,0 +1,17 @@
+services:
+  epsilon_cp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - H_UID=1000
+        - H_GID=1000
+    container_name: epsilon_cp
+    tty: true
+    volumes:
+      - ./instances/:/home/user/instances/
+      - ./results/:/home/user/results/
+      - ./src/:/home/user/src/
+      - ./Manifest.toml:/home/user/Manifest.toml
+      - ./Project.toml:/home/user/Project.toml
+    entrypoint: /bin/bash
