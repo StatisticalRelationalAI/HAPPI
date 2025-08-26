@@ -19,7 +19,7 @@ f
 mutable struct DiscreteFactor <: Factor
 	name::String
 	rvs::Vector{DiscreteRV}
-	potentials::Dict{String, AbstractFloat}
+	potentials::Dict{String, AbstractFloat} # potential is a mapping of the [R = Randvar] range(R) -> \mathbb{R}^+ [range are the potential values of the randvar]
 	DiscreteFactor(
 		name::String,
 		rvs::Vector{DiscreteRV},

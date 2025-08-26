@@ -1,5 +1,8 @@
 abstract type Constraint end
 
+"""
+JHH comment: assignments  valid assignments for the logvars 
+"""
 struct RConstraint <: Constraint
 	name::AbstractString
 	lvs::Vector{LogVar}
@@ -7,6 +10,9 @@ struct RConstraint <: Constraint
 	RConstraint(name::AbstractString) = new(name, Vector{LogVar}(), Set{Tuple}())
 end
 
+"""
+JHH comment: "no restrictions apply" constraint
+"""
 struct TopConstraint <: Constraint
 	TopConstraint() = RConstraint("T")
 end

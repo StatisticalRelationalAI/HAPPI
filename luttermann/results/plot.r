@@ -44,6 +44,7 @@ if (use_tikz) {
   pdf(file = "plot-times-avg.pdf", height = 2.4)
 }
 
+# figure 3a) in luttermann et al
 p1 <- ggplot(data_times_main, aes(x=d, y=mean_t, group=Algorithm, color=Algorithm)) +
   geom_line(aes(group=Algorithm, linetype=Algorithm, color=Algorithm)) +
   geom_point(aes(group=Algorithm, shape=Algorithm, color=Algorithm)) +
