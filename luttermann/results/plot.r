@@ -4,7 +4,8 @@ library(patchwork)
 library(stringr)
 library(tikzDevice)
 
-use_tikz = TRUE
+# before was TRUE
+use_tikz = FALSE
 
 if (use_tikz) {
   lpos = c(0.13, 0.85)
