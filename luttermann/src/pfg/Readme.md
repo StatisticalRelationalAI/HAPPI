@@ -9,6 +9,7 @@
 - **Color Passing (CP) / CompressFactorGraph Algorithm**: find symetries in an FG based on the potentials of the factors
     - does not consider all symetries, eg. when facator is commutative
     - commutative: order of arguments does not matter
+    - [link paper Counting Belief Propagation](https://alchemy.cs.washington.edu/papers/pdfs/kersting-al09.pdf)
 - **Luttermann2023 Advanced CP (ACP)**: Also exploit symetries in commutative factors
     - introduced logvars to be independent of inference algorithms
     - uses CRVs to identify indistinguishable factors **independently** of the order of their arguments
@@ -20,6 +21,7 @@
 - **Luttermann2024a**: eps-equivalence of factors instead of strict equivalence: in real world indistiguishable objects are slightly different in data. Pregroup Factors based on eps-equivalence -> ACP -> update potentials to mean of groups to minimize error
 - **Speller**: build Hierarchy of models (by building a hierarchy for eps that is "group preserving for higher eps").
     - also hierarchy on error bounds -> allows to balance between accuracy and compression
+    - eps-equivalence with a distance meassure that is equivalent to lutterman et al. but allows eps-hierarchiy ?
 
 ## Explanations
 - **Logical Variable (LogVar)**: variable for an instance from a domain, e.g. "X can be Alice or Bob" domain(X) = {Alice, Bob}

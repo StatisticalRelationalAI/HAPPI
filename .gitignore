@@ -4,3 +4,4 @@
 *.blog
 .DS_STORE
 results/**/*.png
+Manifest.toml

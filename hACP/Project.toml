@@ -1,0 +1,20 @@
+name = "HACP"
+uuid = "e0be69bb-86b8-4042-8d76-c49468aec816"
+authors = ["janhendrikhaneke <jhaneke@uni-muenster.de>"]
+version = "0.1.0"
+
+[deps]
+BenchmarkTools = "6e4b80f9-dd63-53aa-95a3-0cdb28fa8baf"
+Clustering = "aaaa29a8-35af-508c-8bc3-b662a17a0fe5"
+Combinatorics = "861a8166-3701-5b0c-9a16-15d98fcdc6aa"
+Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
+Multisets = "3b2b4ff1-bcff-5658-a3ee-dbcf1ce5ac09"
+StatsBase = "2913bbd2-ae8a-5f71-8c99-4fb6c76f3a91"
+
+[compat]
+BenchmarkTools = "1.6.0"
+Clustering = "0.15.8"
+Combinatorics = "1.0.3"
+Distributions = "0.25.120"
+Multisets = "0.4.5"
+StatsBase = "0.34.6"
