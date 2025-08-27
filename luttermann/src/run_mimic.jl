@@ -76,7 +76,8 @@ function run_eval(
 						(n_rvs + n_factors)
 
 					@info "Converting output of ACP to blog file..."
-
+					
+					# phase 3
 					pfg, rv_to_ind = groups_to_pfg(
 						fg_cpy_res,
 						node_c,

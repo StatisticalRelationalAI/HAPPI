@@ -178,6 +178,7 @@ This implementation checks whether `val2` lies in the interval
 `val1` lies within the interval
 [`val2` - `val2` * `epsilon`, `val2` + `val2` * `epsilon`].
 """
+# definition 3 (exactly like in the paper)
 function is_equal_epsilon(val1::Number, val2::Number, epsilon::Float64)::Bool
 	@assert epsilon >= 0.0
 	@assert epsilon <= 1.0

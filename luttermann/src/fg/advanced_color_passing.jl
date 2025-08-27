@@ -29,8 +29,10 @@ function advanced_color_passing!(
 	hist_cache = Dict{Factor, Dict{Set, Dict}}() # Cache for histograms
 	commutative_args_cache = Dict{Factor, Vector{DiscreteRV}}()
 
+	# phase 1+2 (without run ACP)
 	initcolors_ccp!(node_colors, factor_colors, fg, hist_cache, epsilon)
 
+	# advances color passing (run ACP) 
 	while true
 		changed = false
 		f_signatures = Dict{Factor, Vector{Int}}()
@@ -75,6 +77,7 @@ end
 Initialize the color dictionaries `node_colors` and `factor_colors` for the
 factor graph `fg`.
 """
+# phase 1 + 2 (without run ACP)
 function initcolors_ccp!(
 	node_colors::Dict{RandVar, Int},
 	factor_colors::Dict{Factor, Int},
@@ -119,6 +122,7 @@ end
 
 Re-assign colors to the factors in `fg` based on the signatures `f_signatures`.
 """
+# belongs to phase 1 + 2 (without acp): ll. 1-14
 function assigncolors_ccp!(
 	factor_colors::Dict{Factor, Int},
 	f_signatures::Dict{Factor, Vector{Int}},
@@ -133,11 +137,19 @@ function assigncolors_ccp!(
 
 	if isempty(f_signatures) # Signatures only empty during init
 		groups = Set{Set{Factor}}()
-		initial_group = Set{Factor}([first(factors(fg))])
+		# line 1
+		initial_group = Set{Factor}([first(factors(fg))]) 
 		push!(groups, initial_group)
+		# line 2
 		for f in setdiff(factors(fg), initial_group)
+			# line 3
 			candidates = Set{Set{Factor}}()
+			# line 4
 			for g in groups
+				# line 5
+				# check for epsilon-equality of factors
+				# for performance reasons it is first checked if histograms are equal (incorporating epsilon tolerance)
+				# then potentials (with permutations) are checked for eps-equivalence
 				success = true
 				for f2 in g
 					if !has_same_arg_types(f, f2)
@@ -164,21 +176,28 @@ function assigncolors_ccp!(
 						end
 					end
 				end
+				# line 6
 				success && push!(candidates, g)
 			end
+			# line 10
 			if isempty(candidates)
+				# line 11
 				push!(groups, Set{Factor}([f]))
+			# line 7
 			else
+				# line 9 (best_candidates() = line 8)
 				push!(best_candidate(candidates, f), f)
 			end
 		end
 
+		# phase 2 (without run ACP): ll. 12-14
 		for (idx, g) in enumerate(groups)
 			for f in g
 				factor_colors[f] = idx
 			end
 		end
 	else
+	# some init code for signatures ?
 		for f in factors(fg)
 			key = f_signatures[f]
 			if !haskey(colors, key)
@@ -311,6 +330,7 @@ Return the best candidate group from `candidates` for the factor `f`.
 The best candidate group is the group with the minimal error between
 its members and `f`.
 """
+# line 8, returns G_j
 function best_candidate(candidates::Set{Set{Factor}}, f::Factor)::Set{Factor}
 	if length(candidates) == 1
 		return first(candidates)
@@ -333,6 +353,7 @@ end
 Compute the error between `f1` and `f2`, where the error
 is defined as ``Err(f_1, f_2) = \\sum_{c} (f_1(c) - f_2(c))^2.``
 """
+# used in line 8 (equation 4)
 function f_error(f1::Factor, f2::Factor)::Float64
 	@assert length(rvs(f1)) == length(rvs(f2))
 
@@ -341,6 +362,7 @@ function f_error(f1::Factor, f2::Factor)::Float64
 	@assert all(x -> range(x) == [true, false] || range(x) == [false, true], rvs(f2))
 
 	err = 0.0
+	# c = configuration
 	for (c, p) in potentials(f1)
 		err += (p - potential(f2, c))^2
 	end

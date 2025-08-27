@@ -114,7 +114,7 @@ function groups_to_pfg(
 			)
 		end
 
-		# Set potentials
+		# Set potentials ll. 16-19
 		mean_pots = mean_potentials(f_group)
 		for f in f_group
 			f.potentials = mean_pots

@@ -1,6 +1,6 @@
 *.ser
 *.jar
 *.pdf
-*.png
 *.blog
 .DS_STORE
+results/**/*.png
