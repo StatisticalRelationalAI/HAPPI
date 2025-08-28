@@ -1,4 +1,4 @@
-name = "HACP"
+name = "hACP"
 uuid = "e0be69bb-86b8-4042-8d76-c49468aec816"
 authors = ["janhendrikhaneke <jhaneke@uni-muenster.de>"]
 version = "0.1.0"

@@ -1,5 +1,3 @@
-@isdefined(FactorGraph) || include(string(@__DIR__, "/factor_graph.jl"))
-
 """
 	color_passing(fg::FactorGraph, node_colors = Dict{RandVar, Int}(), factor_colors = Dict{Factor, Int}())::Tuple{Dict{RandVar, Int}, Dict{Factor, Int}}
 

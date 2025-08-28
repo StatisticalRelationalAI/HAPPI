@@ -1,7 +1,3 @@
-@isdefined(RandVar) || include(string(@__DIR__, "/rand_vars.jl"))
-@isdefined(Factor)  || include(string(@__DIR__, "/factors.jl"))
-
-
 struct FactorGraph
 	rvs::Dict{AbstractString, RandVar}
 	rv_edges::Dict{RandVar, Set{Factor}}

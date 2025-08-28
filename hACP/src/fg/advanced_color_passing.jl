@@ -1,8 +1,3 @@
-using Combinatorics, Multisets, Statistics
-
-@isdefined(FactorGraph)      || include(string(@__DIR__, "/factor_graph.jl"))
-@isdefined(is_equal_epsilon) || include(string(@__DIR__, "/../helper.jl"))
-
 """
 	advanced_color_passing!(fg::FactorGraph, factor_colors = Dict{Factor, Int}(), epsilon::Float64 = 0.0)::Tuple{Dict{RandVar, Int}, Dict{Factor, Int}, Dict{Factor, Vector{DiscreteRV}}, Dict{Factor, Dict{Set, Dict}}}
 
