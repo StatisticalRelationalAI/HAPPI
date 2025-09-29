@@ -1,14 +1,3 @@
-import BayesNets
-
-@isdefined(DataBase)                || include(string(@__DIR__, "/database.jl"))
-@isdefined(FactorGraph)             || include(string(@__DIR__, "/../fg/factor_graph.jl"))
-@isdefined(DiscreteRV)              || include(string(@__DIR__, "/../fg/rand_vars.jl"))
-@isdefined(DiscreteFactor)          || include(string(@__DIR__, "/../fg/factors.jl"))
-@isdefined(ParfactorGraph)          || include(string(@__DIR__, "/../pfg/parfactor_graph.jl"))
-@isdefined(dataframe_to_num!)       || include(string(@__DIR__, "/dataframes.jl"))
-@isdefined(advanced_color_passing!) || include(string(@__DIR__, "/../fg/advanced_color_passing.jl"))
-@isdefined(groups_to_pfg)           || include(string(@__DIR__, "/../fg/fg_to_pfg.jl"))
-
 """
 	learn_pfg!(db::DataBase, epsilon::Float64)::ParfactorGraph
 

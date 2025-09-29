@@ -1,4 +1,4 @@
-using BenchmarkTools, Dates, Random, Statistics
+using BenchmarkTools, Dates
 
 @isdefined(load_from_file)          || include(string(@__DIR__, "/helper.jl"))
 @isdefined(FactorGraph)             || include(string(@__DIR__, "/fg/factor_graph.jl"))

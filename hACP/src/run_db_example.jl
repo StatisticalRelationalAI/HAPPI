@@ -1,10 +1,4 @@
 using DataFrames
-import BayesNets
-
-@isdefined(DataBase)          || include(string(@__DIR__, "/database/database.jl"))
-@isdefined(ParfactorGraph)    || include(string(@__DIR__, "/pfg/parfactor_graph.jl"))
-@isdefined(dataframe_to_num!) || include(string(@__DIR__, "/database/dataframes.jl"))
-@isdefined(learn_pfg!)        || include(string(@__DIR__, "/database/learning.jl"))
 
 patient = DataFrame(
 	patient_id=["alice", "bob", "charlie", "dave", "eve"],

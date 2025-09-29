@@ -1,8 +1,4 @@
-using Dates, Random
-
-@isdefined(FactorGraph)  || include(string(@__DIR__, "/fg/factor_graph.jl"))
-@isdefined(gen_randpots) || include(string(@__DIR__, "/helper.jl"))
-@isdefined(Query)        || include(string(@__DIR__, "/queries.jl"))
+using Dates
 
 """
 	run_generation(output_dir=string(@__DIR__, "/../instances/input/"), seed=123)

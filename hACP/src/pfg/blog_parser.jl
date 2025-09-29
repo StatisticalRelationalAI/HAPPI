@@ -1,5 +1,3 @@
-@isdefined(ParfactorGraph) || include(string(@__DIR__, "/parfactor_graph.jl"))
-
 """
 	model_to_blog(pfg::ParfactorGraph, io::IO = stdout)
 

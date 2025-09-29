@@ -1,5 +1,3 @@
-@isdefined(Constraint) || include(string(@__DIR__, "/constraints.jl"))
-
 mutable struct Parfactor
 	name::AbstractString
 	prvs::Vector{PRV}

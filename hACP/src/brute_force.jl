@@ -1,8 +1,3 @@
-@isdefined(execute_inference_algo) || include(string(@__DIR__, "/helper.jl"))
-@isdefined(ParfactorGraph) || include(string(@__DIR__, "/pfg/parfactor_graph.jl"))
-@isdefined(model_to_blog) || include(string(@__DIR__, "/pfg/blog_parser.jl"))
-@isdefined(Query) || include(string(@__DIR__, "/queries.jl"))
-
 function generate_example_pfg(p1::Vector, p2::Vector)::ParfactorGraph
 	a = PRV("A")
 	b = PRV("B")

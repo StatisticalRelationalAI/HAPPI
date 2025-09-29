@@ -1,5 +1,3 @@
-using Clustering, DataFrames
-
 IntOrFloatType = Union{Type{Int}, Type{Float64}}
 
 """
@@ -122,6 +120,6 @@ end
 Return the range (i.e., the possible values) of a column `col` in a data frame
 `df`.
 """
-function range(df::DataFrame, col::AbstractString)::Vector{Any}
+function df_col_range(df::DataFrame, col::AbstractString)::Vector{Any}
 	return unique(df[!, col])
 end

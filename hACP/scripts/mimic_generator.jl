@@ -1,10 +1,5 @@
-using DataFrames, Dates, Random, StatsBase
-
-@isdefined(DataBase)          || include(string(@__DIR__, "/database/database.jl"))
-@isdefined(dataframe_to_num!) || include(string(@__DIR__, "/database/dataframes.jl"))
-@isdefined(learn_pfg!)        || include(string(@__DIR__, "/database/learning.jl"))
-@isdefined(save_to_file)      || include(string(@__DIR__, "/helper.jl"))
-@isdefined(Query)             || include(string(@__DIR__, "/queries.jl"))
+# run from hACP: julia --project=. scripts/mimic_generator.jl
+using Dates, Random
 
 """
 	run_generation(output_dir=string(@__DIR__, "/../instances/input/"), seed=123)

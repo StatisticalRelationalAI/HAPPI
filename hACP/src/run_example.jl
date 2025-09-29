@@ -1,11 +1,3 @@
-@isdefined(FactorGraph)             || include(string(@__DIR__, "/fg/factor_graph.jl"))
-@isdefined(ParfactorGraph)          || include(string(@__DIR__, "/pfg/parfactor_graph.jl"))
-@isdefined(color_passing)           || include(string(@__DIR__, "/fg/color_passing.jl"))
-@isdefined(advanced_color_passing!) || include(string(@__DIR__, "/fg/advanced_color_passing.jl"))
-@isdefined(groups_to_pfg)           || include(string(@__DIR__, "/fg/fg_to_pfg.jl"))
-@isdefined(model_to_blog)           || include(string(@__DIR__, "/pfg/blog_parser.jl"))
-@isdefined(add_noise!)              || include(string(@__DIR__, "/helper.jl"))
-
 function run_simple_example()
 	a = DiscreteRV("A")
 	b = DiscreteRV("B")

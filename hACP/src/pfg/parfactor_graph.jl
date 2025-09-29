@@ -1,7 +1,3 @@
-@isdefined(PRV)         || include(string(@__DIR__, "/prvs.jl"))
-@isdefined(Parfactor)   || include(string(@__DIR__, "/parfactors.jl"))
-@isdefined(FactorGraph) || include(string(@__DIR__, "/../fg/factor_graph.jl"))
-
 struct ParfactorGraph
 	prvs::Dict{AbstractString, PRV}
 	prv_edges::Dict{PRV, Set{Parfactor}}

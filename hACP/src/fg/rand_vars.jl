@@ -23,7 +23,7 @@ DiscreteRV("C", ["low", "medium", "high"], 3)
 mutable struct DiscreteRV <: RandVar
 	name::AbstractString
 	range::Vector
-	evidence::Int
+	evidence::Int # is an index; true evidence is range[evidence]
 	DiscreteRV(n::AbstractString, r::Vector, ev::Any) = begin
 		rv = new(n, r, -1)
 		set_evidence!(rv, ev)

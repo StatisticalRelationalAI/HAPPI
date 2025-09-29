@@ -1,5 +1,3 @@
-@isdefined(LogVar) || include(string(@__DIR__, "/logvars.jl"))
-
 mutable struct PRV
 	name::AbstractString
 	range::Vector

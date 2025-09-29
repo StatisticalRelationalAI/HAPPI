@@ -1,8 +1,3 @@
-using Combinatorics
-
-@isdefined(FactorGraph)    || include(string(@__DIR__, "/factor_graph.jl"))
-@isdefined(ParfactorGraph) || include(string(@__DIR__, "/../pfg/parfactor_graph.jl"))
-
 """
 	groups_to_pfg(
 		fg::FactorGraph,

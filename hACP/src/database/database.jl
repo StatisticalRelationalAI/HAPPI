@@ -1,5 +1,3 @@
-@isdefined(Schema) || include(string(@__DIR__, "/schema.jl"))
-
 struct DataBase
 	schema::Schema
 	tables::Dict{String, DataFrame}
