@@ -1,4 +1,3 @@
-using Example
 using Test
 
 @testset "hACP Tests" begin
