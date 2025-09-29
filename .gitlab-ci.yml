@@ -6,11 +6,12 @@ variables:
 stages:
   - test
   - deploy
-unit-test-job:   # This job runs in the test stage.
-  stage: test    # It only starts when the job in the build stage completes successfully.
+
+unit-tests:
+  stage: test
   script:
     - echo "Running unit tests..."
-    - julia -e 'using Pkg; Pkg.clone(pwd()); Pkg.build("$PKG_NAME"); Pkg.test("$PKG_NAME"; coverage = true)'
+    - julia -e 'using Pkg; Pkg.add(path=pwd()); Pkg.build("$PKG_NAME"); Pkg.test("$PKG_NAME"; coverage = true)'
     - julia -e 'using Pkg; Pkg.add("Coverage");
       import $PKG_NAME; cd(joinpath(dirname(pathof($PKG_NAME)), ".."));
       using Coverage; cl, tl = get_summary(process_folder());
@@ -22,7 +23,7 @@ pages:
   pages: true
   script:
     - apt-get update -qq && apt-get install -y git # needed by Documenter
-    - julia -e 'using Pkg; Pkg.clone(pwd()); Pkg.build("$PKG_NAME");' # rebuild Julia (can be put somewhere else I'm sure
+    - julia -e 'using Pkg; Pkg.add(path=pwd()); Pkg.build("$PKG_NAME");' # rebuild Julia (can be put somewhere else I'm sure
     - julia -e 'using Pkg; import $PKG_NAME; Pkg.add("Documenter")' # install Documenter
     - julia --color=yes docs/make.jl # make documentation
     - mv docs/build public # move to the directory picked up by Gitlab pages
