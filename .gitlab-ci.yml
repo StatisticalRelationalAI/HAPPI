@@ -1,3 +1,5 @@
+image: julia
+
 variables:
   PKG_NAME: "hACP"
 
@@ -29,3 +31,4 @@ pages:
       - public
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == "test"
