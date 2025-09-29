@@ -9,6 +9,8 @@ add Documenter
 dev ../
 ```
 
+- im Zweifel: instantiate in pkg env oder dev ../ und dann instantiate
+
 ```bash
 cd hACP/docs
 julia --project=. make.jl

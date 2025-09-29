@@ -8,7 +8,8 @@ makedocs(
     sitename = "hACP.jl",
     modules = [hACP],
     pages = [
-        "Introduction" => "index.md",
+        "Overview" => "index.md",
+        "Introduction" => "introduction.md",
     ],
     doctest = false, ## !! IMPORTANT: should be true generally
     checkdocs=:none, ## DELETE THIS LINE AT SOME POINT 
