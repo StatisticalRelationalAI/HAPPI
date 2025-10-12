@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HAPPI Vis</title>
+    <script id="MathJax-script" async src="tex-mml-chtml.js"></script>
+    <script id="ELKS-script" src="elk.bundled.min.js"></script>
+    <script src="index.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        json = { 'rvs': [{ 'name': 'R9', 'range': [true, false] }, { 'name': 'R4', 'range': [true, false] }, { 'name': 'R3', 'range': [true, false] }, { 'name': 'R6', 'range': [true, false] }, { 'name': 'R1', 'range': [true, false] }, { 'name': 'R7', 'range': [true, false] }, { 'name': 'R5', 'range': [true, false] }, { 'name': 'R2', 'range': [true, false] }, { 'name': 'R8', 'range': [true, false] }, { 'name': 'R0', 'range': [true, false] },], 'pf': [{ 'name': 'pf15', 'rvs': ["R2"] }, { 'name': 'pf13', 'rvs': ["R8", "R7"] }, { 'name': 'pf22', 'rvs': ["R2", "R1"] }, { 'name': 'pf20', 'rvs': ["R0"] }, { 'name': 'pf14', 'rvs': ["R9"] }, { 'name': 'pf18', 'rvs': ["R9", "R5"] }, { 'name': 'pf23', 'rvs': ["R9", "R6"] }, { 'name': 'pf12', 'rvs': ["R5", "R3"] }, { 'name': 'pf19', 'rvs': ["R7", "R4"] }, { 'name': 'pf11', 'rvs': ["R2", "R7"] }, { 'name': 'pf17', 'rvs': ["R0", "R5"] }, { 'name': 'pf16', 'rvs': ["R0", "R1"] }, { 'name': 'pf10', 'rvs': ["R8"] }, { 'name': 'pf21', 'rvs': ["R8", "R6"] },], }
+        possible_layouts = [ 'layered', 'stress', 'mrtree', 'radial', 'force', 'disco' ]
+
+        // when DOM is laoded
+        window.addEventListener('load', function () {
+            svg = document.getElementById("svgApp");
+            internal_representation = julia_to_internal_representation(json)
+            layout_representation(internal_representation, possible_layouts[1]).then(r => {
+                add_internal_representation_to_svg(svg, internal_representation)
+
+                pf = createSvg_ParFactor("test1", "test2", 50, 50)
+                svg.appendChild(pf)
+
+                // make svg elements draggable
+                makeDraggable(svg, internal_representation);
+            })
+        });
+    </script>
+</head>
+
+<body>
+    <svg xmlns="http://www.w3.org/2000/svg" aria-label="Link-Node Diagram" id="svgApp">
+    </svg>
+</body>
+
+</html>
