@@ -160,19 +160,19 @@ function createSvg_RandomVariable(id, text, x, y) {
     group.setAttribute("class", "rv draggable");
     group.setAttribute("id", id)
     group.setAttribute("transform", `translate(${x},${y})`)
-    const circle_hidden = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    circle_hidden.setAttribute("cx", "0px");
-    circle_hidden.setAttribute("cy", "0px");
-    circle_hidden.setAttribute("class", "hoverCircle")
-    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    circle.setAttribute("cx", "0px");
-    circle.setAttribute("cy", "0px");
-    circle.setAttribute("class", "state")
+    const ellipse_hidden = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+    ellipse_hidden.setAttribute("cx", "0px");
+    ellipse_hidden.setAttribute("cy", "0px");
+    ellipse_hidden.setAttribute("class", "hoverEllipse")
+    const ellipse = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+    ellipse.setAttribute("cx", "0px");
+    ellipse.setAttribute("cy", "0px");
+    ellipse.setAttribute("class", "state")
     const textElement = document.createElementNS("http://www.w3.org/2000/svg", "text");
     textElement.textContent = truncateString(text);
 
-    group.appendChild(circle_hidden);
-    group.appendChild(circle);
+    group.appendChild(ellipse_hidden);
+    group.appendChild(ellipse);
     group.appendChild(textElement);
 
     return group;

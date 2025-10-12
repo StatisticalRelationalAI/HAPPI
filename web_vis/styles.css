@@ -72,10 +72,11 @@ path.connection {
 }
 
 .rv {
-    circle {
-        r: 30px;
+    ellipse {
+        rx: 50px;
+        ry: 25px;
 
-        &.hoverCircle {
+        &.hoverEllipse {
             stroke-width: 10px;
             stroke: transparent;
             fill: transparent;
