@@ -1,15 +1,21 @@
 # hACP
 
-## build docs
+## prepare hACP project
+```bash
+cd hACP
+julia --project=.
+]
+instantiate
+```
+
+## prepare docs project
 ```bash
 cd hACP/docs
 julia --project=.
 ]
-add Documenter
 dev ../
+add Documenter
 ```
-
-- im Zweifel: instantiate in pkg env oder dev ../ und dann instantiate
 
 ```bash
 cd hACP/docs

@@ -6,6 +6,34 @@ struct ParfactorGraph
 	ParfactorGraph() = new(Dict(), Dict(), Dict(), Dict())
 end
 
+function to_json_representation(pfg::ParfactorGraph)::String
+	# add prvs
+	rv = "'rvs': [ "
+	for key in keys(pfg.prvs)
+		# key and name are the same
+    	rv *= "{ 'name': '$(name(pfg.prvs[key]))', 'range': [$(join(string.(range(pfg.prvs[key])), ", "))] }, "
+	end
+	rv *= " ], "
+
+	# add edges
+	edges = "'edges': [ "
+	for key in keys(pfg.prv_edges)
+		for parfac in pfg.prv_edges[key]
+    		edges *= "{ 'rvs': '$(name(key))', 'pf': '$(name(parfac))' }, "
+		end
+	end
+	edges *= " ], "
+
+	# parfactors
+	pf = "'pf': [ "
+	for key in keys(pfg.parfactors)
+    	pf *= "{ 'name': '$(name(pfg.parfactors[key]))' }, "
+	end
+	pf *= " ], "
+
+	return "{" * rv * pf * edges * " }"
+end
+
 """
 	prvs(pfg::ParfactorGraph)::Base.ValueIterator
 

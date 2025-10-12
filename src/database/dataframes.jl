@@ -115,7 +115,7 @@ function col_to_num!(df::DataFrame, col::AbstractString, type::IntOrFloatType, m
 end
 
 """
-	range(df::DataFrame, col::AbstractString)::Vector{Any}
+	df_col_range(df::DataFrame, col::AbstractString)::Vector{Any}
 
 Return the range (i.e., the possible values) of a column `col` in a data frame
 `df`.

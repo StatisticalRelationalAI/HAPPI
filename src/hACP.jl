@@ -57,7 +57,10 @@ module hACP
     distance_1DEED, hierarchical_clustering,
 
     # visualize
-    visualize_fg
+    visualize_fg,
+
+    # tmp
+    to_json_representation
 
 
     include("database/schema.jl")
