@@ -10,8 +10,11 @@ makedocs(
     modules = [hACP],
     pages = [
         "Overview" => "index.md",
-        "Introduction" => "introduction.md",
-        "Data to PFG" => "from_data_to_pfg.md"
+        "Theory" => [
+            "Introduction" => "introduction.md",
+            "Data to PFG" => "from_data_to_pfg.md",
+            "Constructing a PFG" => "constr_pfg.md",
+        ]
     ],
     doctest = false, ## !! IMPORTANT: should be true generally
     checkdocs=:none, ## DELETE THIS LINE AT SOME POINT 
