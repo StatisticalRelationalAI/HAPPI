@@ -104,6 +104,12 @@ function learn_graph_structure(
 	)
 	bn = BayesNets.fit(BayesNets.DiscreteBayesNet, df, params)
 
+	# nodes are random variables. Edges are conditional dependecies between random variabeles
+	# for each node there is a cpd given that "quantifies the effects of the parents on the node"
+	# cpd = conditional probability distributions
+	# a -> b: a.target = b
+	# returns dict of dependencies e.g. [A => {B,C}]
+
 	return Dict(cpd.target => cpd.parents for cpd in bn.cpds)
 end
 
@@ -135,10 +141,14 @@ function add_potentials(
 
 		for row in eachrow(fj)
 			# Values in id columns
+			# jh: e = Entity = LogVars !!
+			# jh: get all id values for all entities from the fulljoin df
 			vals = Dict(e => row[id] for (e, id) in ids)
 			# Corresponding cluster to values in id columns
+			# jh: correspondig clusters to all entities
 			cluster = Dict(e => cls[e][val] for (e, val) in vals)
 			!haskey(potentials, cluster) && (potentials[cluster] = Dict())
+
 			# Configuration on attribute columns (PRVs in parfactor)
 			conf = []
 			for col in cols
@@ -149,6 +159,7 @@ function add_potentials(
 					push!(conf, row[col])
 				end
 			end
+			
 			!haskey(potentials[cluster], conf) && (potentials[cluster][conf] = 0)
 			potentials[cluster][conf] += 1
 		end
