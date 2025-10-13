@@ -1,31 +1,22 @@
 image: julia:latest
 
 stages:
-  - build
   - test
   - deploy
 
-variables:
-  CACHE_DIR: "$CI_PROJECT_DIR/julia_pkg"
-
-cache: &juliacache
-  key: "julia-cache"
+cache:
+  key: julia-deps
   paths:
-    - "$CACHE_DIR"
-
-build:
-  cache: *juliacache
-  stage: build
-  script:
-    - julia -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
-
+    - .julia/artifacts
+    - .julia/compiled
+    - .julia/packages
 
 before_script:
-    - export JULIA_DEPOT_PATH="$CACHE_DIR"
-    - export JULIA_PROJECT="."
+  - export JULIA_PROJECT="."
+  - julia -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
+
 
 unit-tests:
-  cache: *juliacache
   stage: test
   script:
     - echo "Running unit tests..."
@@ -36,7 +27,6 @@ unit-tests:
       println("(", cl/tl*100, "%) covered")'
 
 pages:
-  cache: *juliacache
   stage: deploy
   pages: true
   script:
