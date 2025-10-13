@@ -18,7 +18,7 @@
 ```
 
 ```@raw html
-<iframe src="assets/figure.html" style="height:500px;width:100%;"></iframe>
+<iframe src="assets/example_fg.html" style="height:500px;width:100%;"></iframe>
 ```
 
 ## Queries

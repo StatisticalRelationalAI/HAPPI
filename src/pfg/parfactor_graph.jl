@@ -1,3 +1,5 @@
+import JSON
+
 struct ParfactorGraph
 	prvs::Dict{AbstractString, PRV}
 	prv_edges::Dict{PRV, Set{Parfactor}}
@@ -7,11 +9,16 @@ struct ParfactorGraph
 end
 
 function to_json_representation(pfg::ParfactorGraph)::String
+	return JSON.json(pfg)
+
+	"""
 	# add prvs
 	rv = "'rvs': [ "
 	for key in keys(pfg.prvs)
 		# key and name are the same
-    	rv *= "{ 'name': '$(name(pfg.prvs[key]))', 'range': [$( join(string.(range(pfg.prvs[key])), ", ") )] }, "
+		str_range = join(string.(range(pfg.prvs[key])), ", ")
+    	rv *= "{ 'name': '$(name(pfg.prvs[key]))', 'range': [$(str_range)] }, "
+		print(pfg.prvs[key].counted_over)
 	end
 	rv *= " ], "
 
@@ -23,6 +30,7 @@ function to_json_representation(pfg::ParfactorGraph)::String
 	pf *= " ], "
 
 	return "{" * rv * pf * " }"
+	"""
 end
 
 """

@@ -8,12 +8,24 @@ const snap = (value) => Math.round(value / 10) * 10;
 function julia_to_internal_representation(julia_representation) {
     let localRepresentation = { nodes: [], edges: [] }
 
-    // factors
-    julia_representation.rvs.forEach(element => {
+    // prvs
+    Object.entries(julia_representation.prvs).forEach(arr => {
+        key = arr[0]
+        element = arr[1]
+
+        console.log(element)
+        if (element.logvars.length > 0) {
+            type = "parameterizedRandomVariable"
+            text = element.name + "(" + element.logvars.map(e => e.name).join(", ") + ")"
+        } else {
+            type = "randomVariable"
+            text = element.name
+        }
+
         localRepresentation.nodes.push({
             "id": "r" + element.name,
-            "type": "randomVariable",
-            "text": element.name,
+            "type": type,
+            "text": text,
 
             // for information
             "range": element.range,
@@ -25,15 +37,16 @@ function julia_to_internal_representation(julia_representation) {
         })
     });
 
-    julia_representation.pf.forEach(element => {
-        localRepresentation.nodes.push({
+    // factors
+    Object.entries(julia_representation.parfactors).forEach(arr => {
+        key = arr[0]
+        element = arr[1]
+
+        factor = {
             "id": "f" + element.name,
             "type": "factor",
             "text": element.name,
-            "connectedRandomVariables": element.rvs.map(el => {
-                let rv = localRepresentation.nodes.find(pred => pred.id == "r" + el)
-                return rv
-            }),
+            "connectedRandomVariables": [],
 
             // for information
 
@@ -41,7 +54,15 @@ function julia_to_internal_representation(julia_representation) {
             "domObject": null,
             "x": 0,
             "y": 0
+        }
+
+        // add connected prvs
+        Object.entries(element.prvs).forEach(arr2 => {
+            let rv = localRepresentation.nodes.find(pred => pred.id == "r" + arr2[1].name)
+            factor.connectedRandomVariables.push(rv)
         })
+        localRepresentation.nodes.push(factor)
+
     });
     return localRepresentation
 }

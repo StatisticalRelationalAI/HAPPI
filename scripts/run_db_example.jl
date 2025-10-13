@@ -3,22 +3,22 @@ using DataFrames
 using hACP
 
 patient = DataFrame(
-	patient_id=["alice", "bob", "charlie", "dave", "eve"],
-	#age=[">=18", ">=18", ">=18", "<18", "<18"],
-	age=[true, true, true, false, false],
-	#hairColour=["H", "H", "H", "D", "D"]
-	hairColour=[true, true, true, false, false]
+    patient_id=["alice", "bob", "charlie", "dave", "eve"],
+    #age=[">=18", ">=18", ">=18", "<18", "<18"],
+    age=[true, true, true, false, false],
+    #hairColour=["H", "H", "H", "D", "D"]
+    hairColour=[true, true, true, false, false]
 )
 
 medication = DataFrame(
-	medication_id=["m1", "m2", "m3", "m4", "m5"],
-	#costs=["high", "high", "low", "low", "high"]
-	costs=[true, true, false, false, true]
+    medication_id=["m1", "m2", "m3", "m4", "m5"],
+    #costs=["high", "high", "low", "low", "high"]
+    costs=[true, true, false, false, true]
 )
 
 treat = DataFrame(
-	patient_id=["alice", "alice", "bob", "bob", "charlie", "charlie"],
-	medication_id=["m1", "m2", "m3", "m4", "m3", "m4"]
+    patient_id=["alice", "alice", "bob", "bob", "charlie", "charlie"],
+    medication_id=["m1", "m2", "m3", "m4", "m3", "m4"]
 )
 
 er = Schema()
@@ -43,5 +43,18 @@ set_ids!(db, "treat", [:patient_id, :medication_id])
 
 pfg = learn_pfg!(db, 0.5)
 
-println(to_json_representation(pfg))
+# run eps-acp color passing
+epsilon = 0.1
+algo = advanced_color_passing!
+fg_cpy_res = ground(pfg)
+node_c, factor_c, com_args_cache, hist_cache = algo(fg_cpy_res, Dict{Factor,Int}(), epsilon)
+new_pfg, rv_to_ind = groups_to_pfg(
+    fg_cpy_res,
+    node_c,
+    factor_c,
+    com_args_cache,
+    hist_cache
+)
+
+println(to_json_representation(new_pfg))
 # println(pfg)
