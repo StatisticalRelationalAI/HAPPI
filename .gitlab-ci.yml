@@ -7,9 +7,9 @@ stages:
 cache:
   key: julia-deps
   paths:
-    - .julia/artifacts
-    - .julia/compiled
-    - .julia/packages
+    - ~/.julia/artifacts
+    - ~/.julia/compiled
+    - ~/.julia/packages
 
 before_script:
   - export JULIA_PROJECT="."
