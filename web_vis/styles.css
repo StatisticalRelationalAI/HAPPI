@@ -12,6 +12,7 @@ svg {
     height: 100%;
     display: block;
     font-family: Roboto, sans-serif;
+    background-color: #eeeeee;
 }
 
 .static {

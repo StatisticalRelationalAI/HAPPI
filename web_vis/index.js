@@ -5,6 +5,42 @@ function truncateString(str) {
 // step = 10
 const snap = (value) => Math.round(value / 10) * 10;
 
+function init_svg_draggable_pfg(svg, json_pfg, node_positions) {
+    internal_representation = julia_to_internal_representation(json_pfg)
+
+    if (node_positions == null) {
+        layout_representation(internal_representation, "stress").then(r => {
+            add_internal_representation_to_svg(svg, internal_representation)
+            makeDraggable(svg, internal_representation);
+        })
+    } else {
+        // change positions in internal representation
+        for (let index = 0; index < internal_representation.nodes.length; index++) {
+            let element = internal_representation.nodes[index]
+            element.x = node_positions[element.id].x
+            element.y = node_positions[element.id].y
+        }
+
+        console.log(internal_representation)
+
+        add_internal_representation_to_svg(svg, internal_representation)
+        makeDraggable(svg, internal_representation);
+    }
+}
+
+function log_node_positions(svgId) {
+    node_positions = {}
+    svg = document.getElementById(svgId);
+    children = Array.prototype.slice.call(svg.children);
+    children = children.filter(s => s.classList.contains("rv") || s.classList.contains("factor"))
+    children.forEach(element => {
+        let x = element.transform.baseVal.getItem(0).matrix.e
+        let y = element.transform.baseVal.getItem(0).matrix.f
+        node_positions[element.id] = { "x": x, "y": y }
+    });
+    console.log(JSON.stringify(node_positions))
+}
+
 function julia_to_internal_representation(julia_representation) {
     let localRepresentation = { nodes: [], edges: [] }
 
@@ -49,6 +85,7 @@ function julia_to_internal_representation(julia_representation) {
             "connectedRandomVariables": [],
 
             // for information
+            "potentials": element.potentials,
 
             // for layouting
             "domObject": null,
@@ -280,6 +317,8 @@ function makeDraggable(svg, representation) {
     svg.addEventListener('touchleave', endDrag);
     svg.addEventListener('touchcancel', endDrag);
 
+    svg.addEventListener("click", onClickListener)
+
     function getMousePosition(evt) {
         var CTM = svg.getScreenCTM();
         if (evt.touches) { evt = evt.touches[0]; }
@@ -287,6 +326,92 @@ function makeDraggable(svg, representation) {
             x: (evt.clientX - CTM.e) / CTM.a,
             y: (evt.clientY - CTM.f) / CTM.d
         };
+    }
+
+
+    let clickOutsideListener = (event) => {
+        let group = event.target.closest('g');
+        let contextInfo = document.getElementById('contextInfo');
+
+
+        // clicked outside 
+        // event also fired on the initial click
+        if ((group == null || !group.classList.contains("factor")) && !contextInfo.contains(event.target)) {
+            console.log("clocked")
+            document.removeEventListener("click", clickOutsideListener)
+            contextInfo.style.display = 'none';
+        }
+    }
+
+    function createTable(data) {
+        // Create the table element
+        const table = document.createElement('table');
+        table.style.borderCollapse = 'collapse'; // For better styling
+
+        // Create the header row if needed
+        const headerRow = document.createElement('tr');
+        const headerKeyCell = document.createElement('th');
+        headerKeyCell.textContent = 'Key';
+        const headerValueCell = document.createElement('th');
+        headerValueCell.textContent = 'Value';
+        headerRow.appendChild(headerKeyCell);
+        headerRow.appendChild(headerValueCell);
+        table.appendChild(headerRow);
+
+        // Iterate over the data object to create rows
+        for (const [key, value] of Object.entries(data)) {
+            const row = document.createElement('tr');
+
+            // Key cell
+            const keyCell = document.createElement('td');
+            keyCell.textContent = key;
+            row.appendChild(keyCell);
+
+            // Value cell
+            const valueCell = document.createElement('td');
+            valueCell.textContent = value.toString(); // Ensure value is a string
+            row.appendChild(valueCell);
+
+            table.appendChild(row);
+        }
+
+        // Append the table to the container
+        return table
+    }
+
+    function onClickListener(evt) {
+        let group = evt.target.closest('g');
+        if (!group) return;
+
+        let contextInfo = document.getElementById('contextInfo');
+        if (group.classList.contains("factor")) {
+            factor = representation.nodes.find(el => el.id == group.id)
+
+            // fill with content
+            let content = contextInfo.children.item(0)
+            content.innerHTML = ""
+
+            console.log(factor)
+            // add title
+            let title = document.createElement("span");
+            title.textContent = factor.text
+            title.className = "title";
+            content.appendChild(title);
+
+            // add potential table
+            table = createTable(factor.potentials)
+            content.appendChild(table)
+
+            // position and display
+            contextInfo.style.display = "block"
+            contextInfo.style.top = `${group.transform.baseVal.getItem(0).matrix.f + 11}px`;
+            contextInfo.style.left = `${group.transform.baseVal.getItem(0).matrix.e + 11}px`;
+
+            document.addEventListener('click', clickOutsideListener);
+        } else if (group.classList.contains("rv")) {
+            // do nothing
+            return
+        }
     }
 
     var selectedElement, offset, transform;
