@@ -12,16 +12,15 @@ cache:
     - ~/.julia/packages
 
 before_script:
-  - export JULIA_PROJECT="."
-  - julia -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
+  - julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
 
 
 unit-tests:
   stage: test
   script:
     - echo "Running unit tests..."
-    - julia -e 'using Pkg; Pkg.test("hACP"; coverage = true)'
-    - julia -e 'using Pkg; Pkg.add("Coverage");
+    - julia --project=. -e 'using Pkg; Pkg.test("hACP"; coverage = true)'
+    - julia --project=. -e 'using Pkg; Pkg.add("Coverage");
       import hACP; cd(joinpath(dirname(pathof(hACP)), ".."));
       using Coverage; cl, tl = get_summary(process_folder());
       println("(", cl/tl*100, "%) covered")'
