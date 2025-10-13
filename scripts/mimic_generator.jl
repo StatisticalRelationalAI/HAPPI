@@ -1,5 +1,7 @@
 # run from hACP: julia --project=. scripts/mimic_generator.jl
 using Dates, Random
+using hACP
+using DataFrames
 
 """
 	run_generation(output_dir=string(@__DIR__, "/../instances/input/"), seed=123)
@@ -24,6 +26,7 @@ function run_generation(
 		for n in num_patients
 			@info "Generating MIMIC-IV model with eps=$eps and n=$n..."
 			f_name = string(output_dir, "mimic-eps=$e_str-n=$n-seed=$seed.ser")
+			# check if file already exists
 			isfile(f_name) && continue
 
 			# subject_id, gender, anchor_age, anchor_year, anchor_year_group, dod

@@ -38,3 +38,6 @@ Serialization = "1.11.0"
 Statistics = "1.11.1"
 StatsBase = "0.33.21"
 StatsPlots = "0.15.8"
+
+[extras]
+Test = "8dfed614-e22c-5e08-85e1-65c5fbe9091a"
