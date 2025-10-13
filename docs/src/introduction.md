@@ -78,8 +78,10 @@ Parameterized Factor (ParFactor): lifted factor: , e.g. "phi(Salery(e), Gender(e
 
 - Je nachdem in welcher Reihenfolge man bestimmte Faktoren zusammenfasst ändert sich der PFG
     - Faktoren zusammenfassen wenn identisch nur anders skaliert
-    - Faktoren zusammenfassen die sich nur um ein eps unterscheiden
+
+    - Faktoren zusammenfassen die sich nur um ein eps unterscheiden (skalierung eps ?)
     - Symmetrische Faktoren zusammenfassen (symetries)
+
     - Permutierte Faktoren zusammenfassen (commutative)
 
 -> ACP fasst permutierte faktoren und symetrische faktoren zusammen (Permutationen erkannt durch Histogramme von CRV)
