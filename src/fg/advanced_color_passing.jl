@@ -45,6 +45,7 @@ function advanced_color_passing!(
 		for node in rvs(fg)
 			rv_signatures[node] = []
 			for f in edges(fg, node)
+				# check if arguments of factor are commutative
 				if !haskey(commutative_args_cache, f)
 					commutative_args_cache[f] = commutative_args(f, fg, hist_cache, epsilon)
 				end

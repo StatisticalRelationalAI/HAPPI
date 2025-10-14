@@ -1,4 +1,5 @@
 using StatsPlots
+using Plots
 
 "Implementation of the One-dimensional eps-Equivalence Distance (Definition 4 in Speller et al.)"
 function distance_1DEED(
@@ -9,14 +10,15 @@ function distance_1DEED(
     @assert ϕ_length == length(ϕ_2) "distance_1DEED: vectors must have the same length, got $(ϕ_length) and $(length(ϕ_2))"
     @assert all(ϕ_1 .> 0) "All elements of `ϕ_1` must be > 0"
     @assert all(ϕ_2 .> 0) "All elements of `ϕ_2` must be > 0"
-    
+
     element_wise_function = (ϕ_1_k::Number, ϕ_2_k::Number) -> (abs(ϕ_1_k - ϕ_2_k) / min(abs(ϕ_1_k), abs(ϕ_2_k)))
-    return maximum(element_wise_function.(ϕ_1 ,ϕ_2)) # broadcast operation and return max 
+    return maximum(element_wise_function.(ϕ_1, ϕ_2)) # broadcast operation and return max 
 end
 
 function hierarchical_clustering(
     factor_graph::FactorGraph,
-    linkage::Symbol = :complete
+    linkage::Symbol=:complete,
+    replace_zero_value=0.000001
 )
     # create distance matrix (for potentials with dim 2)
     arr_factors = []
@@ -33,11 +35,26 @@ function hierarchical_clustering(
         for j in 1:i-1
             vec_1 = [t[2] for t in potentials(arr_factors[i])]
             vec_2 = [t[2] for t in potentials(arr_factors[j])]
-            distance_matrix[i,j] = distance_1DEED(vec_1, vec_2)
+
+            # fill potentials with 0.0001 if necesarry
+            vec_1[vec_1.==0] .= 1
+            vec_2[vec_2.==0] .= 1
+
+            distance_matrix[j, i] = distance_1DEED(vec_1, vec_2)
         end
     end
 
+    #heatmap(distance_matrix,
+    #    title="Quadratic Matrix Heatmap",
+    #    xlabel="X Axis",
+    #    ylabel="Y Axis",
+    #    cbar_title="Values")
+
+    # Optionally, save the plot to a file
+    # savefig("quadratic_matrix_heatmap.png")
+
     # apply clustering
+
     hclust_result = hclust(distance_matrix, linkage, :U)
 
     # show dendrogram

@@ -60,7 +60,7 @@ function run_hierarchical_clustering()
     # get clustering result
 
     # visualize_fg(fg)
-
+    # sleep(15)
     hierarchical_clustering(fg)
 end
 
