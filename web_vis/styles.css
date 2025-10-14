@@ -7,8 +7,8 @@ body {
 /* Pins the SVG to the viewport so it always fills the page */
 svg {
     inset: 0;
-    width: 100%;
-    height: calc(100% - 10px); /* for the heading text*/
+    width: calc(100% - 2px);
+    height: calc(100% - 22px); /* for the heading text*/
     display: block;
     font-family: Roboto, sans-serif;
 }
