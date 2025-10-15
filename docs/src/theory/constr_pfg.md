@@ -16,7 +16,7 @@
     - uses CRVs to identify indistinguishable factors **independently** of the order of their arguments
     - symetries **within the factor** (lift random variables)
         - if there a subset of random variables S, under which the factor is commutative introduce a CVR for these randvars:
-![show partial commutative factor](./assets/commutative.png)
+![show partial commutative factor](../assets/commutative.png)
     - symetries **between factors** (lift factors)
         - necessary and sufficient condition to check the equivalence of the potential-tables of a factor
 - **Luttermann2024a**: eps-equivalence of factors instead of strict equivalence: in real world indistiguishable objects are slightly different in data. Pregroup Factors based on eps-equivalence -> ACP -> update potentials to mean of groups to minimize error

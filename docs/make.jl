@@ -11,9 +11,17 @@ makedocs(
     pages = [
         "Overview" => "index.md",
         "Theory" => [
-            "Introduction" => "introduction.md",
-            "Data to PFG" => "from_data_to_pfg.md",
-            "Constructing a PFG" => "constr_pfg.md",
+            "Introduction" => "theory/introduction.md",
+            "Data to PFG" => "theory/from_data_to_pfg.md",
+            "Constructing a PFG" => "theory/constr_pfg.md",
+        ],
+        "Guide" => [
+            "Getting Started" => "guide/getting_started.md",
+        ],
+        "Reference" => [
+            "Factor Graph" => "reference/fg.md",
+            "Database" => "reference/database.md",
+            "Parameterized Factor Graph" => "reference/pfg.md",
         ]
     ],
     doctest = false, ## !! IMPORTANT: should be true generally
