@@ -15,6 +15,7 @@ julia> fg = FactorGraph();
 julia> nc, fc, com_cache, h_cache = advanced_color_passing!(fg)
 ```
 """
+# this eps-ACP
 function advanced_color_passing!(
 	fg::FactorGraph,
 	factor_colors = Dict{Factor, Int}(),
@@ -27,8 +28,9 @@ function advanced_color_passing!(
 	# phase 1+2 (without run ACP)
 	initcolors_ccp!(node_colors, factor_colors, fg, hist_cache, epsilon)
 
+	# from here ACP
 	# advances color passing (run ACP) 
-	while true
+	while true # until grouping does not change
 		changed = false
 		f_signatures = Dict{Factor, Vector{Int}}()
 		for f in factors(fg)

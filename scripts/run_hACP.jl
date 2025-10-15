@@ -61,7 +61,7 @@ function run_hierarchical_clustering()
 
     # visualize_fg(fg)
     # sleep(15)
-    hierarchical_clustering(fg)
+    hierarchical_clustering(fg, :complete, 1)
 end
 
 

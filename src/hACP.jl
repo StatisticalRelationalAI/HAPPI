@@ -19,7 +19,6 @@ module hACP
     RandVar, DiscreteRV, evidence, set_evidence!, range,
     Factor, DiscreteFactor,  rvpos, potentials, potential, is_unknown, is_valid, print_potentials,
     FactorGraph, numrvs, add_rv!, has_rv, get_rv, get_rvs, rem_rv!, factors, numfactors, add_factor!, has_factor, get_factor, rem_factor!, numnodes, edges, add_edge!, has_edge, rem_edge!, unknown_factors, is_valid, reachable, is_connected,
-    color_passing,
 
     # pfg
     LogVar, domain, domain_size,
@@ -35,8 +34,8 @@ module hACP
     # helper
     is_equal_epsilon, load_from_file, save_to_file, load_df, execute_inference_algo, run_with_timeout, dist_to_str, dist_to_fn, kl_divergence, chan_distance, parse_blog_output, permute_factors!, permute_factor!, gen_randpots, gen_asc_pots, gen_same_pots, gen_commutative_randpots, add_noise!, nanos_to_millis,
 
-    # fg
-    advanced_color_passing!,
+    # color_passing
+    advanced_color_passing!, color_passing,
 
     # learning
     learn_pfg!, empty_pfg, compute_clusters!, learn_graph_structure, add_potentials,
@@ -46,9 +45,6 @@ module hACP
 
     # hierarchical_clustering
     distance_1DEED, hierarchical_clustering,
-
-    # visualize
-    visualize_fg,
 
     # tmp
     to_json_representation
@@ -61,7 +57,8 @@ module hACP
     include("fg/rand_vars.jl")
     include("fg/factors.jl")
     include("fg/factor_graph.jl")
-    include("fg/color_passing.jl")
+    
+    include("color_passing/color_passing.jl")
 
     include("pfg/logvars.jl")
     include("pfg/constraints.jl")
@@ -72,13 +69,12 @@ module hACP
 
     include("fg/fg_to_pfg.jl")
     include("helper.jl")
-    include("fg/advanced_color_passing.jl")
+
+    include("color_passing/advanced_color_passing.jl")
 
     include("queries.jl")
 
     include("database/learning.jl")
 
     include("hierarchical_ordering.jl")
-
-    include("fg/visualize_fg.jl")
 end # module HACP

@@ -36,9 +36,9 @@ function hierarchical_clustering(
             vec_1 = [t[2] for t in potentials(arr_factors[i])]
             vec_2 = [t[2] for t in potentials(arr_factors[j])]
 
-            # fill potentials with 0.0001 if necesarry
-            vec_1[vec_1.==0] .= 1
-            vec_2[vec_2.==0] .= 1
+            # fill potentials with replace_zero_value (0.0001) if necesarry
+            vec_1[vec_1.==0] .= replace_zero_value
+            vec_2[vec_2.==0] .= replace_zero_value
 
             distance_matrix[j, i] = distance_1DEED(vec_1, vec_2)
         end
@@ -53,9 +53,16 @@ function hierarchical_clustering(
     # Optionally, save the plot to a file
     # savefig("quadratic_matrix_heatmap.png")
 
-    # apply clustering
-
     hclust_result = hclust(distance_matrix, linkage, :U)
+
+    # apply clustering
+    unique_epsilons = unique(hclust_result.heights)
+    choosen_eps = unique_epsilons[3]
+    groups = cutree(hclust_result, h=choosen_eps)
+    factor_colors = Dict{Factor, Int}()
+    for (i, group) in enumerate(groups)
+        factor_colors[arr_factors[i]] = group
+    end
 
     # show dendrogram
     p = plot(hclust_result)
