@@ -1,12 +1,6 @@
-using BenchmarkTools, Dates
-
-@isdefined(load_from_file)          || include(string(@__DIR__, "/helper.jl"))
-@isdefined(FactorGraph)             || include(string(@__DIR__, "/fg/factor_graph.jl"))
-@isdefined(ParfactorGraph)          || include(string(@__DIR__, "/pfg/parfactor_graph.jl"))
-@isdefined(advanced_color_passing!) || include(string(@__DIR__, "/fg/advanced_color_passing.jl"))
-@isdefined(groups_to_pfg)           || include(string(@__DIR__, "/fg/fg_to_pfg.jl"))
-@isdefined(model_to_blog)           || include(string(@__DIR__, "/pfg/blog_parser.jl"))
-@isdefined(blog_to_queries)         || include(string(@__DIR__, "/queries.jl"))
+# run from hACP: julia --project=. scripts/run_eval.jl
+using hACP
+using BenchmarkTools, Dates, Random
 
 function run_eval(
 	input_dir=string(@__DIR__, "/../instances/input/"),

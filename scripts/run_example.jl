@@ -1,3 +1,7 @@
+# run from hACP: julia --project=. scripts/run_example.jl
+using DataFrames
+using hACP
+
 function run_simple_example()
 	a = DiscreteRV("A")
 	b = DiscreteRV("B")

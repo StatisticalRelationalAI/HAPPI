@@ -1,4 +1,7 @@
+# run from hACP: julia --project=. scripts/run_mimic.jl
+using hACP
 using BenchmarkTools, Dates
+using Random
 
 function run_eval(
 	input_dir=string(@__DIR__, "/../instances/mimic/"),

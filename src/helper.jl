@@ -1,7 +1,3 @@
-@isdefined(FactorGraph)      || include(string(@__DIR__, "/fg/factor_graph.jl"))
-@isdefined(color_passing)    || include(string(@__DIR__, "/fg/color_passing.jl"))
-@isdefined(colors_to_groups) || include(string(@__DIR__, "/fg/fg_to_pfg.jl"))
-
 """
 	load_from_file(path::String)
 

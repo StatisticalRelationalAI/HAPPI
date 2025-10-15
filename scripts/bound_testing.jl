@@ -1,4 +1,6 @@
+# run from hACP: julia --project=. scripts/bound_testing.jl
 using Plots
+using hACP
 
 function eps_distance(eps::Float64, m::Int)::Float64
 	# Worst case: Every potential differs by factor (1+eps)
@@ -107,8 +109,8 @@ if abspath(PROGRAM_FILE) == @__FILE__
 			d5 = d_mean_04(eps, val, m)
 			d6 = d_mean_05(eps, val, m)
 			@info "eps=$eps, m=$m, d0=$d0, d1=$d1, d2=$d2, d3=$d3, d4=$d4, d5=$d5, d6=$d6"
-			createplot(d0, "../results/plot-eps=$eps-m=$m.pdf")
-			createplot(d1, "../results/plot-eps=$eps-m=$m-sq.pdf")
+			createplot(d0, string(@__DIR__, "/../results/plot-eps=$eps-m=$m.pdf"))
+			createplot(d1, string(@__DIR__, "/../results/plot-eps=$eps-m=$m-sq.pdf"))
 			# createplot(d2, "../results/plotMean-eps=$eps-m=$m-val=$val.pdf")
 			# createplot(d3, "../results/plotMean02-eps=$eps-m=$m-val=$val.pdf")
 			# createplot(d4, "../results/plotMean03-eps=$eps-m=$m-val=$val.pdf")

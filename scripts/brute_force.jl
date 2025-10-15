@@ -1,3 +1,6 @@
+# run from hACP: julia --project=. scripts/brute_force.jl
+using hACP
+
 function generate_example_pfg(p1::Vector, p2::Vector)::ParfactorGraph
 	a = PRV("A")
 	b = PRV("B")

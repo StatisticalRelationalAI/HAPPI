@@ -1,3 +1,6 @@
+# run from hACP: julia --project=. scripts/instance_generator.jl
+using hACP
+using Random
 using Dates
 
 """

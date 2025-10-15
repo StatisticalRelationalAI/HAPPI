@@ -1,18 +1,10 @@
 module hACP
-    using Distributions
-    using Random
-    using Serialization
-    using StatsBase
-    using Combinatorics
-    using Multisets
-    using Statistics
     using DataFrames
     using Clustering
-    using Plots
-    using Dates
-
-    import CSV
-    import BayesNets
+    using Combinatorics, Multisets, Statistics # advanced_color_passing, fg_to_pfg
+    using Distributions, Random, Serialization, StatsBase # helper
+    import CSV # helper
+    import BayesNets # used in the process of creating pfg
 
     export
     # database
@@ -50,7 +42,6 @@ module hACP
     learn_pfg!, empty_pfg, compute_clusters!, learn_graph_structure, add_potentials,
 
     # main
-    eps_distance, eps_distance_squared, d_mean, lowerbound, upperbound, 
     Query, blog_to_queries, query_to_blog,
 
     # hierarchical_clustering
@@ -83,7 +74,6 @@ module hACP
     include("helper.jl")
     include("fg/advanced_color_passing.jl")
 
-    include("bound_testing.jl")
     include("queries.jl")
 
     include("database/learning.jl")
