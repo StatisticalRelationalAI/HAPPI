@@ -59,7 +59,7 @@ function julia_to_internal_representation(julia_representation) {
         }
 
         localRepresentation.nodes.push({
-            "id": "r" + element.name,
+            "id": "r" + key,
             "type": type,
             "text": text,
 
@@ -79,7 +79,7 @@ function julia_to_internal_representation(julia_representation) {
         element = arr[1]
 
         factor = {
-            "id": "f" + element.name,
+            "id": "f" + key,
             "type": "factor",
             "text": element.name,
             "connectedRandomVariables": [],
@@ -219,19 +219,19 @@ function createSvg_RandomVariable(id, text, x, y) {
     group.setAttribute("id", id)
     group.setAttribute("transform", `translate(${x},${y})`)
     const ellipse_hidden = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
-    ellipse_hidden.setAttribute("cx", "0px");
-    ellipse_hidden.setAttribute("cy", "0px");
     ellipse_hidden.setAttribute("class", "hoverEllipse")
     const ellipse = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
-    ellipse.setAttribute("cx", "0px");
-    ellipse.setAttribute("cy", "0px");
     ellipse.setAttribute("class", "state")
-    const textElement = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    textElement.textContent = truncateString(text);
+
+    // text with latex
+    let textElementForeign = document.createElementNS("http://www.w3.org/2000/svg", "foreignObject");
+    let div = document.createElement("div");
+    textElementForeign.appendChild(div)
+    temml.render(text, div)
 
     group.appendChild(ellipse_hidden);
     group.appendChild(ellipse);
-    group.appendChild(textElement);
+    group.appendChild(textElementForeign);
 
     return group;
 }
@@ -243,23 +243,18 @@ function createSvg_Factor(id, text, x, y) {
     group.setAttribute("id", id)
     group.setAttribute("transform", `translate(${x},${y})`)
     const rect_hidden = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    rect_hidden.setAttribute("x", "0px");
-    rect_hidden.setAttribute("y", "0px");
     rect_hidden.setAttribute("class", "hoverFactor")
     const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    rect.setAttribute("x", "0px");
-    rect.setAttribute("y", "0px");
     rect.setAttribute("class", "factor")
 
-    const textElement = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    textElement.textContent = truncateString(text);
-    textElement.setAttribute("x", "10px")
-    textElement.setAttribute("y", "33px")
-    textElement.setAttribute("dominant-baseline", "middle")
+    let textElementForeign = document.createElementNS("http://www.w3.org/2000/svg", "foreignObject");
+    let div = document.createElement("div");
+    textElementForeign.appendChild(div)
+    temml.render(text, div)
 
     group.appendChild(rect_hidden);
     group.appendChild(rect);
-    group.appendChild(textElement);
+    group.appendChild(textElementForeign);
 
     return group;
 }

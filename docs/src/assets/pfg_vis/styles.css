@@ -8,7 +8,8 @@ body {
 svg {
     inset: 0;
     width: calc(100% - 2px);
-    height: calc(100% - 22px); /* for the heading text*/
+    height: calc(100% - 22px);
+    /* for the heading text*/
     display: block;
     font-family: Roboto, sans-serif;
 }
@@ -42,6 +43,8 @@ path.connection {
 
 .factor {
     rect {
+        x: 0px;
+        y: 0px;
         width: 20px;
         height: 20px;
 
@@ -63,15 +66,25 @@ path.connection {
         }
     }
 
-    text {
-        text-anchor: middle;
+    foreignObject {
+        x: -30px;
+        y: 20px;
+        height: 20px;
+        width: 80px;
         pointer-events: none;
-        fill: #333;
+        text-anchor: middle;
+
+        div {
+            display: flex;
+            justify-content: center;
+        }
     }
 }
 
 .rv {
     ellipse {
+        cx: 0px;
+        cy: 0px;
         rx: 50px;
         ry: 25px;
 
@@ -93,14 +106,18 @@ path.connection {
         }
     }
 
-    text {
-        text-anchor: middle;
+    foreignObject {
+        x: -40px;
+        y: -10px;
+        height: 20px;
+        width: 80px;
         pointer-events: none;
-        fill: #333;
-        alignment-baseline: central;
-        dominant-baseline: central;
-        x: 50%;
-        y: 50%;
+        text-anchor: middle;
+
+        div {
+            display: flex;
+            justify-content: center;
+        }
     }
 }
 
