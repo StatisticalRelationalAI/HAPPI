@@ -10,7 +10,10 @@ abstract type RandVar end
 
 Struct for discrete random variables.
 
-## Examples
+# Fields
+- evidence: index of range to which the RV is fixed; -1 when no evidence given; evidence(d) => "None"
+
+# Examples
 ```jldoctest
 julia> rv = DiscreteRV("A")
 DiscreteRV("A", Bool[1, 0], -1)
@@ -23,7 +26,7 @@ DiscreteRV("C", ["low", "medium", "high"], 3)
 mutable struct DiscreteRV <: RandVar
 	name::AbstractString
 	range::Vector
-	evidence::Int # is an index; true evidence is range[evidence]
+	evidence::Int # is an index; true evidence is range[evidence]; -1 = "None" (fixed value for the randvar, -1 = )
 	DiscreteRV(n::AbstractString, r::Vector, ev::Any) = begin
 		rv = new(n, r, -1)
 		set_evidence!(rv, ev)

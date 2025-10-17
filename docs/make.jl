@@ -6,6 +6,9 @@ DocMeta.setdocmeta!(hACP, :DocTestSetup, :(using hACP); recursive=true)
 makedocs(
     source = "src",
     format = Documenter.HTML(prettyurls=false),
+    assets = [
+        "assets/favicon.svg"
+    ],
     sitename = "hACP.jl",
     modules = [hACP],
     pages = [

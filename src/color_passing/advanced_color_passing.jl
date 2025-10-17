@@ -15,7 +15,6 @@ julia> fg = FactorGraph();
 julia> nc, fc, com_cache, h_cache = advanced_color_passing!(fg)
 ```
 """
-# this eps-ACP
 function advanced_color_passing!(
 	fg::FactorGraph,
 	factor_colors = Dict{Factor, Int}(),
@@ -47,6 +46,7 @@ function advanced_color_passing!(
 		for node in rvs(fg)
 			rv_signatures[node] = []
 			for f in edges(fg, node)
+				## vvv improvement of advanced color passing
 				# check if arguments of factor are commutative
 				if !haskey(commutative_args_cache, f)
 					commutative_args_cache[f] = commutative_args(f, fg, hist_cache, epsilon)
@@ -56,6 +56,7 @@ function advanced_color_passing!(
 				else
 					push!(rv_signatures[node], (factor_colors[f], rvpos(f, node)))
 				end
+				## ^^^ improvement of advanced color passing
 			end
 			sort!(rv_signatures[node])
 			push!(rv_signatures[node], (node_colors[node], 0))
@@ -195,6 +196,7 @@ function assigncolors_ccp!(
 			end
 		end
 	else
+	## vvv assigncolors_cp original implementation from color_passing
 	# some init code for signatures ?
 		for f in factors(fg)
 			key = f_signatures[f]
@@ -210,6 +212,7 @@ function assigncolors_ccp!(
 	end
 
 	return changed
+	## ^^^original implementation from color_passing
 end
 
 """
