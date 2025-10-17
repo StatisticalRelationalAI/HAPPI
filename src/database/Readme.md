@@ -5,8 +5,7 @@
 - tables (dataframes) and primary keys are stored according to shema
 
 ## dataframes.jl
-- additional functions for the dataframe
-- cluster the tabular data (without id, interpreted as points) and store cluster assignement per row in a second column 
+- functions related to the clustering of rows and turning the rows into numerical data
 
 ## learning.jl
 - learn a pfg from a database given a schema

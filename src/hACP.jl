@@ -12,7 +12,8 @@ module hACP
     OneToOne, OneToMany, ManyToOne, ManyToMany, # (enum Cardinality)
     Attribute, Entity, Relationship, Schema, add_entity!, get_entity, has_entity, entities, add_relationship!, get_relationship, has_relationship, relationships, attributes, add_attribute!, entities, cardinality, 
     DataBase, schema, tables, table_names, add_table!, get_table, has_table, get_ids, set_ids!,
-    add_clusters!, clusters, cluster_to_ids, id_to_cluster, num_clusters, dataframe_to_array, dataframe_to_num!, col_to_num!, df_col_range,
+    dataframe_to_array, dataframe_to_num!, col_to_num!, df_col_range,
+
 
     # fg
     name, rvs,
@@ -29,6 +30,7 @@ module hACP
     model_to_blog,
 
     # fg
+    construct_fg,
     groups_to_pfg, colors_to_groups, set_identical_lvs!, # some are not exported
 
     # helper
@@ -37,8 +39,11 @@ module hACP
     # color_passing
     advanced_color_passing!, color_passing,
 
+    # clustering
+    compute_clusters!, # add_clusters!, clusters, cluster_to_ids, id_to_cluster, num_clusters
+
     # learning
-    learn_pfg!, empty_pfg, compute_clusters!, learn_graph_structure, add_potentials,
+    learn_pfg!, empty_pfg, learn_graph_structure, add_potentials,
 
     # main
     Query, blog_to_queries, query_to_blog,
@@ -75,6 +80,8 @@ module hACP
     include("queries.jl")
 
     include("database/learning.jl")
+    include("database/dataframes.jl")
+    include("database/cluster_df.jl")
 
     include("hierarchical_ordering.jl")
 end # module HACP

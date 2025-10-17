@@ -74,10 +74,7 @@ function run_generation(
 			@info "\tNumber of patients:   $(nrow(patients))"
 			@info "\tNumber of treatments: $(nrow(treatments))"
 
-			mappings = compute_clusters!(db, eps)
-			fj = full_join(db)
-			pfg = empty_pfg(db, fj)
-			fg = add_potentials(pfg, db, mappings, fj)
+			fg = construct_fg(db, eps)
 			queries = [Query(name(rv)) for rv in rvs(fg)]
 			save_to_file((fg, queries), f_name)
 		end
