@@ -74,7 +74,7 @@ function run_generation(
 			@info "\tNumber of patients:   $(nrow(patients))"
 			@info "\tNumber of treatments: $(nrow(treatments))"
 
-			fg = construct_fg(db, eps)
+			fg = construct_fg!(db, eps)
 			queries = [Query(name(rv)) for rv in rvs(fg)]
 			save_to_file((fg, queries), f_name)
 		end

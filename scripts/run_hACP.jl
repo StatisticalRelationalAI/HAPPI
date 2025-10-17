@@ -39,7 +39,6 @@ function run_hierarchical_clustering()
     add_entity!(er, e_medication)
     add_relationship!(er, Relationship("treat", (e_patient, e_medication), ManyToMany))
 
-
     db = DataBase(er)
     add_table!(db, "patient", patient)
     add_table!(db, "medication", medication)
@@ -48,12 +47,7 @@ function run_hierarchical_clustering()
     set_ids!(db, "medication", [:medication_id])
     set_ids!(db, "treat", [:patient_id, :medication_id])
 
-    pfg = learn_pfg!(db, 0.5)
-
-    # pfg to fg
-    ## ka ob das hier so einfach geht oder ob add_potentials genutzt werden muss ....
-    ## NUR ZU TEST Zwecken
-    fg = ground(pfg)
+    fg = construct_fg!(db, 0.5)
 
     # get distance matrix
 

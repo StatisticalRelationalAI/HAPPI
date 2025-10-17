@@ -30,7 +30,7 @@ module hACP
     model_to_blog,
 
     # fg
-    construct_fg,
+    construct_fg!,
     groups_to_pfg, colors_to_groups, set_identical_lvs!, # some are not exported
 
     # helper
@@ -81,6 +81,7 @@ module hACP
 
     include("database/learning.jl")
     include("database/dataframes.jl")
+    include("database/full_join_db.jl")
     include("database/cluster_df.jl")
 
     include("hierarchical_ordering.jl")

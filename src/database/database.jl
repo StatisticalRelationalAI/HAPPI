@@ -67,10 +67,12 @@ function has_table(db::DataBase, table::AbstractString)::Bool
 	return haskey(db.tables, table)
 end
 
+# using symbols instead of string as column names is faster !!
 """
 	get_ids(db::DataBase, table::AbstractString)::Vector{Symbol}
 
 Return the ids of the table with name `table` from data base `db`.
+Ids are the column (names /) symbols that are chosen to uniquely identify a row
 """
 function get_ids(db::DataBase, table::AbstractString)::Vector{Symbol}
 	return db.ids[table]
