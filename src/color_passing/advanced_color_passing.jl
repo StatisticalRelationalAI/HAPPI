@@ -29,6 +29,7 @@ function advanced_color_passing!(
 
 	# from here ACP
 	# advances color passing (run ACP) 
+	# f_signatures is the current color configuration of factor
 	while true # until grouping does not change
 		changed = false
 		f_signatures = Dict{Factor, Vector{Int}}()
@@ -169,7 +170,7 @@ function assigncolors_ccp!(
 						success = false
 						break
 					else # Only do the complex check if histogram check passed
-						if !are_potentials_equal(f, f2, epsilon)
+						if !are_potentials_eps_equal(f, f2, epsilon)
 							success = false
 							break
 						end
@@ -213,115 +214,6 @@ function assigncolors_ccp!(
 
 	return changed
 	## ^^^original implementation from color_passing
-end
-
-"""
-	has_same_arg_types(f1::Factor, f2::Factor)::Bool
-
-Check whether the arguments of `f1` and `f2` have the same types, i.e.,
-a bijection between the arguments of `f1` and `f2` exists that maps
-each argument of `f1` to an argument of `f2` with the same range.
-"""
-function has_same_arg_types(f1::Factor, f2::Factor)::Bool
-	length(rvs(f1)) == length(rvs(f2)) || return false
-	rvsf2 = copy(rvs(f2))
-	for rv1 in rvs(f1)
-		for rv2 in rvsf2
-			if range(rv1) == range(rv2)
-				deleteat!(rvsf2, findfirst(x -> x == rv2, rvsf2))
-				break
-			end
-		end
-	end
-	return isempty(rvsf2)
-end
-
-"""
-	buildhistograms(f::Factor, args::Vector{DiscreteRV})::Dict
-
-Build histograms for the factor `f` while considering only a subset `args`
-of the arguments of `f`.
-"""
-function buildhistograms(f::Factor, args::Vector{DiscreteRV})::Dict
-	# Note: Currently only for Boolean RVs
-	@assert all(x -> range(x) == [true, false] || range(x) == [false, true], args)
-	non_counted = setdiff(rvs(f), args)
-	non_counted_pos = [findfirst(x -> x == rv, rvs(f)) for rv in non_counted]
-	histograms = Dict()
-	for c in sort([collect((Base.Iterators.product(map(x -> range(x), rvs(f))...)))...], rev=true)
-		c = collect(c)
-		p = potential(f, c)
-		counts = [0, 0]
-		non_counted_vals = []
-		for pos in eachindex(c)
-			if pos in non_counted_pos
-				push!(non_counted_vals, c[pos])
-			else
-				# Note: Only for Boolean RVs
-				if c[pos] == true
-					counts[1] += 1
-				else
-					counts[2] += 1
-				end
-			end
-		end
-		key = isempty(non_counted_vals) ? (counts,) : (counts, non_counted_vals...)
-		if !haskey(histograms, key)
-			histograms[key] = Multiset()
-		end
-		push!(histograms[key], p)
-	end
-
-	return histograms
-end
-
-"""
-	are_histograms_equal(h1::Dict, h2::Dict, epsilon::Float64 = 0.0)::Bool
-
-Check whether two histograms `h1` and `h2` are equal within a tolerance
-`epsilon` (i.e., whether the multisets each configuration is mapped to is equal
-within the given tolerance).
-"""
-function are_histograms_equal(h1::Dict, h2::Dict, epsilon::Float64 = 0.0)::Bool
-	keys(h1) == keys(h2) || return false
-
-	for key in keys(h1)
-		vals_h1 = sort([v for v in h1[key]])
-		vals_h2 = sort([v for v in h2[key]])
-		length(vals_h1) == length(vals_h2) || return false
-		for i in eachindex(vals_h1)
-			is_equal_epsilon(vals_h1[i], vals_h2[i], epsilon) || return false
-		end
-	end
-
-	return true
-end
-
-"""
-	are_potentials_equal(f1::Factor, f2::Factor, epsilon::Float64 = 0.0)::Bool
-
-Check whether there exists a permutation of arguments such that the potentials
-of `f1` and `f2` are equal within a tolerance `epsilon`.
-"""
-function are_potentials_equal(f1::Factor, f2::Factor, epsilon::Float64 = 0.0)::Bool
-	@assert length(rvs(f1)) == length(rvs(f2))
-
-	# Note: Currently only for Boolean RVs
-	@assert all(x -> range(x) == [true, false] || range(x) == [false, true], rvs(f1))
-	@assert all(x -> range(x) == [true, false] || range(x) == [false, true], rvs(f2))
-
-	for perm in permutations(1:length(rvs(f1)))
-		for c in Base.Iterators.product(map(x -> range(x), rvs(f1))...)
-			conf = collect(c)
-			conf_permutated = [conf[perm[i]] for i in eachindex(conf)]
-			if !is_equal_epsilon(potential(f2, conf), potential(f1, conf_permutated), epsilon)
-				return false
-			end
-		end
-		return true
-	end
-
-	return true
 end
 
 """
@@ -369,97 +261,6 @@ function f_error(f1::Factor, f2::Factor)::Float64
 	end
 
 	return err
-end
-
-"""
-	permute_args!(f1::Factor, f2::Factor, epsilon::Float64 = 0.0)::Bool
-
-Permute the arguments of `f1` such that its potentials are identical to
-those of `f2`. Return `true` if a permutation was found and performed,
-otherwise `false` (in this case, no changes are made).
-"""
-function permute_args!(f1::Factor, f2::Factor, epsilon::Float64 = 0.0)::Bool
-	@assert length(rvs(f1)) == length(rvs(f2))
-
-	# Note: Currently only for Boolean RVs
-	@assert all(x -> range(x) == [true, false] || range(x) == [false, true], rvs(f1))
-	@assert all(x -> range(x) == [true, false] || range(x) == [false, true], rvs(f2))
-
-	for perm in permutations(1:length(rvs(f1)))
-		found_mismatch = false
-		for c in sort([collect((Base.Iterators.product(map(x -> range(x), rvs(f1))...)))...], rev=true)
-			conf = collect(c)
-			conf_permutated = [conf[perm[i]] for i in eachindex(conf)]
-			if !is_equal_epsilon(potential(f2, conf), potential(f1, conf_permutated), epsilon)
-				found_mismatch = true
-				break
-			end
-		end
-		if !found_mismatch
-			perm == 1:length(rvs(f1)) && return true # No changes in order
-			rvs_new_order = Vector{DiscreteRV}(undef, length(rvs(f1)))
-			for i in eachindex(perm)
-				rvs_new_order[perm[i]] = f1.rvs[i]
-			end
-			f1.rvs = rvs_new_order
-			old_potentials = deepcopy(f1.potentials)
-			for conf in keys(f2.potentials)
-				conf_arr = split(conf, ",")
-				conf_permutated = [conf_arr[perm[i]] for i in eachindex(conf_arr)]
-				f1.potentials[join(conf_permutated, ",")] = old_potentials[conf]
-			end
-			return true
-		end
-	end
-
-	return false
-end
-
-"""
-	commutative_args(
-		f::Factor,
-		fg::FactorGraph,
-		hist_cache::Dict{Factor, Dict{Set, Dict}},
-		epsilon::Float64 = 0.0
-	)::Vector{DiscreteRV}
-
-Compute the commutative arguments of `f` in the factor graph `fg`.
-"""
-function commutative_args(
-	f::Factor,
-	fg::FactorGraph,
-	hist_cache::Dict{Factor, Dict{Set, Dict}},
-	epsilon::Float64 = 0.0
-)::Vector{DiscreteRV}
-	# Note: Currently only for Boolean RVs
-	# Note: When generalized to non-Boolean RVs, ranges should be checked for equality first
-
-	subset_size = length(rvs(f))
-	while subset_size > 1
-		for subset in powerset(rvs(f), subset_size, subset_size) # Consider subsets of a specific size only
-			# Verify that all RVs have the same number of neighbors
-			length(unique([length(edges(fg, rv)) for rv in subset])) == 1 || continue
-
-			is_commutative = true
-			if !haskey(hist_cache, f)
-				hist_cache[f] = Dict()
-			end
-			if !haskey(hist_cache[f], Set(subset))
-				hist_cache[f][Set(subset)] = buildhistograms(f, subset)
-			end
-			histograms = hist_cache[f][Set(subset)]
-			for h in values(histograms)
-				if !all_in_epsilon_range(h, epsilon)
-					is_commutative = false
-					break
-				end
-			end
-			is_commutative && return collect(subset)
-		end
-		subset_size -= 1
-	end
-
-	return [] # No commutative arguments found
 end
 
 """

@@ -75,7 +75,9 @@ module hACP
     include("fg/fg_to_pfg.jl")
     include("helper.jl")
 
-    include("color_passing/advanced_color_passing.jl")
+    include("color_passing/factor_graph_cache.jl")
+    include("color_passing/advanced_color_passing2.jl")
+    # include("color_passing/advanced_color_passing.jl")
 
     include("queries.jl")
 

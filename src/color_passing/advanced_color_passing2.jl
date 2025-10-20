@@ -10,19 +10,6 @@ struct ColorPassingResult
 end
 
 """
-This is the Result of Advanced Color Passing with additionally cached values
-# Fields
-- color_passing_result: grouping for the random variabels and for the factors
-- commutative_args_cache: contains a vector of random variables that are commutative in a factor
-- hist_cache: contains computed histograms (the inner dict) for several subset of arguments (the set) for each factor
-"""
-struct AdvancedColorPassingResult
-    color_passing_result::ColorPassingResult
-    commutative_args_cache::Dict{Factor,Vector{DiscreteRV}}
-    hist_cache::Dict{Factor,Dict{Set,Dict}}
-end
-
-"""
 	advanced_color_passing!(fg::FactorGraph, factor_colors = Dict{Factor, Int}(), epsilon::Float64 = 0.0)::AdvancedColorPassingResult
 
 Apply commutative color passing to a given factor graph `fg`.
@@ -38,23 +25,165 @@ julia> acp_result = advanced_color_passing!(fg)
 """
 function advanced_color_passing!(
     fg::FactorGraph,
-    init_factor_colors::Dict{Factor,Int},
-    init_randvar_colors::Dict{RandVar, Int},
+    factor_colors::Dict{Factor,Int}=nothing,
     epsilon::Float64=0.0
-)::AdvancedColorPassingResult
-    result = AdvancedColorPassingResult(
-        ColorPassingResult(copy(init_randvar_colors), copy(init_factor_colors)),
-        Dict{Factor, Vector{DiscreteRV}}(),
-        Dict{Factor, Dict{Set, Dict}}()
-    )
+)::Tuple{ColorPassingResult,FactorGraphCache}
+    fgc = FactorGraphCache(epsilon)
 
-    return result
+    # l. 1 [Color Passing Revised: Lifted Model Construction with Commutative Factors, Luttermann et. al]
+    # initalize node colors
+    rvs_colors = Dict{RandVar,Int}()
+    assigncolors_ccp!(rvs_colors, Dict{RandVar,Vector{Tuple{Int,Int}}}(), fg)
+
+    # l. 2
+    (factor_colors === nothing) && initalize_factor_colors_eps_acp!(fg, fgc, factor_colors)
+
+    # l. 3 (until grouping does not change)
+    while true
+        changed = false
+
+        # ll. 4-9 send colors from factors to rvs (f_signatures is the current color configuration of factor)
+        f_signatures = Dict{Factor,Vector{Int}}()
+        for f in factors(fg)
+            f_signatures[f] = []
+            for node in rvs(f)
+                push!(f_signatures[f], rvs_colors[node])
+            end
+            push!(f_signatures[f], factor_colors[f])
+        end
+
+        # ll. 10-12 group factors together with the same signature and set a unique color
+        changed |= assigncolors_ccp!(factor_colors, f_signatures, fg)
+
+        # ll. 13-21 send colors back from rvs to factors
+        rv_signatures = Dict{RandVar,Vector{Tuple{Int,Int}}}()
+        for node in rvs(fg)
+            rv_signatures[node] = []
+            for f in edges(fg, node)
+                # difference to [Counting Belief Proopagation, Kersting et. al  (Color Passing)]: also consider commutativity
+                # l. 16
+                if is_rv_commutative(fg, fgc, f, node)
+                    push!(rv_signatures[node], (factor_colors[f], 0))
+                else
+                    push!(rv_signatures[node], (factor_colors[f], rvpos(f, node)))
+                end
+            end
+            # l. 20 sort signatures according to the color
+            sort!(rv_signatures[node])
+            push!(rv_signatures[node], (rvs_colors[node], 0))
+        end
+
+        # ll. 22-24 group rvs together with the same signature and set a unique color
+        changed |= assigncolors_ccp!(rvs_colors, rv_signatures, fg)
+
+        !changed && break
+    end
+
+    return ColorPassingResult(rvs_colors, deepcopy(factor_colors)), fgc
 end
 
-function init_factor_colors()
-    print("lol")
+"""
+    initalize_factor_colors!(fg::FactorGraph, fgc::FactorGraphCache, grouping::Dict{Factor,Int})
+    
+    Initalize Colors like in [Approximate Lifted Model Construction, Luttermann et. al]
+"""
+function initalize_factor_colors_eps_acp!(fg::FactorGraph, fgc::FactorGraphCache, grouping::Dict{Factor,Int})
+    groups = Set{Set{Factor}}()
+
+    # l.1 [Approximate Lifted Model Construction, Luttermann et. al]
+    initial_group = Set{Factor}([first(factors(fg))])
+    push!(groups, initial_group)
+
+    # ll. 2-11 find groups of eps-equivalent factors
+    # iterate all other factors and put them in the right group
+    for f in setdiff(factors(fg), initial_group)
+        # l. 3 potential candidate group where factor can be added to
+        candidates = Set{Set{Factor}}()
+
+        # ll. 4-6
+        for g in groups
+            # l. 5 check for all groups if the factor is eps-equivalent to all other factors (eps-equiv. not transitive !)
+            for f2 in g
+                # l. 6 add group to candidates
+                if factors_are_eps_equivalent(fgc, f, f2)
+                    push!(candidates, g)
+                end
+            end
+        end
+
+        # l. 7 (candidate set not empty)
+        if !isempty(candidates)
+            # candidate group is group with minimized MSE (computed before already)
+            push!(best_candidate(candidates, f), f)
+            # l. 10 add new group with factor inside
+        else
+            push!(groups, Set{Factor}([f]))
+        end
+    end
+
+    # ll. 12-14 assign colors to factors
+    for (idx, g) in enumerate(groups)
+        for f in g
+            factor_colors[f] = idx
+        end
+    end
 end
 
-function init_randvar_colors()
-    print("lol")
+"""
+	assigncolors_ccp!(node_colors::Dict{RandVar, Int}, rv_signatures::Dict{RandVar, Vector{Tuple{Int, Int}}}, fg::FactorGraph)::Bool
+
+Re-assign colors to the random variables in `fg` based on the signatures `rv_signatures`.
+Original like [Counting Belief Proopagation, Kersting et. al  (Color Passing)]
+"""
+function assigncolors_ccp!(
+    node_colors::Dict{RandVar,Int},
+    rv_signatures::Dict{RandVar,Vector{Tuple{Int,Int}}},
+    fg::FactorGraph
+)::Bool
+    colors = Dict()
+    current_color = 0
+    changed = false
+    for rv in rvs(fg)
+        key = isempty(rv_signatures) ? (range(rv), evidence(rv)) : rv_signatures[rv]
+        if !haskey(colors, key)
+            colors[key] = current_color
+            current_color += 1
+        end
+        if haskey(node_colors, rv) && node_colors[rv] != colors[key]
+            changed = true
+        end
+        node_colors[rv] = colors[key]
+    end
+    return changed
+end
+
+"""
+	assigncolors_ccp!(factor_colors::Dict{Factor, Int}, f_signatures::Dict{Factor, Vector{Int}}, fg::FactorGraph, hist_cache::Dict{Factor, Dict{Set, Dict}}, epsilon::Float64 = 0.0)::Bool
+
+Re-assign colors to the factors in `fg` based on the signatures `f_signatures`.
+Original like [Counting Belief Proopagation, Kersting et. al  (Color Passing)]
+"""
+function assigncolors_ccp!(
+    factor_colors::Dict{Factor,Int},
+    f_signatures::Dict{Factor,Vector{Int}},
+    fg::FactorGraph,
+)::Bool
+    colors = Dict()
+    current_color = numrvs(fg)
+    changed = false
+    key = nothing
+
+    for f in factors(fg)
+        key = f_signatures[f]
+        if !haskey(colors, key)
+            colors[key] = current_color
+            current_color += 1
+        end
+        if haskey(factor_colors, f) && factor_colors[f] != colors[key]
+            changed = true
+        end
+        factor_colors[f] = colors[key]
+    end
+
+    return changed
 end
