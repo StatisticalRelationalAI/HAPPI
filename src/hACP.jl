@@ -31,13 +31,17 @@ module hACP
 
     # fg
     construct_fg!,
-    groups_to_pfg, colors_to_groups, set_identical_lvs!, # some are not exported
 
     # helper
     is_equal_epsilon, load_from_file, save_to_file, load_df, execute_inference_algo, run_with_timeout, dist_to_str, dist_to_fn, kl_divergence, chan_distance, parse_blog_output, permute_factors!, permute_factor!, gen_randpots, gen_asc_pots, gen_same_pots, gen_commutative_randpots, add_noise!, nanos_to_millis,
 
     # color_passing
-    advanced_color_passing!, color_passing,
+    FactorGraphCache, is_rv_commutative, factors_are_eps_equivalent, has_same_arg_types,
+    ColorPassingResult, advanced_color_passing!, color_passing, 
+    initalize_factor_colors_h_acp!, hierarchical_advanced_color_passing!,
+
+    # groups to pfg
+    groups_to_pfg, # colors_to_groups, set_identical_lvs!, # some more are not exported
 
     # clustering
     compute_clusters!, # add_clusters!, clusters, cluster_to_ids, id_to_cluster, num_clusters
@@ -72,11 +76,13 @@ module hACP
     include("pfg/parfactor_graph.jl")
     include("pfg/blog_parser.jl")
 
-    include("fg/fg_to_pfg.jl")
     include("helper.jl")
 
     include("color_passing/factor_graph_cache.jl")
+    include("color_passing/hierarchical_advanced_color_passing.jl")
     include("color_passing/advanced_color_passing2.jl")
+
+    include("fg/fg_to_pfg.jl")
     # include("color_passing/advanced_color_passing.jl")
 
     include("queries.jl")
@@ -85,6 +91,4 @@ module hACP
     include("database/dataframes.jl")
     include("database/full_join_db.jl")
     include("database/cluster_df.jl")
-
-    include("hierarchical_ordering.jl")
 end # module HACP

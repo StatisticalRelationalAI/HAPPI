@@ -15,12 +15,38 @@ function distance_1DEED(
     return maximum(element_wise_function.(ϕ_1, ϕ_2)) # broadcast operation and return max 
 end
 
-function hierarchical_clustering(
+function group_factors_by_rvs_range(factors::Vector{Factor})::Vector{Vector{Factor}}
+    compatible_factors = Vector{Vector{Factor}}()
+    for factor in factors
+        # check if factor is fitting to one group
+        found_compatible_group = false
+        for g in compatible_factors
+            if size(g) > 0 && has_same_arg_types(factor, g[0])
+                push!(g, factor)
+                found_compatible_group = true
+                break
+            end
+        end
+
+        # else push new group
+        push!(compatible_factors, [factor])
+    end
+    return compatible_factors
+end
+
+function initalize_factor_colors_h_acp!(
     factor_graph::FactorGraph,
+    choosen_eps::Float64,
     linkage::Symbol=:complete,
     replace_zero_value=0.000001
 )
+    factor_colors = Dict{Factor, Int}()
+
+    # epsilon hierarchie only between compatible factors (range of rvs) possible
+    groups = group_factors_by_rvs_range(factors(factor_graph))
+
     # create distance matrix (for potentials with dim 2)
+    # factors that have only one connected rvs
     arr_factors = []
     for factor in factors(factor_graph)
         if length(rvs(factor)) == 2
@@ -56,16 +82,25 @@ function hierarchical_clustering(
     hclust_result = hclust(distance_matrix, linkage, :U)
 
     # apply clustering
-    unique_epsilons = unique(hclust_result.heights)
-    choosen_eps = unique_epsilons[3]
+    # unique_epsilons = unique(hclust_result.heights)
+    # choosen_eps = unique_epsilons[3]
     groups = cutree(hclust_result, h=choosen_eps)
-    factor_colors = Dict{Factor, Int}()
+    
     for (i, group) in enumerate(groups)
         factor_colors[arr_factors[i]] = group
     end
 
     # show dendrogram
-    p = plot(hclust_result)
-    display(p)
-    sleep(10)
+    # p = plot(hclust_result)
+    # display(p)
+    # sleep(10)
+    return factor_colors
+end
+
+function hierarchical_advanced_color_passing!(
+    fg::FactorGraph,
+    epsilon::Float64=0.0
+)::Tuple{ColorPassingResult,FactorGraphCache}
+    init_factor_colors = initalize_factor_colors_h_acp!(fg, epsilon)
+    return advanced_color_passing!(fg, init_factor_colors, epsilon)
 end

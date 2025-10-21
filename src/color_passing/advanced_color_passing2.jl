@@ -1,11 +1,11 @@
 """
 This is the Result of Color Passing: A grouping for the random variabels and for the factors
 # Fields
-- node_colors: contains assignment of group id (color) to each random variable
+- rvs_colors: contains assignment of group id (color) to each random variable
 - factor_colors: contains assignment of group id (color) to each factor
 """
 struct ColorPassingResult
-    node_colors::Dict{RandVar,Int}
+    rvs_colors::Dict{RandVar,Int}
     factor_colors::Dict{Factor,Int}
 end
 
@@ -25,7 +25,7 @@ julia> acp_result = advanced_color_passing!(fg)
 """
 function advanced_color_passing!(
     fg::FactorGraph,
-    factor_colors::Dict{Factor,Int}=nothing,
+    factor_colors::Union{Nothing, Dict{Factor,Int}}=nothing,
     epsilon::Float64=0.0
 )::Tuple{ColorPassingResult,FactorGraphCache}
     fgc = FactorGraphCache(epsilon)
@@ -36,7 +36,9 @@ function advanced_color_passing!(
     assigncolors_ccp!(rvs_colors, Dict{RandVar,Vector{Tuple{Int,Int}}}(), fg)
 
     # l. 2
-    (factor_colors === nothing) && initalize_factor_colors_eps_acp!(fg, fgc, factor_colors)
+    if factor_colors === nothing
+        factor_colors = initalize_factor_colors_eps_acp(fg, fgc, epsilon)
+    end
 
     # l. 3 (until grouping does not change)
     while true
@@ -87,7 +89,7 @@ end
     
     Initalize Colors like in [Approximate Lifted Model Construction, Luttermann et. al]
 """
-function initalize_factor_colors_eps_acp!(fg::FactorGraph, fgc::FactorGraphCache, grouping::Dict{Factor,Int})
+function initalize_factor_colors_eps_acp(fg::FactorGraph, fgc::FactorGraphCache, epsilon::Float64)::Dict{Factor, Int}
     groups = Set{Set{Factor}}()
 
     # l.1 [Approximate Lifted Model Construction, Luttermann et. al]
@@ -105,7 +107,7 @@ function initalize_factor_colors_eps_acp!(fg::FactorGraph, fgc::FactorGraphCache
             # l. 5 check for all groups if the factor is eps-equivalent to all other factors (eps-equiv. not transitive !)
             for f2 in g
                 # l. 6 add group to candidates
-                if factors_are_eps_equivalent(fgc, f, f2)
+                if factors_are_eps_equivalent(fgc, f, f2, epsilon)
                     push!(candidates, g)
                 end
             end
@@ -122,11 +124,14 @@ function initalize_factor_colors_eps_acp!(fg::FactorGraph, fgc::FactorGraphCache
     end
 
     # ll. 12-14 assign colors to factors
+    factor_colors = Dict{Factor, Int}()
     for (idx, g) in enumerate(groups)
         for f in g
             factor_colors[f] = idx
         end
     end
+
+    return factor_colors
 end
 
 """
@@ -186,4 +191,60 @@ function assigncolors_ccp!(
     end
 
     return changed
+end
+
+"""
+	best_candidate(candidates::Set{Set{Factor}}, f::Factor)::Set{Factor}
+
+Return the best candidate group from `candidates` for the factor `f`.
+The best candidate group is the group with the minimal error between
+its members and `f`.
+"""
+function best_candidate(candidates::Set{Set{Factor}}, f::Factor)::Set{Factor}
+	if length(candidates) == 1
+		return first(candidates)
+	end
+
+	errors = Dict{Set{Factor}, Float64}()
+	for g in candidates
+		errors[g] = 0.0
+		for f2 in g
+			errors[g] += f_error(f, f2)
+		end
+	end
+
+	return argmin(errors)
+end
+
+"""
+	f_error(f1::Factor, f2::Factor)::Float64
+
+Compute the error between `f1` and `f2`, where the error
+is defined as ``Err(f_1, f_2) = \\sum_{c} (f_1(c) - f_2(c))^2.``
+"""
+function f_error(f1::Factor, f2::Factor)::Float64
+	@assert length(rvs(f1)) == length(rvs(f2))
+
+	# Note: Currently only for Boolean RVs
+	@assert all(x -> range(x) == [true, false] || range(x) == [false, true], rvs(f1))
+	@assert all(x -> range(x) == [true, false] || range(x) == [false, true], rvs(f2))
+
+	err = 0.0
+	# c = configuration
+	for (c, p) in potentials(f1)
+		err += (p - potential(f2, c))^2
+	end
+
+	return err
+end
+
+"""
+	all_in_epsilon_range(values::Multiset, epsilon::Float64)::Bool
+
+Check whether all values of the multiset `values` are within an epsilon range
+of the median value.
+"""
+function all_in_epsilon_range(values::Multiset, epsilon::Float64)::Bool
+	median_value = median(values)
+	return all(x -> is_equal_epsilon(median_value, x, epsilon), values)
 end

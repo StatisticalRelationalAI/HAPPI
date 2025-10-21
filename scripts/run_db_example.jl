@@ -47,14 +47,8 @@ pfg = learn_pfg!(db, 0.5)
 epsilon = 0.1
 algo = advanced_color_passing!
 fg_cpy_res = ground(pfg)
-node_c, factor_c, com_args_cache, hist_cache = algo(fg_cpy_res, Dict{Factor,Int}(), epsilon)
-new_pfg, rv_to_ind = groups_to_pfg(
-    fg_cpy_res,
-    node_c,
-    factor_c,
-    com_args_cache,
-    hist_cache
-)
+color_passing_result, factor_graph_cache = algo(fg_cpy_res, nothing, epsilon)
+new_pfg, rv_to_ind = groups_to_pfg(fg_cpy_res, color_passing_result, factor_graph_cache)
 
 println(to_json_representation(new_pfg))
 # println(pfg)

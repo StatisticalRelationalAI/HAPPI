@@ -19,7 +19,9 @@ f
 mutable struct DiscreteFactor <: Factor
 	name::String
 	rvs::Vector{DiscreteRV}
-	potentials::Dict{String, AbstractFloat} # potential is a mapping of the [R = Randvar] range(R) -> \mathbb{R}^+ [range are the potential values of the randvar]
+	# potentials map a config of the rvs to a potential
+	# a config is represented here as a string (splitted by ",")
+	potentials::Dict{String, AbstractFloat}
 	DiscreteFactor(
 		name::String,
 		rvs::Vector{DiscreteRV},
@@ -29,6 +31,14 @@ mutable struct DiscreteFactor <: Factor
 		rvs,
 		Dict(join(tuple[1], ",") => tuple[2] for tuple in ps)
 	)
+end
+
+function configuration_range(factor::Factor)::Vector{Vector}
+	configuration_range = Vector{Vector}
+	for rv in rvs(factor)
+		push!(configuration_range, range(rv))
+	end
+	return configuration_range
 end
 
 """

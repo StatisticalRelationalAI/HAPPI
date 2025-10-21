@@ -24,8 +24,8 @@ function learn_pfg!(db::DataBase, epsilon::Float64)::ParfactorGraph
 	fg = construct_fg!(db, epsilon)
 
 	# apply color passing
-	node_colors, factor_colors = advanced_color_passing!(fg, Dict{Factor, Int}(), epsilon)
-	pfg, mapping = groups_to_pfg(fg, node_colors, factor_colors)
+	cpr, fgc = advanced_color_passing!(fg, nothing, epsilon)
+	pfg, mapping = groups_to_pfg(fg, cpr, fgc)
 	return pfg
 end
 

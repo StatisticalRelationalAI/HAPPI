@@ -223,7 +223,6 @@ Return the best candidate group from `candidates` for the factor `f`.
 The best candidate group is the group with the minimal error between
 its members and `f`.
 """
-# line 8, returns G_j
 function best_candidate(candidates::Set{Set{Factor}}, f::Factor)::Set{Factor}
 	if length(candidates) == 1
 		return first(candidates)
@@ -246,7 +245,6 @@ end
 Compute the error between `f1` and `f2`, where the error
 is defined as ``Err(f_1, f_2) = \\sum_{c} (f_1(c) - f_2(c))^2.``
 """
-# used in line 8 (equation 4)
 function f_error(f1::Factor, f2::Factor)::Float64
 	@assert length(rvs(f1)) == length(rvs(f2))
 

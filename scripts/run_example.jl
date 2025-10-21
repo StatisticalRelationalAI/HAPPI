@@ -33,8 +33,8 @@ function run_simple_example()
 	model_to_blog(pfg1)
 
 	@info "Running advanced_color_passing!..."
-	node_cols, factor_cols, commutatives, hists = advanced_color_passing!(fg)
-	pfg2, _ = groups_to_pfg(fg, node_cols, factor_cols, commutatives, hists)
+	cpr, fgc = advanced_color_passing!(fg)
+	pfg2, _ = groups_to_pfg(fg, cpr, fgc)
 	model_to_blog(pfg2)
 end
 
@@ -73,8 +73,8 @@ function run_simple_epsilon_example()
 	model_to_blog(pfg1)
 
 	@info "Running advanced_color_passing!..."
-	node_cols, factor_cols, commutatives, hists = advanced_color_passing!(fg, Dict{Factor, Int}(), epsilon)
-	pfg2, _ = groups_to_pfg(fg, node_cols, factor_cols, commutatives, hists)
+	cpr, fgc = advanced_color_passing!(fg, nothing, epsilon)
+	pfg2, _ = groups_to_pfg(fg, cpr, fgc)
 	model_to_blog(pfg2)
 end
 
@@ -107,8 +107,8 @@ function run_crv_epsilon_example()
 	model_to_blog(pfg1)
 
 	@info "Running advanced_color_passing!..."
-	node_cols, factor_cols, commutatives, hists = advanced_color_passing!(fg, Dict{Factor, Int}(), epsilon)
-	pfg2, _ = groups_to_pfg(fg, node_cols, factor_cols, commutatives, hists)
+	cpr, fgc = advanced_color_passing!(fg, nothing, epsilon)
+	pfg2, _ = groups_to_pfg(fg, cpr, fgc)
 	model_to_blog(pfg2)
 end
 

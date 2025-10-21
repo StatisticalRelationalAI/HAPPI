@@ -1,3 +1,7 @@
+function groups_to_pfg(fg::FactorGraph, cpr::ColorPassingResult, fgc::FactorGraphCache)
+	return groups_to_pfg(fg, cpr.rvs_colors, cpr.factor_colors, fgc.commutative_args_cache, fgc.histogram_cache)
+end
+
 """
 	groups_to_pfg(
 		fg::FactorGraph,
@@ -43,7 +47,8 @@ function groups_to_pfg(
 		f_group_to_pf[f_group_id] = pf
 		add_parfactor!(pfg, pf)
 		for f in f_group, rv in rvs(f)
-			prv = rv_group_to_prv[node_colors[rv]]
+			local_node_color = node_colors[rv]
+			prv = rv_group_to_prv[local_node_color]
 			!has_edge(pfg, prv, pf) && push!(pf.prvs, prv) # Only add once
 			add_edge!(pfg, prv, pf)
 		end

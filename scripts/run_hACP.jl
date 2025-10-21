@@ -47,15 +47,9 @@ function run_hierarchical_clustering()
     set_ids!(db, "medication", [:medication_id])
     set_ids!(db, "treat", [:patient_id, :medication_id])
 
-    fg = construct_fg!(db, 0.5)
-
-    # get distance matrix
-
-    # get clustering result
-
-    # visualize_fg(fg)
-    # sleep(15)
-    hierarchical_clustering(fg, :complete, 1)
+    choosen_epsilon = 0.3
+    fg = construct_fg!(db, choosen_epsilon)
+    hierarchical_advanced_color_passing!(fg, choosen_epsilon)
 end
 
 

@@ -38,5 +38,15 @@
                 - count all configurations then normalize by number of rows
             - clusters are used to have a sparser representation of the potential table ??
                 - e.g. (0.1, 0.2) and (0.11, 0.2) should be counted as one configuration 
-2) advanced_color_passing! to obtain groups
+2) ```advanced_color_passing!``` to obtain groups
+    1) ```initcolors_ccp!``` 
+        - init random variable colors: same color for nodes with same range and same evidence (if existing)
+        - init factors: same color for same potentials 
+    2) do color passing like stated in the algorithm
+        - ```factors_are_eps_equivalent``
+            1) check if ranges of rvs are compatible
+            2) check if histograms are eps-equivalent
+            3) check if a permutation of arguments exists such that the potentials of `f1` and `f2` are equal within a tolerance `epsilon`
+        - cache computed histograms (of CRV) and commutative arguments in a factor
 3) groups_to_pfg! to obtain pfg from groups
+    - ll. 16-19 of Algorithm 1 eps-Advanced-Color Algorithm (Luttermann et. al) (setting the mean potential is done there)

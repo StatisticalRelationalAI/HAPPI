@@ -14,7 +14,7 @@ struct FactorGraphCache
     epsilon::Float64
     FactorGraphCache(epsilon::Float64) = new(
         Dict{Factor,Dict{Set,Dict}}(),
-        Dict{Factor,Vector{DiscreteRV}},
+        Dict{Factor,Vector{DiscreteRV}}(),
         epsilon
     )
 end
@@ -29,24 +29,45 @@ function is_rv_commutative(fg::FactorGraph, fgc::FactorGraphCache, f::Factor, rv
     return false
 end
 
-function factors_are_eps_equivalent(fgc:FactorGraphCache, f1::Factor, f2::Factor)
+function factors_are_eps_equivalent(fgc::FactorGraphCache, f1::Factor, f2::Factor, epsilon::Float64)
     # first check if the ranges of the random varaibles of the factors are compatible
     if !has_same_arg_types(f1, f2)
         return false
     end
 
     # second: check if histograms are eps-equivalent (is computationally cheaper to check all permutations rigth-away)
-    h1 = get_or_compute_histogram!(fgc, f, rvs(f))
+    h1 = get_or_compute_histogram!(fgc, f1, rvs(f1))
     h2 = get_or_compute_histogram!(fgc, f2, rvs(f2))
     if !are_histograms_equal(h1, h2, epsilon)
         return false
     end
 
     # third: Only do the complex check if histogram check passed
-    if !are_potentials_eps_equal(f, f2, epsilon)
+    if !are_potentials_eps_equal(f1, f2, epsilon)
         return false
     end
     return true
+end
+
+"""
+	has_same_arg_types(f1::Factor, f2::Factor)::Bool
+
+Check whether the arguments of `f1` and `f2` have the same types, i.e.,
+a bijection between the arguments of `f1` and `f2` exists that maps
+each argument of `f1` to an argument of `f2` with the same range.
+"""
+function has_same_arg_types(f1::Factor, f2::Factor)::Bool
+    length(rvs(f1)) == length(rvs(f2)) || return false
+    rvsf2 = copy(rvs(f2))
+    for rv1 in rvs(f1)
+        for rv2 in rvsf2
+            if range(rv1) == range(rv2)
+                deleteat!(rvsf2, findfirst(x -> x == rv2, rvsf2))
+                break
+            end
+        end
+    end
+    return isempty(rvsf2)
 end
 #endregion
 
@@ -77,7 +98,7 @@ function are_potentials_eps_equal(f1::Factor, f2::Factor, epsilon::Float64 = 0.0
 	return true
 end
 
-function get_or_compute_histogram!(fgc::FactorGraphCache, f::Factor, rvs::Vector{RandVar})::Dict
+function get_or_compute_histogram!(fgc::FactorGraphCache, f::DiscreteFactor, rvs::Vector{DiscreteRV})::Dict
     if !haskey(fgc.histogram_cache, f)
         fgc.histogram_cache[f] = Dict()
     end
@@ -88,33 +109,12 @@ function get_or_compute_histogram!(fgc::FactorGraphCache, f::Factor, rvs::Vector
     return fgc.histogram_cache[f][Set(rvs)]
 end
 
-function get_or_compute_commutative_args!(fgc::FactorGraphCache, fg::FactorGraph, f::Factor)::Vector{DiscreteRV}
+function get_or_compute_commutative_args!(fgc::FactorGraphCache, fg::FactorGraph, f::DiscreteFactor)::Vector{DiscreteRV}
     if !haskey(fgc.commutative_args_cache, f)
         fgc.commutative_args_cache[f] = commutative_args(f, fg, fgc, fgc.epsilon)
     end
 
     return fgc.commutative_args_cache[f]
-end
-
-"""
-	has_same_arg_types(f1::Factor, f2::Factor)::Bool
-
-Check whether the arguments of `f1` and `f2` have the same types, i.e.,
-a bijection between the arguments of `f1` and `f2` exists that maps
-each argument of `f1` to an argument of `f2` with the same range.
-"""
-function has_same_arg_types(f1::Factor, f2::Factor)::Bool
-    length(rvs(f1)) == length(rvs(f2)) || return false
-    rvsf2 = copy(rvs(f2))
-    for rv1 in rvs(f1)
-        for rv2 in rvsf2
-            if range(rv1) == range(rv2)
-                deleteat!(rvsf2, findfirst(x -> x == rv2, rvsf2))
-                break
-            end
-        end
-    end
-    return isempty(rvsf2)
 end
 
 """
@@ -126,12 +126,19 @@ of the arguments of `f`.
 function buildhistograms(f::Factor, args::Vector{DiscreteRV})::Dict
     # Note: Currently only for Boolean RVs
     @assert all(x -> range(x) == [true, false] || range(x) == [false, true], args)
+
+    # non_counted = are not considered in the histogram
     non_counted = setdiff(rvs(f), args)
     non_counted_pos = [findfirst(x -> x == rv, rvs(f)) for rv in non_counted]
     histograms = Dict()
+
+    # iterate all configurations (crossproduct on ranges of rv): c = configuration
     for c in sort([collect((Base.Iterators.product(map(x -> range(x), rvs(f))...)))...], rev=true)
         c = collect(c)
         p = potential(f, c)
+
+        # counts = counted configuration (how often value in config occures)
+        # for boolean RVs only two possible values
         counts = [0, 0]
         non_counted_vals = []
         for pos in eachindex(c)

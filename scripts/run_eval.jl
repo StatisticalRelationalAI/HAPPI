@@ -62,11 +62,11 @@ function run_eval(
 					fg_cpy_res = deepcopy(fg)
 					algo = advanced_color_passing!
 					@info "Running ACP with epsilon = $epsilon..."
-					bench = @benchmark $algo($fg_cpy_bench, $Dict{Factor, Int}(), $epsilon) samples=1 evals=1
-					node_c, factor_c, com_args_cache, hist_cache = algo(fg_cpy_res, Dict{Factor, Int}(), epsilon)
+					bench = @benchmark $algo($fg_cpy_bench, $nothing, $epsilon) samples=1 evals=1
+					color_passing_result, factor_graph_cache = algo(fg_cpy_res, nothing, epsilon)
 
-					n_rvs_compressed = length(unique(values(node_c)))
-					n_factors_compressed = length(unique(values(factor_c)))
+					n_rvs_compressed = length(unique(values(cpr.rvs_colors)))
+					n_factors_compressed = length(unique(values(cpr.factor_colors)))
 					perc_reduced_size = (n_rvs_compressed + n_factors_compressed) /
 						(n_rvs + n_factors)
 
@@ -74,10 +74,8 @@ function run_eval(
 
 					pfg, rv_to_ind = groups_to_pfg(
 						fg_cpy_res,
-						node_c,
-						factor_c,
-						com_args_cache,
-						hist_cache
+						color_passing_result,
+						factor_graph_cache
 					)
 					largest_group_size = maximum(
 						[isempty(logvars(prv)) ? 1 :
