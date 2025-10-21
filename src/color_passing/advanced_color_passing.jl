@@ -82,7 +82,7 @@ function advanced_color_passing!(
         !changed && break
     end
 
-    return ColorPassingResult(rvs_colors, deepcopy(factor_colors)), fgc
+    return ColorPassingResult(rvs_colors, copy(factor_colors)), fgc
 end
 
 """
