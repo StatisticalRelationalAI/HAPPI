@@ -52,7 +52,6 @@ function run_hierarchical_clustering()
     hierarchical_advanced_color_passing!(fg, choosen_epsilon)
 end
 
-
 # main
 start = Dates.now()
     

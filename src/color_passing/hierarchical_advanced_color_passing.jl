@@ -15,13 +15,33 @@ function distance_1DEED(
     return maximum(element_wise_function.(ϕ_1, ϕ_2)) # broadcast operation and return max 
 end
 
+function distance_matrix(group_factors::Vector{Factor}, replace_zero_value::Float64)::Matrix{Float64}
+    m = length(group_factors)
+    distance_matrix = zeros(m, m)
+
+    for i in 1:m
+        for j in 1:i-1
+            vec_1 = [t[2] for t in potentials(group_factors[i])]
+            vec_2 = [t[2] for t in potentials(group_factors[j])]
+
+            # fill potentials with replace_zero_value (0.0001) if necesarry
+            vec_1[vec_1.==0] .= replace_zero_value
+            vec_2[vec_2.==0] .= replace_zero_value
+
+            distance_matrix[j, i] = distance_1DEED(vec_1, vec_2)
+        end
+    end
+    return distance_matrix
+end
+
 function group_factors_by_rvs_range(factors::Vector{Factor})::Vector{Vector{Factor}}
     compatible_factors = Vector{Vector{Factor}}()
     for factor in factors
         # check if factor is fitting to one group
         found_compatible_group = false
         for g in compatible_factors
-            if size(g) > 0 && has_same_arg_types(factor, g[0])
+            # because all factors in a group have the same rvs-product-domain it is sufficient to look at the first one
+            if !isempty(g) && has_same_arg_types(factor, g[1])
                 push!(g, factor)
                 found_compatible_group = true
                 break
@@ -29,7 +49,9 @@ function group_factors_by_rvs_range(factors::Vector{Factor})::Vector{Vector{Fact
         end
 
         # else push new group
-        push!(compatible_factors, [factor])
+        if !found_compatible_group
+            push!(compatible_factors, Vector{Factor}([factor]))
+        end
     end
     return compatible_factors
 end
@@ -40,35 +62,26 @@ function initalize_factor_colors_h_acp!(
     linkage::Symbol=:complete,
     replace_zero_value=0.000001
 )
-    factor_colors = Dict{Factor, Int}()
+    factor_colors = Dict{Factor,Int}()
 
     # epsilon hierarchie only between compatible factors (range of rvs) possible
-    groups = group_factors_by_rvs_range(factors(factor_graph))
+    factor_grouping = group_factors_by_rvs_range(collect(factors(factor_graph)))
 
-    # create distance matrix (for potentials with dim 2)
-    # factors that have only one connected rvs
-    arr_factors = []
-    for factor in factors(factor_graph)
-        if length(rvs(factor)) == 2
-            push!(arr_factors, factor)
+    for group_factors in factor_grouping
+        # calculate distance Matrix
+        current_distance_matrix = distance_matrix(group_factors, replace_zero_value)
+
+        # cluster hierarchical
+        hclust_result = hclust(current_distance_matrix, linkage, :U)
+
+        # apply clustering
+        groups = cutree(hclust_result, h=choosen_eps)
+        for (i, group) in enumerate(groups)
+            factor_colors[group_factors[i]] = group
         end
     end
 
-    m = length(arr_factors)
-    distance_matrix = zeros(m, m)
-
-    for i in 1:m
-        for j in 1:i-1
-            vec_1 = [t[2] for t in potentials(arr_factors[i])]
-            vec_2 = [t[2] for t in potentials(arr_factors[j])]
-
-            # fill potentials with replace_zero_value (0.0001) if necesarry
-            vec_1[vec_1.==0] .= replace_zero_value
-            vec_2[vec_2.==0] .= replace_zero_value
-
-            distance_matrix[j, i] = distance_1DEED(vec_1, vec_2)
-        end
-    end
+    return factor_colors
 
     #heatmap(distance_matrix,
     #    title="Quadratic Matrix Heatmap",
@@ -78,23 +91,14 @@ function initalize_factor_colors_h_acp!(
 
     # Optionally, save the plot to a file
     # savefig("quadratic_matrix_heatmap.png")
-
-    hclust_result = hclust(distance_matrix, linkage, :U)
-
-    # apply clustering
+   
     # unique_epsilons = unique(hclust_result.heights)
     # choosen_eps = unique_epsilons[3]
-    groups = cutree(hclust_result, h=choosen_eps)
-    
-    for (i, group) in enumerate(groups)
-        factor_colors[arr_factors[i]] = group
-    end
 
     # show dendrogram
     # p = plot(hclust_result)
     # display(p)
     # sleep(10)
-    return factor_colors
 end
 
 function hierarchical_advanced_color_passing!(
