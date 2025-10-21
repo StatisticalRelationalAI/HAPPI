@@ -1,219 +1,197 @@
 """
-	advanced_color_passing!(fg::FactorGraph, factor_colors = Dict{Factor, Int}(), epsilon::Float64 = 0.0)::Tuple{Dict{RandVar, Int}, Dict{Factor, Int}, Dict{Factor, Vector{DiscreteRV}}, Dict{Factor, Dict{Set, Dict}}}
+This is the Result of Color Passing: A grouping for the random variabels and for the factors
+# Fields
+- rvs_colors: contains assignment of group id (color) to each random variable
+- factor_colors: contains assignment of group id (color) to each factor
+"""
+struct ColorPassingResult
+    rvs_colors::Dict{RandVar,Int}
+    factor_colors::Dict{Factor,Int}
+end
+
+"""
+	advanced_color_passing!(fg::FactorGraph, factor_colors = Dict{Factor, Int}(), epsilon::Float64 = 0.0)::AdvancedColorPassingResult
 
 Apply commutative color passing to a given factor graph `fg`.
 Use `epsilon` as the maximum allowed difference between two potentials to be
 considered identical.
-Return a tuple of four dictionaries, the first mapping each random variable
-to a group of random variables, the second mapping each factor to a group
-of factors, the third mapping each factor to a cache of commutative arguments,
-and the fourth mapping each factor to a cache of histograms.
+Return an AdvancedColorPassingResult
 
 ## Examples
 ```jldoctest
 julia> fg = FactorGraph();
-julia> nc, fc, com_cache, h_cache = advanced_color_passing!(fg)
+julia> acp_result = advanced_color_passing!(fg)
 ```
 """
 function advanced_color_passing!(
-	fg::FactorGraph,
-	factor_colors = Dict{Factor, Int}(),
-	epsilon::Float64 = 0.0
-)::Tuple{Dict{RandVar, Int}, Dict{Factor, Int}, Dict{Factor, Vector{DiscreteRV}}, Dict{Factor, Dict{Set, Dict}}}
-	node_colors = Dict{RandVar, Int}()
-	hist_cache = Dict{Factor, Dict{Set, Dict}}() # Cache for histograms
-	commutative_args_cache = Dict{Factor, Vector{DiscreteRV}}()
+    fg::FactorGraph,
+    factor_colors::Union{Nothing, Dict{Factor,Int}}=nothing,
+    epsilon::Float64=0.0
+)::Tuple{ColorPassingResult,FactorGraphCache}
+    fgc = FactorGraphCache(epsilon)
 
-	# phase 1+2 (without run ACP)
-	initcolors_ccp!(node_colors, factor_colors, fg, hist_cache, epsilon)
+    # l. 1 [Color Passing Revised: Lifted Model Construction with Commutative Factors, Luttermann et. al]
+    # initalize node colors
+    rvs_colors = Dict{RandVar,Int}()
+    assigncolors_ccp!(rvs_colors, Dict{RandVar,Vector{Tuple{Int,Int}}}(), fg)
 
-	# from here ACP
-	# advances color passing (run ACP) 
-	# f_signatures is the current color configuration of factor
-	while true # until grouping does not change
-		changed = false
-		f_signatures = Dict{Factor, Vector{Int}}()
-		for f in factors(fg)
-			f_signatures[f] = []
-			for node in rvs(f)
-				push!(f_signatures[f], node_colors[node])
-			end
-			push!(f_signatures[f], factor_colors[f])
-		end
+    # l. 2
+    if factor_colors === nothing
+        print("init factor colors eps acp")
+        factor_colors = initalize_factor_colors_eps_acp(fg, fgc, epsilon)
+    end
 
-		changed |= assigncolors_ccp!(factor_colors, f_signatures, fg, hist_cache)
+    # l. 3 (until grouping does not change)
+    while true
+        changed = false
 
-		rv_signatures = Dict{RandVar, Vector{Tuple{Int,Int}}}()
-		for node in rvs(fg)
-			rv_signatures[node] = []
-			for f in edges(fg, node)
-				## vvv improvement of advanced color passing
-				# check if arguments of factor are commutative
-				if !haskey(commutative_args_cache, f)
-					commutative_args_cache[f] = commutative_args(f, fg, hist_cache, epsilon)
-				end
-				if node in commutative_args_cache[f]
-					push!(rv_signatures[node], (factor_colors[f], 0))
-				else
-					push!(rv_signatures[node], (factor_colors[f], rvpos(f, node)))
-				end
-				## ^^^ improvement of advanced color passing
-			end
-			sort!(rv_signatures[node])
-			push!(rv_signatures[node], (node_colors[node], 0))
-		end
+        # ll. 4-9 send colors from factors to rvs (f_signatures is the current color configuration of factor)
+        f_signatures = Dict{Factor,Vector{Int}}()
+        for f in factors(fg)
+            f_signatures[f] = []
+            for node in rvs(f)
+                push!(f_signatures[f], rvs_colors[node])
+            end
+            push!(f_signatures[f], factor_colors[f])
+        end
 
-		changed |= assigncolors_ccp!(node_colors, rv_signatures, fg)
+        # ll. 10-12 group factors together with the same signature and set a unique color
+        changed |= assigncolors_ccp!(factor_colors, f_signatures, fg)
 
-		!changed && break
-	end
+        # ll. 13-21 send colors back from rvs to factors
+        rv_signatures = Dict{RandVar,Vector{Tuple{Int,Int}}}()
+        for node in rvs(fg)
+            rv_signatures[node] = []
+            for f in edges(fg, node)
+                # difference to [Counting Belief Proopagation, Kersting et. al  (Color Passing)]: also consider commutativity
+                # l. 16
+                if is_rv_commutative(fg, fgc, f, node)
+                    push!(rv_signatures[node], (factor_colors[f], 0))
+                else
+                    push!(rv_signatures[node], (factor_colors[f], rvpos(f, node)))
+                end
+            end
+            # l. 20 sort signatures according to the color
+            sort!(rv_signatures[node])
+            push!(rv_signatures[node], (rvs_colors[node], 0))
+        end
 
-	return node_colors, factor_colors, commutative_args_cache, hist_cache
+        # ll. 22-24 group rvs together with the same signature and set a unique color
+        changed |= assigncolors_ccp!(rvs_colors, rv_signatures, fg)
+
+        !changed && break
+    end
+
+    return ColorPassingResult(rvs_colors, deepcopy(factor_colors)), fgc
 end
 
 """
-	initcolors_ccp!(node_colors::Dict{RandVar, Int}, factor_colors::Dict{Factor, Int}, fg::FactorGraph, hist_cache::Dict{Factor, Dict{Set, Dict}}, epsilon::Float64 = 0.0)
-
-Initialize the color dictionaries `node_colors` and `factor_colors` for the
-factor graph `fg`.
+    initalize_factor_colors!(fg::FactorGraph, fgc::FactorGraphCache, grouping::Dict{Factor,Int})
+    
+    Initalize Colors like in [Approximate Lifted Model Construction, Luttermann et. al]
 """
-# phase 1 + 2 (without run ACP)
-function initcolors_ccp!(
-	node_colors::Dict{RandVar, Int},
-	factor_colors::Dict{Factor, Int},
-	fg::FactorGraph,
-	hist_cache::Dict{Factor, Dict{Set, Dict}},
-	epsilon::Float64 = 0.0
-)
-	assigncolors_ccp!(node_colors, Dict{RandVar, Vector{Tuple{Int, Int}}}(), fg)
-	assigncolors_ccp!(factor_colors, Dict{Factor, Vector{Int}}(), fg, hist_cache, epsilon)
+function initalize_factor_colors_eps_acp(fg::FactorGraph, fgc::FactorGraphCache, epsilon::Float64)::Dict{Factor, Int}
+    groups = Set{Set{Factor}}()
+
+    # l.1 [Approximate Lifted Model Construction, Luttermann et. al]
+    initial_group = Set{Factor}([first(factors(fg))])
+    push!(groups, initial_group)
+
+    # ll. 2-11 find groups of eps-equivalent factors
+    # iterate all other factors and put them in the right group
+    for f in setdiff(factors(fg), initial_group)
+        # l. 3 potential candidate group where factor can be added to
+        candidates = Set{Set{Factor}}()
+
+        # ll. 4-6
+        for g in groups
+            # l. 5 check for all groups if the factor is eps-equivalent to all other factors (eps-equiv. not transitive !)
+            for f2 in g
+                # l. 6 add group to candidates
+                if factors_are_eps_equivalent(fgc, f, f2, epsilon)
+                    push!(candidates, g)
+                end
+            end
+        end
+
+        # l. 7 (candidate set not empty)
+        if !isempty(candidates)
+            # candidate group is group with minimized MSE (computed before already)
+            push!(best_candidate(candidates, f), f)
+            # l. 10 add new group with factor inside
+        else
+            push!(groups, Set{Factor}([f]))
+        end
+    end
+
+    # ll. 12-14 assign colors to factors
+    factor_colors = Dict{Factor, Int}()
+    for (idx, g) in enumerate(groups)
+        for f in g
+            factor_colors[f] = idx
+        end
+    end
+
+    return factor_colors
 end
 
 """
 	assigncolors_ccp!(node_colors::Dict{RandVar, Int}, rv_signatures::Dict{RandVar, Vector{Tuple{Int, Int}}}, fg::FactorGraph)::Bool
 
-Re-assign colors to the random variables in `fg` based on the signatures
-`rv_signatures`.
+Re-assign colors to the random variables in `fg` based on the signatures `rv_signatures`.
+Original like [Counting Belief Proopagation, Kersting et. al  (Color Passing)]
 """
 function assigncolors_ccp!(
-	node_colors::Dict{RandVar, Int},
-	rv_signatures::Dict{RandVar, Vector{Tuple{Int, Int}}},
-	fg::FactorGraph
+    node_colors::Dict{RandVar,Int},
+    rv_signatures::Dict{RandVar,Vector{Tuple{Int,Int}}},
+    fg::FactorGraph
 )::Bool
-	colors = Dict()
-	current_color = 0
-	changed = false
-	for rv in rvs(fg)
-		key = isempty(rv_signatures) ? (range(rv), evidence(rv)) : rv_signatures[rv]
-		if !haskey(colors, key)
-			colors[key] = current_color
-			current_color += 1
-		end
-		if haskey(node_colors, rv) && node_colors[rv] != colors[key]
-			changed = true
-		end
-		node_colors[rv] = colors[key]
-	end
-	return changed
+    colors = Dict()
+    current_color = 0
+    changed = false
+    for rv in rvs(fg)
+        key = isempty(rv_signatures) ? (range(rv), evidence(rv)) : rv_signatures[rv]
+        if !haskey(colors, key)
+            colors[key] = current_color
+            current_color += 1
+        end
+        if haskey(node_colors, rv) && node_colors[rv] != colors[key]
+            changed = true
+        end
+        node_colors[rv] = colors[key]
+    end
+    return changed
 end
 
 """
 	assigncolors_ccp!(factor_colors::Dict{Factor, Int}, f_signatures::Dict{Factor, Vector{Int}}, fg::FactorGraph, hist_cache::Dict{Factor, Dict{Set, Dict}}, epsilon::Float64 = 0.0)::Bool
 
 Re-assign colors to the factors in `fg` based on the signatures `f_signatures`.
+Original like [Counting Belief Proopagation, Kersting et. al  (Color Passing)]
 """
-# belongs to phase 1 + 2 (without acp): ll. 1-14
 function assigncolors_ccp!(
-	factor_colors::Dict{Factor, Int},
-	f_signatures::Dict{Factor, Vector{Int}},
-	fg::FactorGraph,
-	hist_cache::Dict{Factor, Dict{Set, Dict}},
-	epsilon::Float64 = 0.0
+    factor_colors::Dict{Factor,Int},
+    f_signatures::Dict{Factor,Vector{Int}},
+    fg::FactorGraph,
 )::Bool
-	colors = Dict()
-	current_color = numrvs(fg)
-	changed = false
-	key = nothing
+    colors = Dict()
+    current_color = numrvs(fg)
+    changed = false
+    key = nothing
 
-	if isempty(f_signatures) # Signatures only empty during init
-		groups = Set{Set{Factor}}()
-		# line 1
-		initial_group = Set{Factor}([first(factors(fg))]) 
-		push!(groups, initial_group)
-		# line 2
-		for f in setdiff(factors(fg), initial_group)
-			# line 3
-			candidates = Set{Set{Factor}}()
-			# line 4
-			for g in groups
-				# line 5
-				# check for epsilon-equality of factors
-				# for performance reasons it is first checked if histograms are equal (incorporating epsilon tolerance)
-				# then potentials (with permutations) are checked for eps-equivalence
-				success = true
-				for f2 in g
-					if !has_same_arg_types(f, f2)
-						success = false
-						break
-					end
-					if !haskey(hist_cache, f)
-						hist_cache[f] = Dict()
-						hist_cache[f][Set(rvs(f))] = buildhistograms(f, rvs(f))
-					end
-					h1 = hist_cache[f][Set(rvs(f))]
-					if !haskey(hist_cache, f2)
-						hist_cache[f2] = Dict()
-						hist_cache[f2][Set(rvs(f2))] = buildhistograms(f2, rvs(f2))
-					end
-					h2 = hist_cache[f2][Set(rvs(f2))]
-					if !are_histograms_equal(h1, h2, epsilon)
-						success = false
-						break
-					else # Only do the complex check if histogram check passed
-						if !are_potentials_eps_equal(f, f2, epsilon)
-							success = false
-							break
-						end
-					end
-				end
-				# line 6
-				success && push!(candidates, g)
-			end
-			# line 10
-			if isempty(candidates)
-				# line 11
-				push!(groups, Set{Factor}([f]))
-			# line 7
-			else
-				# line 9 (best_candidates() = line 8)
-				push!(best_candidate(candidates, f), f)
-			end
-		end
+    for f in factors(fg)
+        key = f_signatures[f]
+        if !haskey(colors, key)
+            colors[key] = current_color
+            current_color += 1
+        end
+        if haskey(factor_colors, f) && factor_colors[f] != colors[key]
+            changed = true
+        end
+        factor_colors[f] = colors[key]
+    end
 
-		# phase 2 (without run ACP): ll. 12-14
-		for (idx, g) in enumerate(groups)
-			for f in g
-				factor_colors[f] = idx
-			end
-		end
-	else
-	## vvv assigncolors_cp original implementation from color_passing
-	# some init code for signatures ?
-		for f in factors(fg)
-			key = f_signatures[f]
-			if !haskey(colors, key)
-				colors[key] = current_color
-				current_color += 1
-			end
-			if haskey(factor_colors, f) && factor_colors[f] != colors[key]
-				changed = true
-			end
-			factor_colors[f] = colors[key]
-		end
-	end
-
-	return changed
-	## ^^^original implementation from color_passing
+    return changed
 end
 
 """

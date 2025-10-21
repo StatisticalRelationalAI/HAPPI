@@ -28,6 +28,10 @@ function groups_to_pfg(
 	prv_to_rv_group = Dict()
 	f_group_to_pf = Dict()
 
+	# assert that all nodes and factors have a color
+	@assert all(rv ->(haskey(node_colors, rv)), rvs(fg)) "not all random variables have a color assigned"
+	@assert all(f ->(haskey(factor_colors, f)), factors(fg)) "not all factors have a color assigned"
+
 	### Create placeholder parfactor graph (to have the edges in advance)
 	for (rv_group_id, rv_group) in rv_groups
 		r = range(rv_group[1]) # All rvs in group have the same range
