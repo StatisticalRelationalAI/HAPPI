@@ -2,12 +2,17 @@
 using hACP
 using BenchmarkTools, Dates, Random
 
+function normalize_factors_in_fg!(fg)
+
+end
+
 function run_eval_hACP(
 	input_dir=string(@__DIR__, "/../instances/input/"),
 	output_dir=string(@__DIR__, "/../instances/output/"),
 	logfile=string(@__DIR__, "/../results/results.csv"),
 	jar_file=string(@__DIR__, "/../instances/ljt-v1.0-jar-with-dependencies.jar"),
-	seed=123
+	seed=123,
+	normalize_factors=false
 )
 	Random.seed!(seed)
 	logfile_exists = isfile(logfile)
@@ -28,7 +33,7 @@ function run_eval_hACP(
 		"largest_group_size,", # size of the largest group
 		"num_groups,", # number of groups
 		"cp_runtime,", # runtime of offline compression
-		"init_cp_runtime", # runtime of cp init factor colors
+		"init_cp_runtime,", # runtime of cp init factor colors
 		"kl_divergence,", # KL divergence between choice of epsilon and epsilon = 0
 		"chan_dist,", # Chan distance between choice of epsilon and epsilon = 0
 		"query_quotient,", # Quotient of the query results from ACP and EACP
@@ -60,7 +65,10 @@ function run_eval_hACP(
 				for epsilon in [0.0, eps]
 					cp_name = epsilon == 0.0 ? "ACP" : "hACP"
 					fg_cpy_bench = deepcopy(fg)
-					fg_cpy_res = deepcopy(fg)
+
+					if normalize_factors
+						normalize_factors_in_fg!(fg_cpy_bench)
+					end
 
 					algo = advanced_color_passing!
 					@info "Running ACP with epsilon = $epsilon..."
@@ -91,7 +99,7 @@ function run_eval_hACP(
 					@info "Converting output of ACP to blog file..."
 
 					pfg, rv_to_ind = groups_to_pfg(
-						fg_cpy_res,
+						fg_cpy_bench,
 						color_passing_result,
 						factor_graph_cache
 					)
@@ -307,7 +315,7 @@ if abspath(PROGRAM_FILE) == @__FILE__
 	"debug" in ARGS && (ENV["JULIA_DEBUG"] = "all")
 	start = Dates.now()
 
-	run_eval_hACP()
+	run_eval_hACP(normalize_factors=false)
 
 	@info "=> Start:      $start"
 	@info "=> End:        $(Dates.now())"

@@ -5,8 +5,8 @@ using hACP
 
 function evaluate_on_mimic_iv()
     mimic_dir = string(@__DIR__, "../instances/mimic/")
-    jar_file=string(@__DIR__, "../instances/ljt-v1.0-jar-with-dependencies.jar")
-	seed=123
+    jar_file = string(@__DIR__, "../instances/ljt-v1.0-jar-with-dependencies.jar")
+    seed = 123
 end
 
 function run_hierarchical_clustering()
@@ -49,12 +49,27 @@ function run_hierarchical_clustering()
 
     choosen_epsilon = 0.3
     fg = construct_fg!(db, choosen_epsilon)
-    hierarchical_advanced_color_passing!(fg, choosen_epsilon)
+    # hierarchical_advanced_color_passing!(fg, choosen_epsilon)
+    for factor in factors(fg)
+        sum_pot = 0
+        for t in potentials(factor)
+            sum_pot += t[2]
+        end
+        if sum_pot != 0
+            for t in potentials(factor)
+                t[2] = t[2] / sum_pot
+            end
+        end
+
+        for t in potentials(factor)
+            print(t[2])
+        end
+    end
 end
 
 # main
 start = Dates.now()
-    
+
 run_hierarchical_clustering()
 
 @info "=> Start:      $start"

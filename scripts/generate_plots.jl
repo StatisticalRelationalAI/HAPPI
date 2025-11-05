@@ -19,12 +19,19 @@ function generat_plot_runtime(result_file_path, dataset="ds")
     acp_df = subset(dataset_subset_df, :algo => ByRow(==("ACP")))
     result_acp = combine(groupby(acp_df, :domain_size),
         :cp_runtime => mean => :mean_time,
-        :cp_runtime => std => :std_time)
+        :cp_runtime => std => :std_time,
+    )
 
     hacp_df = subset(dataset_subset_df, :algo => ByRow(==("hACP")))
     result_hacp = combine(groupby(hacp_df, :domain_size),
         :cp_runtime => mean => :mean_time,
-        :cp_runtime => std => :std_time)
+        :cp_runtime => std => :std_time
+    )
+
+    result_init_hacp = combine(groupby(hacp_df, :domain_size),
+        :init_cp_runtime => mean => :mean_time,
+        :init_cp_runtime => std => :std_time
+    )
 
     # Plot
     plot(result_acp.domain_size, result_acp.mean_time;
@@ -40,6 +47,13 @@ function generat_plot_runtime(result_file_path, dataset="ds")
         lw=2,
         marker=:circle,
         seriescolor=:yellow)
+
+    plot!(result_init_hacp.domain_size, result_init_hacp.mean_time;
+        yerror=result_init_hacp.std_time,
+        label="hACP-init",
+        lw=2,
+        marker=:star,
+        seriescolor=:blue)
 
     xlabel!("Domain Size")
     ylabel!("Mean Time (ms)")
@@ -68,8 +82,9 @@ function generat_plot_boxplot(result_file_path, dataset="ds")
     transform!(result_df, :d => ByRow(string) => :domain_size)
     sort!(result_df, :d)
 
-    print(unique(result_df.epsilon))
-    exit()
+    # on different epsilons
+    # print(unique(result_df.epsilon))
+    # exit()
 
     result_df.d = categorical(result_df.d)
 
@@ -92,6 +107,6 @@ end
 if abspath(PROGRAM_FILE) == @__FILE__
     "debug" in ARGS && (ENV["JULIA_DEBUG"] = "all")
     results_csv_path = string(@__DIR__, "/../results/results.csv")
-    # generat_plot_runtime(results_csv_path, "ds")
-    generat_plot_boxplot(results_csv_path, "ds")
+    generat_plot_runtime(results_csv_path, "ds")
+    # generat_plot_boxplot(results_csv_path, "ds")
 end
