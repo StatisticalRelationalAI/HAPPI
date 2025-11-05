@@ -21,8 +21,6 @@ function init_svg_draggable_pfg(svg, json_pfg, node_positions) {
             element.y = node_positions[element.id].y
         }
 
-        console.log(internal_representation)
-
         add_internal_representation_to_svg(svg, internal_representation)
         makeDraggable(svg, internal_representation);
     }
@@ -49,7 +47,6 @@ function julia_to_internal_representation(julia_representation) {
         key = arr[0]
         element = arr[1]
 
-        console.log(element)
         if (element.logvars.length > 0) {
             type = "parameterizedRandomVariable"
             text = element.name + "(" + element.logvars.map(e => e.name).join(", ") + ")"
@@ -306,6 +303,7 @@ function makeDraggable(svg, representation) {
     svg.addEventListener('mousemove', drag);
     svg.addEventListener('mouseup', endDrag);
     svg.addEventListener('mouseleave', endDrag);
+
     svg.addEventListener('touchstart', startDrag);
     svg.addEventListener('touchmove', drag);
     svg.addEventListener('touchend', endDrag);
@@ -332,7 +330,6 @@ function makeDraggable(svg, representation) {
         // clicked outside 
         // event also fired on the initial click
         if ((group == null || !group.classList.contains("factor")) && !contextInfo.contains(event.target)) {
-            console.log("clocked")
             document.removeEventListener("click", clickOutsideListener)
             contextInfo.style.display = 'none';
         }
@@ -344,14 +341,16 @@ function makeDraggable(svg, representation) {
         table.style.borderCollapse = 'collapse'; // For better styling
 
         // Create the header row if needed
+        let thead = document.createElement("thead");
         const headerRow = document.createElement('tr');
         const headerKeyCell = document.createElement('th');
-        headerKeyCell.textContent = 'Key';
+        headerKeyCell.textContent = 'Config';
         const headerValueCell = document.createElement('th');
-        headerValueCell.textContent = 'Value';
+        headerValueCell.textContent = 'Pot.';
         headerRow.appendChild(headerKeyCell);
         headerRow.appendChild(headerValueCell);
-        table.appendChild(headerRow);
+        thead.appendChild(headerRow)
+        table.appendChild(thead);
 
         // Iterate over the data object to create rows
         for (const [key, value] of Object.entries(data)) {
@@ -375,6 +374,7 @@ function makeDraggable(svg, representation) {
     }
 
     function onClickListener(evt) {
+        console.log("click", evt)
         let group = evt.target.closest('g');
         if (!group) return;
 
@@ -386,10 +386,14 @@ function makeDraggable(svg, representation) {
             let content = contextInfo.children.item(0)
             content.innerHTML = ""
 
-            console.log(factor)
             // add title
-            let title = document.createElement("span");
-            title.textContent = factor.text
+            let title = document.createElement("center");
+            let title_part1 = document.createElement("span")
+            let title_part2 = document.createElement("span")
+            temml.render(factor.text, title_part2)
+            title_part1.textContent = "potentials "
+            title.appendChild(title_part1)
+            title.appendChild(title_part2)
             title.className = "title";
             content.appendChild(title);
 
@@ -412,6 +416,7 @@ function makeDraggable(svg, representation) {
     var selectedElement, offset, transform;
 
     function startDrag(evt) {
+        console.log("start drag", evt)
         // always use g for draggable
         const group = evt.target.closest('g');
         if (!group) return;
@@ -439,6 +444,7 @@ function makeDraggable(svg, representation) {
     }
 
     function drag(evt) {
+        console.log("drag", evt)
         if (selectedElement) {
             evt.preventDefault();
             var coord = getMousePosition(evt);
@@ -474,6 +480,12 @@ function makeDraggable(svg, representation) {
     }
 
     function endDrag(evt) {
+        console.log("end drag", evt)
+        if (evt.type === 'mouseup') {
+            console.log(evt)
+            
+        }
+        evt.preventDefault(); // prevent click
         selectedElement = false;
     }
 }

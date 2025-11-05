@@ -11,7 +11,7 @@ abstract type RandVar end
 Struct for discrete random variables.
 
 # Fields
-- evidence: index of range to which the RV is fixed; -1 when no evidence given; evidence(d) => "None"
+- evidence: index of range-Vector to which the RV is fixed; -1 when no evidence given: evidence(d) => "None"
 
 # Examples
 ```jldoctest
