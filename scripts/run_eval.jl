@@ -65,8 +65,8 @@ function run_eval(
 					bench = @benchmark $algo($fg_cpy_bench, $nothing, $epsilon) samples=1 evals=1
 					color_passing_result, factor_graph_cache = algo(fg_cpy_res, nothing, epsilon)
 
-					n_rvs_compressed = length(unique(values(cpr.rvs_colors)))
-					n_factors_compressed = length(unique(values(cpr.factor_colors)))
+					n_rvs_compressed = length(unique(values(color_passing_result.rvs_colors)))
+					n_factors_compressed = length(unique(values(color_passing_result.factor_colors)))
 					perc_reduced_size = (n_rvs_compressed + n_factors_compressed) /
 						(n_rvs + n_factors)
 

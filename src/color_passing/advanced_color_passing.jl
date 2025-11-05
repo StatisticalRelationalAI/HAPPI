@@ -37,7 +37,7 @@ function advanced_color_passing!(
 
     # l. 2
     if factor_colors === nothing
-        print("init factor colors eps acp")
+        # print("originally init factor_colors for ACP")
         factor_colors = initalize_factor_colors_eps_acp(fg, fgc, epsilon)
     end
 
@@ -132,6 +132,8 @@ function initalize_factor_colors_eps_acp(fg::FactorGraph, fgc::FactorGraphCache,
         end
     end
 
+    # assert that all factors have a color
+	@assert all(f ->(haskey(factor_colors, f)), factors(fg)) "not all factors have a color assigned"
     return factor_colors
 end
 
