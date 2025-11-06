@@ -25,7 +25,7 @@ mutable struct DiscreteFactor <: Factor
 	DiscreteFactor(
 		name::String,
 		rvs::Vector{DiscreteRV},
-		ps::Array # Vector{Tuple{Vector, AbstractFloat}}
+		ps::Array # Vector{Tuple{Vector{SubString}, AbstractFloat}}
 	) = new(
 		name,
 		rvs,

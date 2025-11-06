@@ -50,21 +50,6 @@ function run_hierarchical_clustering()
     choosen_epsilon = 0.3
     fg = construct_fg!(db, choosen_epsilon)
     # hierarchical_advanced_color_passing!(fg, choosen_epsilon)
-    for factor in factors(fg)
-        sum_pot = 0
-        for t in potentials(factor)
-            sum_pot += t[2]
-        end
-        if sum_pot != 0
-            for t in potentials(factor)
-                t[2] = t[2] / sum_pot
-            end
-        end
-
-        for t in potentials(factor)
-            print(t[2])
-        end
-    end
 end
 
 # main

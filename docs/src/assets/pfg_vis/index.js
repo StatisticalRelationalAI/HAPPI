@@ -222,6 +222,10 @@ function createSvg_RandomVariable(id, text, x, y) {
 
     // text with latex
     let textElementForeign = document.createElementNS("http://www.w3.org/2000/svg", "foreignObject");
+    textElementForeign.setAttribute("x", "-40px")
+    textElementForeign.setAttribute("y", "-10px")
+    textElementForeign.setAttribute("width", "80px")
+    textElementForeign.setAttribute("height", "20px")
     let div = document.createElement("div");
     textElementForeign.appendChild(div)
     temml.render(text, div)
@@ -245,6 +249,10 @@ function createSvg_Factor(id, text, x, y) {
     rect.setAttribute("class", "factor")
 
     let textElementForeign = document.createElementNS("http://www.w3.org/2000/svg", "foreignObject");
+    textElementForeign.setAttribute("x", "-30px")
+    textElementForeign.setAttribute("y", "20px")
+    textElementForeign.setAttribute("width", "80px")
+    textElementForeign.setAttribute("height", "20px")
     let div = document.createElement("div");
     textElementForeign.appendChild(div)
     temml.render(text, div)
