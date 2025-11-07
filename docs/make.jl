@@ -26,5 +26,5 @@ makedocs(
     ],
     doctest = false, ## !! IMPORTANT: should be true generally
     checkdocs=:none, ## DELETE THIS LINE AT SOME POINT 
-    remotes = nothing
+    remotes = nothing,
 )

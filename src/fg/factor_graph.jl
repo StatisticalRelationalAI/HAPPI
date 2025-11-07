@@ -1,3 +1,12 @@
+"""
+A Factor Graph
+
+# Fields
+- rvs: Random variables
+- rv_edges: edges
+- factors: edges
+- factor_edge: edges
+"""
 struct FactorGraph
 	rvs::Dict{AbstractString, RandVar}
 	rv_edges::Dict{RandVar, Set{Factor}}
@@ -52,8 +61,8 @@ end
 
 Return the random variable with name `name` in `fg`.
 """
-function get_rv(fg::FactorGraph, name::AbstractString)::RandVar
-	return fg.rvs[name]
+function get_rv(fg::FactorGraph, name::AbstractString)::Optional{RandVar}
+	return get(fg.rvs, name, nothing)
 end
 
 """
@@ -122,8 +131,8 @@ end
 
 Return the factor with name `name` in `fg`.
 """
-function get_factor(fg::FactorGraph, name::AbstractString)::Factor
-	return fg.factors[name]
+function get_factor(fg::FactorGraph, name::AbstractString)::Optional{Factor}
+	return get(fg.factors, name, nothing)
 end
 
 """
