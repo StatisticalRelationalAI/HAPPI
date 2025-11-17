@@ -73,124 +73,126 @@ function run_eval_hACP(;
                 # Thus, run ACP on a copy of the input!
                 dist_grt = Dict{Query,Dict{String,Float64}}()
                 for epsilon in [0.0, eps]
-                    cp_name = epsilon == 0.0 ? "ACP" : "hACP"
-                    fg_cpy_bench = deepcopy(fg)
+                    for algorithm in ["EACP", "hACP"]
+                        cp_name = epsilon == 0.0 ? "ACP" : algorithm
+                        @info "Running $(algorithm) with epsilon = $epsilon..."
 
-                    if normalize_factors
-                        normalize_factors_in_fg!(fg_cpy_bench)
-                    end
-
-                    algo = advanced_color_passing!
-                    @info "Running ACP with epsilon = $epsilon..."
-
-                    #### JHH: changes
-                    init_factor_colors = nothing
-                    bench_init_time = 0
-
-                    if epsilon > 0.0
-                        benchmark_init = @btimed initalize_factor_colors_h_acp!($fg_cpy_bench, $epsilon) samples = 1 evals = 1
-                        init_factor_colors = benchmark_init.value
-                        bench_init_time = round(Int64, benchmark_init.time * 1000)
-                    end
-
-                    # benchmark acp
-                    # time is in seconds first here !
-                    benchmark_algo = @btimed $algo($fg_cpy_bench, $init_factor_colors, $epsilon) samples = 1 evals = 1
-                    bench_algo_time = round(Int64, benchmark_algo.time * 1000)
-                    # println(benchmark_algo.value)
-                    color_passing_result, factor_graph_cache = benchmark_algo.value
-                    #### changes
-
-                    n_rvs_compressed = length(unique(values(color_passing_result.rvs_colors)))
-                    n_factors_compressed = length(unique(values(color_passing_result.factor_colors)))
-                    perc_reduced_size = (n_rvs_compressed + n_factors_compressed) /
-                                        (n_rvs + n_factors)
-
-                    @info "Converting output of ACP to blog file..."
-
-                    pfg, rv_to_ind = groups_to_pfg(
-                        fg_cpy_bench,
-                        color_passing_result,
-                        factor_graph_cache
-                    )
-                    largest_group_size = maximum(
-                        [isempty(logvars(prv)) ? 1 :
-                         reduce(+, map(lv -> length(domain(lv)), logvars(prv)))
-                         for prv in prvs(pfg)]
-                    )
-                    num_groups = length(prvs(pfg))
-                    io_buffer = IOBuffer()
-                    model_to_blog(pfg, io_buffer)
-                    model_str = String(take!(io_buffer))
-                    for (idx, query) in enumerate(queries)
-                        new_f = string(
-                            output_dir,
-                            replace(f, ".ser" => "-cp=$cp_name-q$idx.blog")
-                        )
-                        open(new_f, "w") do out_io
-                            write(out_io, model_str)
-                            write(out_io, join(query_to_blog(query, rv_to_ind), "\n"))
+                        fg_cpy_bench = deepcopy(fg)
+                        if normalize_factors
+                            normalize_factors_in_fg!(fg_cpy_bench)
                         end
 
-                        @info "\t'LVE' for query $query..."
-                        dist = execute_inference_algo(
-                            jar_file,
-                            new_f,
-                            "fove.LiftedVarElim",
-                            replace(logfile, ".csv" => "")
-                        )
-                        epsilon == 0.0 && (dist_grt[query] = dist)
-                        if !haskey(dist_grt[query], "timeout") && !haskey(dist, "timeout")
-                            dist_grt_as_fn = dist_to_fn(dist_grt[query])
-                            dist_as_fn = dist_to_fn(dist)
-                            kl_div = kl_divergence(
-                                dist_grt_as_fn,
-                                dist_as_fn,
-                                [0, 1],
-                            )
-                            # Due to floating point arithmetic the distribution
-                            # might not exactly sum up to 1 and kl_div becomes
-                            # negative.
-                            kl_div < 0 && (kl_div = kl_divergence(
-                                dist_as_fn,
-                                dist_grt_as_fn,
-                                [0, 1],
-                            ))
-                            chan_dist = chan_distance(
-                                dist_grt_as_fn,
-                                dist_as_fn,
-                                [0, 1],
-                            )
-                            query_quotient = "true=$(dist_as_fn(1) / dist_grt_as_fn(1));false=$(dist_as_fn(0) / dist_grt_as_fn(0))"
-                        else
-                            kl_div = "timeout"
-                            chan_dist = "timeout"
-                            query_quotient = "timeout"
+                        #### JHH: changes
+                        # benchmark_init times
+                        # hACP = init factors then ACP with init
+                        init_factor_colors = nothing
+                        bench_init_time = 0
+
+                        if algorithm == "hACP"
+                            benchmark_init = @btimed initalize_factor_colors_h_acp!($fg_cpy_bench, $epsilon) samples = 1 evals = 1
+                            init_factor_colors = benchmark_init.value
+                            bench_init_time = round(Int64, benchmark_init.time * 1000)
                         end
 
-                        write(io, join([
-                                    replace(f, ".ser" => "-cp=$cp_name-q$idx"),
-                                    cp_name,
-                                    epsilon,
-                                    d,
-                                    p,
-                                    query,
-                                    n_rvs,
-                                    n_factors,
-                                    n_max_args,
-                                    n_rvs_compressed,
-                                    n_factors_compressed,
-                                    perc_reduced_size,
-                                    largest_group_size,
-                                    num_groups,
-                                    bench_algo_time,
-                                    bench_init_time,
-                                    kl_div,
-                                    chan_dist,
-                                    query_quotient,
-                                    dist_to_str(dist)
-                                ], ","), "\n")
-                        flush(io)
+                        # time is in seconds first here !
+                        benchmark_algo = @btimed advanced_color_passing!($fg_cpy_bench, $init_factor_colors, $epsilon) samples = 1 evals = 1
+                        bench_algo_time = round(Int64, benchmark_algo.time * 1000)
+                        # println(benchmark_algo.value)
+                        color_passing_result, factor_graph_cache = benchmark_algo.value
+
+                        #### changes
+
+                        n_rvs_compressed = length(unique(values(color_passing_result.rvs_colors)))
+                        n_factors_compressed = length(unique(values(color_passing_result.factor_colors)))
+                        perc_reduced_size = (n_rvs_compressed + n_factors_compressed) /
+                                            (n_rvs + n_factors)
+
+                        @info "Converting output of ACP to blog file..."
+
+                        pfg, rv_to_ind = groups_to_pfg(
+                            fg_cpy_bench,
+                            color_passing_result,
+                            factor_graph_cache
+                        )
+                        largest_group_size = maximum(
+                            [isempty(logvars(prv)) ? 1 :
+                             reduce(+, map(lv -> length(domain(lv)), logvars(prv)))
+                             for prv in prvs(pfg)]
+                        )
+                        num_groups = length(prvs(pfg))
+                        io_buffer = IOBuffer()
+                        model_to_blog(pfg, io_buffer)
+                        model_str = String(take!(io_buffer))
+                        for (idx, query) in enumerate(queries)
+                            new_f = string(
+                                output_dir,
+                                replace(f, ".ser" => "-cp=$cp_name-q$idx.blog")
+                            )
+                            open(new_f, "w") do out_io
+                                write(out_io, model_str)
+                                write(out_io, join(query_to_blog(query, rv_to_ind), "\n"))
+                            end
+
+                            @info "\t'LVE' for query $query..."
+                            dist = execute_inference_algo(
+                                jar_file,
+                                new_f,
+                                "fove.LiftedVarElim",
+                                replace(logfile, ".csv" => "")
+                            )
+                            epsilon == 0.0 && (dist_grt[query] = dist)
+                            if !haskey(dist_grt[query], "timeout") && !haskey(dist, "timeout")
+                                dist_grt_as_fn = dist_to_fn(dist_grt[query])
+                                dist_as_fn = dist_to_fn(dist)
+                                kl_div = kl_divergence(
+                                    dist_grt_as_fn,
+                                    dist_as_fn,
+                                    [0, 1],
+                                )
+                                # Due to floating point arithmetic the distribution
+                                # might not exactly sum up to 1 and kl_div becomes
+                                # negative.
+                                kl_div < 0 && (kl_div = kl_divergence(
+                                    dist_as_fn,
+                                    dist_grt_as_fn,
+                                    [0, 1],
+                                ))
+                                chan_dist = chan_distance(
+                                    dist_grt_as_fn,
+                                    dist_as_fn,
+                                    [0, 1],
+                                )
+                                query_quotient = "true=$(dist_as_fn(1) / dist_grt_as_fn(1));false=$(dist_as_fn(0) / dist_grt_as_fn(0))"
+                            else
+                                kl_div = "timeout"
+                                chan_dist = "timeout"
+                                query_quotient = "timeout"
+                            end
+
+                            write(io, join([
+                                        replace(f, ".ser" => "-cp=$cp_name-q$idx"),
+                                        cp_name,
+                                        epsilon,
+                                        d,
+                                        p,
+                                        query,
+                                        n_rvs,
+                                        n_factors,
+                                        n_max_args,
+                                        n_rvs_compressed,
+                                        n_factors_compressed,
+                                        perc_reduced_size,
+                                        largest_group_size,
+                                        num_groups,
+                                        bench_algo_time,
+                                        bench_init_time,
+                                        kl_div,
+                                        chan_dist,
+                                        query_quotient,
+                                        dist_to_str(dist)
+                                    ], ","), "\n")
+                            flush(io)
+                        end
                     end
                 end
             end
@@ -325,7 +327,16 @@ if abspath(PROGRAM_FILE) == @__FILE__
     "debug" in ARGS && (ENV["JULIA_DEBUG"] = "all")
     start = Dates.now()
 
-    run_eval_hACP(;normalize_factors=true)
+    run_eval_hACP(; normalize_factors=true)
+
+    # run mimic
+    # run_eval_hACP(; input_dir=string(@__DIR__, "/../instances/mimic/"),
+    #    output_dir=string(@__DIR__, "/../instances/output/"),
+    #    logfile=string(@__DIR__, "/../results/results-mimic.csv"),
+    #    jar_file=string(@__DIR__, "/../instances/ljt-v1.0-jar-with-dependencies.jar"),
+    #    seed=123)
+
+
 
     @info "=> Start:      $start"
     @info "=> End:        $(Dates.now())"

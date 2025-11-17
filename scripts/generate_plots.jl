@@ -16,117 +16,180 @@ function nanos_to_millis(t::Number)::Float64
 end
 
 # possible datasets: "mimic", "employee", "epid", "ds"
-function generat_plot_runtime(result_file_path, dataset="ds")
+# query times in results_stats
+function generat_plot_runtime(result_file_path, dataset="ds", eps=nothing)
     result_df = DataFrame(CSV.File(result_file_path))
     subset!(result_df, :name => ByRow(str_instance -> split(str_instance, "-")[1] == dataset))
     transform!(result_df, :name => ByRow(str_instance -> match(r"-cp=([a-zA-Z]+)-", str_instance)[1]) => :algo)
     transform!(result_df, "|gr(G)|" => ByRow(x -> x / 2) => :domain_size)
     transform!(result_df, :total_t => ByRow(t -> nanos_to_millis(t)) => :total_t)
 
-    hacp_df = subset(result_df, :algo => ByRow(==("hACP")))
-    print(first(hacp_df, 5))
-    result_hacp = combine(groupby(hacp_df, :domain_size),
-        :total_t => mean => :mean_time,
-        :total_t => std => :std_time
-    )
+    additional_text = ""
+    additional_file_name = ""
+    if !isnothing(eps)
+        # filter for specific epsilon
+        transform!(result_df, :name => ByRow(str_instance -> match(r"-eps=([0-9]+)-", str_instance)[1]) => :eps)
+        str_eps = replace(string(eps), "." => "")
+        subset!(result_df, :eps => ByRow(local_eps -> local_eps == str_eps))
 
-    acp_df = subset(result_df, :algo => ByRow(==("ACP")))
-    result_acp = combine(groupby(acp_df, :domain_size),
-        :total_t => mean => :mean_time,
-        :total_t => std => :std_time,
-    )
+        additional_text = " (eps=$(eps))"
+        additional_file_name = "_eps_$(eps)"
+    end
 
-    # Plot
-    plot(result_hacp.domain_size, result_hacp.mean_time;
-        yerror=result_hacp.std_time,
-        label="hACP",
-        lw=2,
-        marker=:circle,
-        seriescolor=:yellow)
+    p = plot()
+    plot_colors = ["#2066a8", "#3594cc", "#8cc5e3"]
+    for (i, algo) in enumerate(["ACP", "EACP", "hACP"])
+        current_subset = subset(result_df, :algo => ByRow(==(algo)))
+        current_result = combine(groupby(current_subset, :domain_size),
+            :total_t => mean => :mean_time,
+            :total_t => std => :std_time
+        )
 
-    plot!(result_acp.domain_size, result_acp.mean_time;
-        yerror=result_acp.std_time,
-        label="ACP",
-        lw=2,
-        marker=:rect,
-        seriescolor=:green)
+        plot!(p, current_result.domain_size, current_result.mean_time;
+            yerror=current_result.std_time,
+            label=algo * additional_text,
+            lw=2,
+            marker=:rect,
+            linecolor=plot_colors[i], # for error bars
+            seriescolor=plot_colors[i],
+            error)
+    end
 
     xlabel!("Domain Size")
     ylabel!("Mean Time (ms)")
-    title!("Comparison of Mean Time vs Domain Size")
-    savefig("domain_size_vs_time.png")
+    # title!("Time vs Domain Size" * additional_text)
+    savefig("domain_size_vs_time$(additional_file_name).png")
+end
+
+function generat_plot_compression(result_file_path, dataset="ds", eps=nothing)
+    result_df = DataFrame(CSV.File(result_file_path))
+    subset!(result_df, :instance => ByRow(str_instance -> split(str_instance, "-")[1] == dataset))
+    transform!(result_df, :instance => ByRow(str_instance -> match(r"-cp=([a-zA-Z]+)-", str_instance)[1]) => :algo)
+
+    additional_text = ""
+    additional_file_name = ""
+    if !isnothing(eps)
+        # filter for specific epsilon
+        transform!(result_df, :instance => ByRow(str_instance -> match(r"-eps=([0-9]+)-", str_instance)[1]) => :eps)
+        str_eps = replace(string(eps), "." => "")
+        subset!(result_df, :eps => ByRow(local_eps -> local_eps == str_eps))
+
+        additional_text = " (eps=$(eps))"
+        additional_file_name = "_eps_$(eps)"
+    end
+
+    plot_colors = ["#2066a8", "#3594cc", "#8cc5e3"]
+    p = plot()
+    for (i, algo) in enumerate(["ACP", "EACP", "hACP"])
+        current_subset = subset(result_df, :algo => ByRow(==(algo)))
+        current_result = combine(groupby(current_subset, :d),
+            :perc_reduced_size => mean => :mean_perc_reduced_size,
+            :perc_reduced_size => std => :std_perc_reduced_size
+        )
+
+        plot!(p, current_result.d, current_result.mean_perc_reduced_size;
+            yerror=current_result.std_perc_reduced_size,
+            label=algo * additional_text,
+            lw=2,
+            marker=:rect,
+            linecolor=plot_colors[i], # for error bars
+            seriescolor=plot_colors[i],
+            error)
+    end
+
+    xlabel!("Domain Size")
+    ylabel!("Compression (%)")
+    # title!("Time vs Domain Size" * additional_text)
+    savefig("domain_size_vs_compression$(additional_file_name).png")
 end
 
 function quotient_string_to_float(str)
     q_arr = match(r"true=(\d\.\d+);false=(\d\.\d+)", str)
     if !isnothing(q_arr)
         q1, q2 = parse(Float64, q_arr[1]), parse(Float64, q_arr[2])
-        return q1 / q2
+        return q1, q2
     end
-    return NaN
+    return NaN, NaN
 end
 
 # possible datasets: "mimic", "employee", "epid", "ds"
-function generat_plot_boxplot(result_file_path, dataset="ds")
+function generat_plot_boxplot(result_file_path, dataset="ds", eps=nothing)
     result_df = DataFrame(CSV.File(result_file_path))
     subset!(result_df, :instance => ByRow(str_instance -> split(str_instance, "-")[1] == dataset))
     subset!(result_df, :algo => ByRow(==("hACP"))) # only for hACP
+    
+    additional_text = ""
+    additional_file_name = ""
+    if !isnothing(eps)
+        # filter for specific epsilon
+        transform!(result_df, :instance => ByRow(str_instance -> match(r"-eps=([0-9]+)-", str_instance)[1]) => :eps)
+        str_eps = replace(string(eps), "." => "")
+        subset!(result_df, :eps => ByRow(local_eps -> local_eps == str_eps))
+
+        additional_text = " (eps=$(eps))"
+        additional_file_name = "_eps_$(eps)"
+    end
 
     # transform quotient
     transform!(result_df, :query_quotient => ByRow(str -> quotient_string_to_float(str)) => :query_quotient)
-    subset!(result_df, :query_quotient => ByRow(!isnan))
-    transform!(result_df, :d => ByRow(string) => :domain_size)
+    subset!(result_df, :query_quotient => ByRow(item -> !isnan(item[1]))) # kick out nans
+    result_df = flatten(result_df, :query_quotient) # flatten array items to rows
     sort!(result_df, :d)
-
-    # on different epsilons
-    # print(unique(result_df.epsilon))
-    # exit()
-
     result_df.d = categorical(result_df.d)
 
     # Boxplot for each domain_size group
+    p = plot()
     @df result_df boxplot!(:d, :query_quotient,
         xlabel="Domain Size",
         ylabel="Quotient",
-        title="Boxplot of Quotient by Domain Size",
+        title="Boxplot of Quotient by Domain Size"*additional_text,
         fillalpha=0.75,
         linewidth=2,
         legend=false,
         ylims=(0.98, 1.01)
-        # xticks=([2,4,8,16,32,64,128], ["2", "4", "8", "16", "32", "64", "128"])
     )
-    # xticks!(1:length(unique(result_df.d)), unique(result_df.domain_size))
-    savefig("quotient_box_plot.png")
+    savefig("quotient_box_plot$(additional_file_name).png")
+end
+
+function generate_query_time_plots(file_name::AbstractString="results_stats.csv")
+    results_stats_csv_path = string(@__DIR__, "/../results/"*file_name)
+
+    # generate plot query times for all epsilon
+    generat_plot_runtime(results_stats_csv_path, "ds")
+    for eps in [0.001, 0.01, 0.1]
+        generat_plot_runtime(results_stats_csv_path, "ds", eps)
+    end
+end
+
+function generate_compression_plots(file_name::AbstractString="results.csv")
+    results_csv_path = string(@__DIR__, "/../results/"*file_name)
+
+    # generate plot query times for all epsilon
+    generat_plot_compression(results_csv_path, "ds")
+    for eps in [0.001, 0.01, 0.1]
+        generat_plot_compression(results_csv_path, "ds", eps)
+    end
+end
+
+function generate_quotient_box_plots(file_name::AbstractString="results.csv")
+    results_csv_path = string(@__DIR__, "/../results/"*file_name)
+
+    # generate plot query times for all epsilon
+    generat_plot_boxplot(results_csv_path, "ds")
+    for eps in [0.001, 0.01, 0.1]
+        generat_plot_boxplot(results_csv_path, "ds", eps)
+    end
 end
 
 ### Entry point ###
 if abspath(PROGRAM_FILE) == @__FILE__
     "debug" in ARGS && (ENV["JULIA_DEBUG"] = "all")
-    results_csv_path = string(@__DIR__, "/../results/results_stats.csv")
-    generat_plot_runtime(results_csv_path, "ds")
-    # generat_plot_boxplot(results_csv_path, "ds")
+    
+    generate_query_time_plots()
+    generate_compression_plots()
+    generate_quotient_box_plots()
+
+    # generate_query_time_plots("results-mimic_stats.csv")
+    # generate_compression_plots("results-mimic.csv")
+    # generate_quotient_box_plots("results-mimic.csv")
 end
-
-
-"""
- result_df = DataFrame(CSV.File(result_file_path))
-    rename!(result_df, :d => :domain_size)
-    dataset_subset_df = subset(result_df, :instance => ByRow(str_instance -> split(str_instance, "-")[1] == dataset))
-
-    acp_df = subset(dataset_subset_df, :algo => ByRow(==("ACP")))
-    result_acp = combine(groupby(acp_df, :domain_size),
-        :cp_runtime => mean => :mean_time,
-        :cp_runtime => std => :std_time,
-    )
-
-    hacp_df = subset(dataset_subset_df, :algo => ByRow(==("hACP")))
-    result_hacp = combine(groupby(hacp_df, :domain_size),
-        :cp_runtime => mean => :mean_time,
-        :cp_runtime => std => :std_time
-    )
-
-    result_init_hacp = combine(groupby(hacp_df, :domain_size),
-        :init_cp_runtime => mean => :mean_time,
-        :init_cp_runtime => std => :std_time
-    )
-"""

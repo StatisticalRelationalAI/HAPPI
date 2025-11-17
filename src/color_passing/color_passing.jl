@@ -18,11 +18,13 @@ julia> fg = FactorGraph();
 julia> nc, fc = color_passing(fg)
 ```
 """
+
+# Tuple{Dict{RandVar, Int}, Dict{Factor, Int}}
 function color_passing(
 	fg::FactorGraph,
 	node_colors = Dict{RandVar, Int}(),
 	factor_colors = Dict{Factor, Int}()
-)::Tuple{Dict{RandVar, Int}, Dict{Factor, Int}}
+)::ColorPassingResult
 	# line 1: compute initial clusters (Kersting et al. Algorithm 1)
 	initcolors_cp!(node_colors, factor_colors, fg)
 
@@ -60,7 +62,8 @@ function color_passing(
 		!changed && break
 	end
 
-	return node_colors, factor_colors
+	# return node_colors, factor_colors
+	return ColorPassingResult(node_colors, copy(factor_colors))
 end
 
 # following init see line 1

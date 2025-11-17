@@ -513,10 +513,10 @@ end
 
 ### Entry point ###
 if abspath(PROGRAM_FILE) == @__FILE__
-	prepare_query_times_main(string(@__DIR__, "/results_stats.csv"))
-	prepare_query_times_appendix(string(@__DIR__, "/results_stats.csv"))
-	prepare_alpha(string(@__DIR__, "/results_stats.csv"))
+	# prepare_query_times_main(string(@__DIR__, "/results_stats.csv"))
+	# prepare_query_times_appendix(string(@__DIR__, "/results_stats.csv"))
+	# prepare_alpha(string(@__DIR__, "/results_stats.csv"))
 	prepare_quotient_main(string(@__DIR__, "/results.csv"))
-	prepare_query_times_mimic(string(@__DIR__, "/results-mimic_stats.csv"))
-	prepare_quotient_mimic(string(@__DIR__, "/results-mimic.csv"))
+	# prepare_query_times_mimic(string(@__DIR__, "/results-mimic_stats.csv"))
+	# prepare_quotient_mimic(string(@__DIR__, "/results-mimic.csv"))
 end
