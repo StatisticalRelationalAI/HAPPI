@@ -38,6 +38,7 @@ function generat_plot_runtime(result_file_path, dataset="ds", eps=nothing)
 
     p = plot()
     plot_colors = ["#2066a8", "#3594cc", "#8cc5e3"]
+    line_styles = [:solid, :solid, :solid, :dot, :dash]
     for (i, algo) in enumerate(["ACP", "EACP", "hACP"])
         current_subset = subset(result_df, :algo => ByRow(==(algo)))
         current_result = combine(groupby(current_subset, :domain_size),
@@ -45,6 +46,10 @@ function generat_plot_runtime(result_file_path, dataset="ds", eps=nothing)
             :total_t => std => :std_time
         )
 
+        if algo == "ACP"
+            additional_text = ""
+        end
+        
         plot!(p, current_result.domain_size, current_result.mean_time;
             yerror=current_result.std_time,
             label=algo * additional_text,
@@ -52,6 +57,7 @@ function generat_plot_runtime(result_file_path, dataset="ds", eps=nothing)
             marker=:rect,
             linecolor=plot_colors[i], # for error bars
             seriescolor=plot_colors[i],
+            line=:solid,
             error)
     end
 
@@ -81,6 +87,10 @@ function generat_plot_compression(result_file_path, dataset="ds", eps=nothing)
     plot_colors = ["#2066a8", "#3594cc", "#8cc5e3"]
     p = plot()
     for (i, algo) in enumerate(["ACP", "EACP", "hACP"])
+        if algo == "ACP"
+            additional_text = ""
+        end
+
         current_subset = subset(result_df, :algo => ByRow(==(algo)))
         current_result = combine(groupby(current_subset, :d),
             :perc_reduced_size => mean => :mean_perc_reduced_size,
@@ -142,11 +152,10 @@ function generat_plot_boxplot(result_file_path, dataset="ds", eps=nothing)
     @df result_df boxplot!(:d, :query_quotient,
         xlabel="Domain Size",
         ylabel="Quotient",
-        title="Boxplot of Quotient by Domain Size"*additional_text,
         fillalpha=0.75,
         linewidth=2,
-        legend=false,
-        ylims=(0.98, 1.01)
+        legend=true,
+        ylims=(0.97, 1.03)
     )
     savefig("quotient_box_plot$(additional_file_name).png")
 end
@@ -181,6 +190,21 @@ function generate_quotient_box_plots(file_name::AbstractString="results.csv")
     end
 end
 
+function mimic_runtime(result_file_path, dataset="ds")
+    result_df = DataFrame(CSV.File(result_file_path))
+    subset!(result_df, :name => ByRow(str_instance -> split(str_instance, "-")[1] == dataset))
+    transform!(result_df, :name => ByRow(str_instance -> match(r"-cp=([a-zA-Z]+)-", str_instance)[1]) => :algo)
+    transform!(result_df, "|gr(G)|" => ByRow(x -> x / 2) => :domain_size)
+    transform!(result_df, :total_t => ByRow(t -> nanos_to_millis(t)) => :total_t)
+
+    current_result = combine(groupby(result_df, :algo),
+        :total_t => mean => :mean_time,
+        :total_t => std => :std_time
+    )
+    print(current_result)
+end
+
+
 ### Entry point ###
 if abspath(PROGRAM_FILE) == @__FILE__
     "debug" in ARGS && (ENV["JULIA_DEBUG"] = "all")
@@ -192,4 +216,5 @@ if abspath(PROGRAM_FILE) == @__FILE__
     # generate_query_time_plots("results-mimic_stats.csv")
     # generate_compression_plots("results-mimic.csv")
     # generate_quotient_box_plots("results-mimic.csv")
+    # mimic_runtime(string(@__DIR__, "/../results/"*"results-mimic_stats.csv"), "mimic")
 end

@@ -26,7 +26,7 @@ function run_eval_hACP(;
 )
     Random.seed!(seed)
     logfile_exists = isfile(logfile)
-
+    
     csv_cols = string(
         "instance,", # name of the input instance
         "algo,", # name of the colour passing variant (ACP or EACP)
@@ -66,8 +66,14 @@ function run_eval_hACP(;
                 eps = match(r"eps=(\d+)-", fpath)[1]
                 eps = parse(Float64, string(eps[1], ".", eps[2:end]))
                 d = parse(Int, match(r"d1?=(\d+)", fpath)[1])
-                p = match(r"p=(\d+)-", fpath)[1]
-                p = parse(Float64, string(p[1], ".", p[2:end]))
+
+                # no match when using MIMIC
+                if input_dir == string(@__DIR__, "/../instances/mimic/")
+                    p = 0
+                else
+                    p = match(r"p=(\d+)-", fpath)[1]
+                    p = parse(Float64, string(p[1], ".", p[2:end]))
+                end
 
                 # IMPORTANT: ACP changes the order of arguments in factors.
                 # Thus, run ACP on a copy of the input!
@@ -281,6 +287,14 @@ Convert a distribution for a Boolean random variable to a function
 function dist_to_fn(d::Dict{String,Float64})::Function
     # Note that this works only for Boolean random variables
     eps = 1e-14 # Avoid division by zero in KL divergence
+
+    # added from helper (used for mimic)
+    if !haskey(d, "true") && haskey(d, "false")
+		d["true"] = 1.0 - d["false"]
+	elseif !haskey(d, "false") && haskey(d, "true")
+		d["false"] = 1.0 - d["true"]
+	end
+
     if d["false"] == 0.0
         d["false"] = eps
         d["true"] = 1.0 - eps
@@ -327,14 +341,14 @@ if abspath(PROGRAM_FILE) == @__FILE__
     "debug" in ARGS && (ENV["JULIA_DEBUG"] = "all")
     start = Dates.now()
 
-    run_eval_hACP(; normalize_factors=true)
+    # run_eval_hACP(; normalize_factors=false)
 
     # run mimic
-    # run_eval_hACP(; input_dir=string(@__DIR__, "/../instances/mimic/"),
-    #    output_dir=string(@__DIR__, "/../instances/output/"),
-    #    logfile=string(@__DIR__, "/../results/results-mimic.csv"),
-    #    jar_file=string(@__DIR__, "/../instances/ljt-v1.0-jar-with-dependencies.jar"),
-    #    seed=123)
+    run_eval_hACP(; input_dir=string(@__DIR__, "/../instances/mimic/"),
+        output_dir=string(@__DIR__, "/../instances/output/"),
+        logfile=string(@__DIR__, "/../results/results-mimic.csv"),
+        jar_file=string(@__DIR__, "/../instances/ljt-v1.0-jar-with-dependencies.jar"),
+        seed=123)
 
 
 
