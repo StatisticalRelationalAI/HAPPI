@@ -23,4 +23,4 @@
 |[`add_factor!(fg, factor)`](@ref)| |`Bool`||
 |[`rem_factor!(fg, factor)`](@ref)| |`Bool`||
 |**Edges**||||
-|[`edges(fg)`](@ref)|  Set Tuples on the factors of `fg` |||
+|[`edges(fg, f)`](@ref)| All RVs connected to the [`Factor`](@ref) 'f'|`Set{` [RandVar](@ref) `}`||
