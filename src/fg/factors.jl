@@ -33,6 +33,11 @@ mutable struct DiscreteFactor <: Factor
 	)
 end
 
+"""
+	configuration_range(factor::Factor)::Vector{Vector}
+
+Return the configurtion range for all connected RVs
+"""
 function configuration_range(factor::Factor)::Vector{Vector}
 	configuration_range = Vector{Vector}
 	for rv in rvs(factor)
