@@ -11,7 +11,7 @@ struct RConstraint <: Constraint
 end
 
 """
-JHH comment: "no restrictions apply" constraint
+JHH comment: \top "no restrictions apply" constraint
 """
 struct TopConstraint <: Constraint
 	TopConstraint() = RConstraint("T")

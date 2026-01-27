@@ -9,14 +9,14 @@ makedocs(
     sitename = "hACP.jl",
     modules = [hACP],
     pages = [
-        "Overview" => "index.md",
+        "Introduction" => "index.md",
         "Theory" => [
             "Introduction" => "theory/introduction.md",
             "Data to PFG" => "theory/from_data_to_pfg.md",
-            "Constructing a PFG" => "theory/constr_pfg.md",
         ],
-        "Guide" => [
-            "Getting Started" => "guide/getting_started.md",
+        "Overview" => [
+            "Factor Graphs" => "overview/factor_graph.md",
+            "Parameterized FGs" => "overview/par_factor_graph.md",
         ],
         "Reference" => [
             "Factor Graph" => "reference/fg.md",

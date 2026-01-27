@@ -1,11 +1,11 @@
 """
-A Factor Graph
+A Factor Graph.
 
 # Fields
 - rvs: Random variables
+- factors: Factors in the Graph
 - rv_edges: edges
-- factors: edges
-- factor_edge: edges
+- factor_edge: edges (saved double for faster access)
 """
 struct FactorGraph
 	rvs::Dict{AbstractString, RandVar}

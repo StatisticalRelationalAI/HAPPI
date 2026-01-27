@@ -1,7 +1,16 @@
+"""
+	A Logical Variable.
+
+# Fields
+- name: Name of the logical variable
+- domain: domain of the logical variable
+"""
 mutable struct LogVar
 	name::AbstractString
 	domain::Vector
+	"""create a logvar with a domain given by dom"""
 	LogVar(name::AbstractString, dom::Vector) = new(name, dom)
+	"""create a logvar with a categorical domain of size d with names lower(name)_i"""
 	LogVar(name::AbstractString, d::Int) = begin
 		dom = [string(lowercase(name)[1], "_", i) for i in 1:d]
 		return new(name, dom)

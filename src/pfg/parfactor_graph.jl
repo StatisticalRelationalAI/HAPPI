@@ -1,5 +1,14 @@
 import JSON
 
+"""
+A Parameterized Factor Graph
+
+# Fields
+- prvs: Parameterized Random Variables
+- parfactors: Parameterized Factors
+- prv_edges: edges
+- parfactor_edges: edges
+"""
 struct ParfactorGraph
 	prvs::Dict{AbstractString, PRV}
 	prv_edges::Dict{PRV, Set{Parfactor}}
@@ -8,6 +17,7 @@ struct ParfactorGraph
 	ParfactorGraph() = new(Dict(), Dict(), Dict(), Dict())
 end
 
+# custom for viz
 function to_json_representation(pfg::ParfactorGraph)::String
 	return JSON.json(pfg)
 
