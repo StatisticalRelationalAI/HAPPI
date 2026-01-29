@@ -11,14 +11,10 @@
 ```math
 \phi_j(R_j): (\times_{R \in R_j} range(R)) \to \mathbb{R}_{>0}
 ```
-- the joint potential is ``\Psi = \prod_{j=1}^m \phi_j(r_j)``
+- Let ``R_j`` be the RVs that are connected to the j-th Factor: the joint potential is given by ``\Psi = \prod_{j=1}^m \phi_j(R_j)``
 - to get probabilities the joint potential has to be normalized with ``Z = \sum_r \prod_{j=1}^m \phi_j(r_j)``:
 ```math
 \mathbb{P}(R_1, ..., R_n) = \frac{1}{Z} \Psi
-```
-
-```@raw html
-<iframe src="../assets/example_fg.html" style="height:275px;width:100%;"></iframe>
 ```
 
 # API Overview

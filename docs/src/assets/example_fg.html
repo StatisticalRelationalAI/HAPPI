@@ -7,12 +7,25 @@
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
   <title>Example PFG</title>
   <link rel="stylesheet" href="pfg_vis/styles.css">
-  <script src="pfg_vis/index.js"></script>
   <link rel="stylesheet" href="pfg_vis/temml/Temml-Local.css">
-  <script src="pfg_vis/temml/temml.min.js"></script>
-  <script id="elks" defer src="pfg_vis/elk.bundled.min.js"></script>
-
+  <script type="module" src="pfg_vis/temml/temml.min.js"></script>
+  <script type="module" src="pfg_vis/index.js"></script>
+  <script type="module" id="elks" defer src="pfg_vis/elk.bundled.min.js"></script>
   <script>
+    function addStylesheets() {
+      style_sheets = ["pfg_vis/styles.css", "pfg_vis/temml/Temml-Local.css"]
+
+      style_sheets.forEach(href => {
+        if(document.head.querySelector('link[href="'+href+'"]') == null) {
+          let link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = href;
+          document.head.appendChild(link);
+        }
+      });
+    }
+    addStylesheets()
+
     json = {
       "prvs":
       {

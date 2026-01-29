@@ -11,6 +11,7 @@ This package offers algorithms to perform Color Passing, used to obtain Lifted R
     - commutative: order of arguments does not matter
     - [link paper Counting Belief Propagation](https://alchemy.cs.washington.edu/papers/pdfs/kersting-al09.pdf)
 - **Luttermann2023 Advanced CP (ACP)**: Also exploit symetries in commutative factors
+    - [link paper Colour Passing Revisited](https://arxiv.org/pdf/2309.11236)
     - introduced logvars to be independent of inference algorithms
     - uses CRVs to identify indistinguishable factors **independently** of the order of their arguments
     - symetries **within the factor** (lift random variables)

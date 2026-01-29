@@ -56,8 +56,9 @@ module hACP
     distance_1DEED, hierarchical_clustering,
 
     # tmp
-    to_json_representation
-
+    to_json_representation, 
+    
+    visualize_factor_graph
 
     include("database/schema.jl")
     include("database/database.jl")
@@ -90,4 +91,6 @@ module hACP
     include("database/dataframes.jl")
     include("database/full_join_db.jl")
     include("database/cluster_df.jl")
+
+    include("vis.jl")
 end # module HACP

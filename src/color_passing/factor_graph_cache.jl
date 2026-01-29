@@ -20,7 +20,13 @@ struct FactorGraphCache
 end
 
 #region public_api
-function is_rv_commutative(fg::FactorGraph, fgc::FactorGraphCache, f::Factor, rv::RandVar)
+
+"""
+    is_rv_commutative(fg::FactorGraph, fgc::FactorGraphCache, f::Factor, rv::RandVar)::Bool
+
+Check if a random variable is commutative based on its arguments
+"""
+function is_rv_commutative(fg::FactorGraph, fgc::FactorGraphCache, f::Factor, rv::RandVar)::Bool
     rvs = get_or_compute_commutative_args!(fgc, fg, f)
 
     if rv in rvs
@@ -29,7 +35,7 @@ function is_rv_commutative(fg::FactorGraph, fgc::FactorGraphCache, f::Factor, rv
     return false
 end
 
-function factors_are_eps_equivalent(fgc::FactorGraphCache, f1::Factor, f2::Factor, epsilon::Float64)
+function factors_are_eps_equivalent(fgc::FactorGraphCache, f1::Factor, f2::Factor, epsilon::Float64)::Bool
     # first check if the ranges of the random varaibles of the factors are compatible
     if !has_same_arg_types(f1, f2)
         return false

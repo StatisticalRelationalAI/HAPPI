@@ -1,5 +1,12 @@
 @enum Cardinality OneToOne OneToMany ManyToOne ManyToMany
 
+"""
+	Attribute
+
+# Fields
+- name: name of attribute
+- range: values attribute can take
+"""
 struct Attribute
 	name::AbstractString
 	range::Vector{Any}
@@ -7,18 +14,40 @@ struct Attribute
 	Attribute(name::AbstractString, range::Vector) = new(name, range)
 end
 
+"""
+	Entity
+
+# Fields
+- name: name of entity
+- attributed: attributes the entity has
+"""
 struct Entity
 	name::AbstractString
 	attributes::Dict{AbstractString, Attribute}
 	Entity(name::AbstractString) = new(name, Dict{AbstractString, Attribute}())
 end
 
+"""
+	Relationship
+
+# Fields
+- name: name of entity
+- entities: between which entities a relationship exists
+- cardinality: Cardinality of the relationship
+"""
 struct Relationship
 	name::AbstractString
 	entities::Tuple{Entity, Entity}
 	cardinality::Cardinality
 end
 
+"""
+	Schema
+
+# Fields
+- entities: all entities
+- relationships: all relationships
+"""
 struct Schema
 	entities::Dict{AbstractString, Entity}
 	relationships::Dict{AbstractString, Relationship}

@@ -1,3 +1,11 @@
+"""
+	Database
+
+# Fields
+- schema: schema of the data
+- tables: tables for the entities and relationships
+- ids: primary identifiers for the entities / relationships
+"""
 struct DataBase
 	schema::Schema
 	tables::Dict{String, DataFrame}

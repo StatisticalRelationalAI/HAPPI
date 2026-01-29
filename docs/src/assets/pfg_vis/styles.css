@@ -121,6 +121,7 @@ path.connection {
     }
 }
 
+/* deprecated */
 .contextInfo {
     position: absolute;
     display: none;

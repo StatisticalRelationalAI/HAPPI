@@ -5,25 +5,106 @@ function truncateString(str) {
 // step = 10
 const snap = (value) => Math.round(value / 10) * 10;
 
+// src: ChatGPT
+function layoutRectangles(rectangles, edges, spacing = 40) {
+  // Build adjacency list
+  const graph = new Map();
+  rectangles.forEach(r => graph.set(r.id, []));
+  edges.forEach(([a, b]) => {
+    graph.get(a).push(b);
+    graph.get(b).push(a);
+  });
+
+  // BFS from first rectangle
+  const root = rectangles[0].id;
+  const visited = new Set();
+  const levels = new Map(); // id -> depth
+
+  const queue = [{ id: root, depth: 0 }];
+  visited.add(root);
+  levels.set(root, 0);
+
+  while (queue.length) {
+    const { id, depth } = queue.shift();
+    for (const n of graph.get(id)) {
+      if (!visited.has(n)) {
+        visited.add(n);
+        levels.set(n, depth + 1);
+        queue.push({ id: n, depth: depth + 1 });
+      }
+    }
+  }
+
+  // Group nodes by level
+  const byLevel = {};
+  rectangles.forEach(r => {
+    const level = levels.get(r.id) ?? 0;
+    if (!byLevel[level]) byLevel[level] = [];
+    byLevel[level].push(r);
+  });
+
+  // Assign positions
+  const positions = {};
+  let y = 60; // init: 0
+
+  Object.keys(byLevel).sort((a, b) => a - b).forEach(level => {
+    let x = 110; // init: 0
+    let maxHeight = 0;
+
+    for (const r of byLevel[level]) {
+      positions[r.id] = { x, y };
+      x += r.width + spacing;
+      maxHeight = Math.max(maxHeight, r.height);
+    }
+
+    y += maxHeight + spacing;
+  });
+
+  return positions;
+}
+
+
+function calculate_node_positions(internal_representation, svg_width, svg_height) {
+    node_positions = {}
+
+    // get list of rectangles and edges
+    rects = []
+    edges = []
+    Object.values(internal_representation.nodes).forEach(element => {
+        if (element.type == "parameterizedRandomVariable" || element.type == "randomVariable") {
+            rects.push({id: element.id, width: 110, height: 60})
+        } else {
+            // factor
+            rects.push({id: element.id, width: 30, height: 40})
+            connected_random_vars = element.connectedRandomVariables
+            connected_random_vars.forEach(randvar => {
+                edges.push([element.id, randvar.id])
+            })
+        }
+    });
+    // computed positions
+    positions = layoutRectangles(rects, edges, 40)
+    return positions
+}
+
 function init_svg_draggable_pfg(svg, json_pfg, node_positions) {
     internal_representation = julia_to_internal_representation(json_pfg)
 
     if (node_positions == null) {
-        layout_representation(internal_representation, "stress").then(r => {
-            add_internal_representation_to_svg(svg, internal_representation)
-            makeDraggable(svg, internal_representation);
-        })
-    } else {
-        // change positions in internal representation
-        for (let index = 0; index < internal_representation.nodes.length; index++) {
-            let element = internal_representation.nodes[index]
-            element.x = node_positions[element.id].x
-            element.y = node_positions[element.id].y
-        }
-
-        add_internal_representation_to_svg(svg, internal_representation)
-        makeDraggable(svg, internal_representation);
+        // do automatic layout
+        boundingClientRect = svg.getBoundingClientRect()
+        node_positions = calculate_node_positions(internal_representation, boundingClientRect.width, boundingClientRect.height)
     }
+
+    // change positions in internal representation
+    for (let index = 0; index < internal_representation.nodes.length; index++) {
+        let element = internal_representation.nodes[index]
+        element.x = node_positions[element.id].x
+        element.y = node_positions[element.id].y
+    }
+
+    add_internal_representation_to_svg(svg, internal_representation)
+    makeDraggable(svg, internal_representation);
 }
 
 function log_node_positions(svgId) {
@@ -36,7 +117,7 @@ function log_node_positions(svgId) {
         let y = element.transform.baseVal.getItem(0).matrix.f
         node_positions[element.id] = { "x": x, "y": y }
     });
-    console.log(JSON.stringify(node_positions))
+    // console.log(JSON.stringify(node_positions))
 }
 
 function julia_to_internal_representation(julia_representation) {
@@ -332,14 +413,13 @@ function makeDraggable(svg, representation) {
 
     let clickOutsideListener = (event) => {
         let group = event.target.closest('g');
-        let contextInfo = document.getElementById('contextInfo');
-
+        let potential_table = document.getElementById('potential_table');
 
         // clicked outside 
         // event also fired on the initial click
-        if ((group == null || !group.classList.contains("factor")) && !contextInfo.contains(event.target)) {
+        if ((group == null || !group.classList.contains("factor")) && !potential_table.contains(event.target)) {
             document.removeEventListener("click", clickOutsideListener)
-            contextInfo.style.display = 'none';
+            potential_table.remove()
         }
     }
 
@@ -382,37 +462,30 @@ function makeDraggable(svg, representation) {
     }
 
     function onClickListener(evt) {
-        console.log("click", evt)
+        // console.log("click", evt)
         let group = evt.target.closest('g');
         if (!group) return;
 
-        let contextInfo = document.getElementById('contextInfo');
         if (group.classList.contains("factor")) {
             factor = representation.nodes.find(el => el.id == group.id)
 
-            // fill with content
-            let content = contextInfo.children.item(0)
-            content.innerHTML = ""
+            // if potential table already exists
+            if(group.querySelector('foreignObject#potential_table') !== null) {
+                return
+            }
+            
+            // add potentials table to group
+            let foreignElement = document.createElementNS("http://www.w3.org/2000/svg", "foreignObject");
+            foreignElement.id = "potential_table"
+            foreignElement.setAttribute("x", "20px")
+            foreignElement.setAttribute("y", "40px")
+            foreignElement.setAttribute("width", "150px")
+            foreignElement.setAttribute("height", "200px")
 
-            // add title
-            let title = document.createElement("center");
-            let title_part1 = document.createElement("span")
-            let title_part2 = document.createElement("span")
-            temml.render(factor.text, title_part2)
-            title_part1.textContent = "potentials "
-            title.appendChild(title_part1)
-            title.appendChild(title_part2)
-            title.className = "title";
-            content.appendChild(title);
-
-            // add potential table
             table = createTable(factor.potentials)
-            content.appendChild(table)
-
-            // position and display
-            contextInfo.style.display = "block"
-            contextInfo.style.top = `${group.transform.baseVal.getItem(0).matrix.f + 11}px`;
-            contextInfo.style.left = `${group.transform.baseVal.getItem(0).matrix.e + 11}px`;
+            foreignElement.appendChild(table)
+            
+            group.appendChild(foreignElement);
 
             document.addEventListener('click', clickOutsideListener);
         } else if (group.classList.contains("rv")) {
@@ -424,7 +497,7 @@ function makeDraggable(svg, representation) {
     var selectedElement, offset, transform;
 
     function startDrag(evt) {
-        console.log("start drag", evt)
+        // console.log("start drag", evt)
         // always use g for draggable
         const group = evt.target.closest('g');
         if (!group) return;
@@ -452,7 +525,7 @@ function makeDraggable(svg, representation) {
     }
 
     function drag(evt) {
-        console.log("drag", evt)
+        // console.log("drag", evt)
         if (selectedElement) {
             evt.preventDefault();
             var coord = getMousePosition(evt);
@@ -488,10 +561,9 @@ function makeDraggable(svg, representation) {
     }
 
     function endDrag(evt) {
-        console.log("end drag", evt)
+        // console.log("end drag", evt)
         if (evt.type === 'mouseup') {
-            console.log(evt)
-            
+            // console.log(evt)
         }
         evt.preventDefault(); // prevent click
         selectedElement = false;

@@ -1,3 +1,12 @@
+"""
+	Parameterized Factor
+
+# Fields
+- name: name
+- prvs: parameterized random variables
+- potentials: Potentials (Dict where configurations are represented by a string)
+- constraint: Constraint of the parameterized factor
+"""
 mutable struct Parfactor
 	name::AbstractString
 	prvs::Vector{PRV}

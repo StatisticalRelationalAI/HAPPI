@@ -17,7 +17,7 @@ struct ParfactorGraph
 	ParfactorGraph() = new(Dict(), Dict(), Dict(), Dict())
 end
 
-# custom for viz
+# custom for viz 
 function to_json_representation(pfg::ParfactorGraph)::String
 	return JSON.json(pfg)
 

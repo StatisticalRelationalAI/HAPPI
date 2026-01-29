@@ -1,3 +1,13 @@
+"""
+	Parameterized Random Variable (PRV)
+
+# Fields
+- name: name
+- range: range of random variable
+- logvars: logical variables
+- counted_over: logical variable over which is counted (or Nothing)
+- counted_in: parfactors in which PRV appears count converted.
+"""
 mutable struct PRV
 	name::AbstractString
 	range::Vector
