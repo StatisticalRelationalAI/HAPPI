@@ -25,7 +25,6 @@ makedocs(
         "Overview" => [
             "Factor Graphs" => "overview/factor_graph.md",
             "Parameterized FGs" => "overview/par_factor_graph.md",
-            "Color Passing" => "overview/color_passing.md",
             "Database" => "overview/database.md"
         ],
         "Reference" => [

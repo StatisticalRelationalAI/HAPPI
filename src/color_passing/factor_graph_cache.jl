@@ -1,9 +1,8 @@
 """
-	FactorGraphCache
+    FactorGraphCache
 
 Struct to cache histograms and commutative factors. Used to improve the performance by reusing already computed values.
 # IMPORTANT: commutative_args_cache values DEPEND on epsilon.
-
 # Fields
     - commutative_args_cache: contains a vector of random variables that are commutative in a factor
     - histogram_cache: contains computed histograms (the inner dict) for several subset of arguments (the set) for each factor
@@ -12,6 +11,7 @@ struct FactorGraphCache
     histogram_cache::Dict{Factor,Dict{Set,Dict}}
     commutative_args_cache::Dict{Factor,Vector{DiscreteRV}}
     epsilon::Float64
+    """create empty FactorGraphCache"""
     FactorGraphCache(epsilon::Float64) = new(
         Dict{Factor,Dict{Set,Dict}}(),
         Dict{Factor,Vector{DiscreteRV}}(),

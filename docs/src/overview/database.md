@@ -37,7 +37,6 @@
 |[`schema(db)`](@ref schema(db::DataBase))| get `schema` of database |[`Schema`](@ref)||
 |[`tables(db)`](@ref tables(db::DataBase))| iterate tables (`DataFrame`) |`Base.ValueIterator`||
 |[`table_names(db)`](@ref table_names(db::DataBase))| |`Base.KeySet`||
-|[`add_table!(db, name, df)`](@ref add_table!(db::DataBase, name::AbstractString, df::DataFrame))| Add a table (`DataFrame` df) given a `name` to the database `db` |[`DataBase`](@ref)||
 |[`get_table(db, table)`](@ref get_table(db::DataBase, table::AbstractString))| Get a table by its name (`table` which is an `AbstractString`) from a database `db` |`DataFrame`||
 |[`has_table(db, table)`](@ref has_table(db::DataBase, table::AbstractString))| Checks if a table exists with name (`table` which is an `AbstractString`) |`bool`||
 |[`get_ids(db, table)`](@ref get_ids(db::DataBase, table::AbstractString))| `table` is an `AbstractString` |`Vector{Symbol}`||
