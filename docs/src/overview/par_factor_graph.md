@@ -1,10 +1,12 @@
 # Introduction Parameterized Factor Graphs
-- **Logical Variable (LogVar)**: variable with domain (possible values) e.g. "X can be Alice or Bob" ``domain(X) = {Alice, Bob}``
+- First-order view on Random Variables: `Sick.alice` and `Sick.Bob` to `Sick(E)` where `E` is a logical variable
+- **Logical Variable (LogVar)**: variable with possible values (constants) e.g. "E can be Alice or Bob" ``domain(E) = {Alice, Bob}``
 - **Constraint**: a constraint (set of valid assignments) on the logvars e.g. ``(X, {Alice})`` only Alice is allowed
-- **Parameterized Random Variable (PRV)**: a "liftet" random variable (actually a set of RVs) e.g. ``Salery(E)`` where ``E`` is a logvar with ``domain(E)={Alice, Bob}``
-- **Parameterized Factor (Parfactor)**: factor for PRVs, e.g. ``\phi(Salery(e), Gender(e))_{C}``. A Factor maps potentials to configurations of the connected PRVs.
+- **Parameterized Random Variable (PRV)**: a "lifted" Random Variable (actually a set of RVs) e.g. ``Salery(E)`` where ``E`` is a logvar
+- **Parameterized Factor (Parfactor)**: factor for PRVs, e.g. ``\phi(Salery(e), Gender(e))``. A Factor maps potentials to configurations of the connected PRVs.
 - **Counting Random Variable (CRV)**: when the arguments order does not matter: represent the possible assignment to undistiguishable random variables by a set of histograms. (assignment = the value of occurence of each element in the union of domains)
-- **ground(PFG)** corresponding factor graph to Paramterized Factor Graph (not implemented for Counting RV, real constraints (this is backed by assertions in the function))
+- **ground(PFG)** corresponding factor graph to Paramterized Factor Graph
+- Evidence in PFGs with evidence Parfactors: if value r is observed for a grounding of A, set up Parfactor `g_e` with a constraint restricting the constants to the observed `A`. Range value r mapped to 1 and all range values `r' \neq r` to `0`
 
 # Parameterized Factor Graphs
 - A **PFG** ``G`` is a tuple ``(V,E)`` with the vertices ``V = R \cup \Phi`` where ``R = \{R_1, ..., R_n\}`` are the parameterized random variables and ``\Phi`` are the Parameterized Factors. The edges ``E`` are thus ``E \subseteq R \times \Phi``
@@ -13,12 +15,26 @@
 ```math
 \phi: \times_{i=1}^{n} \mathcal{R}(A_i) \to \mathbb{R}_{>0}
 ```
-- Counting Random Variable: ``#_{X}[A(X)]`` 
+- Counting Random Variable (CRV): ``\#_{X}[A_{|C}]`` for PRV `A` if the arguments are **commutative** use histograms
+    - it is counted only over one logical variable ````
+    - Histogram `h=\{(v_i, n_i)\}_{i=1}^{m}` with `m = |ran(A)|` the number of buckets given by `v_i \in ran(A)`. `n_i` is then the number of instances in the bucket `v_i`. The shorthand is just `[n_1, \dots, n_m]`
 - The joint potential and probabilities can be computed given ``ground(G)`` which is a Factor Graph. (See there)
 - A constraint is a tuple ``(\mathcal{X},C_{\mathcal{X}})`` where ``\mathcal{X}`` is a sequence of logvars and ``C_{\mathcal{X}}`` are the values that ``\mathcal{X_i}`` is allowed to take
 
+## Grounding
+- Grounding of Parfactor: Given a Parfactor `g` the `gr(g)` obtains a set of factors ``\{f_i\}_{i=1}^m`` that represents `g``
+```math
+gr(\phi(\mathcal{A})_{(\mathcal{X}, C_{\mathcal{X}})}) = \cup_{\theta_x \in \mathbf{\theta}} \phi(\mathcal{A}\phi_x)
+```
+- Given a list of possible substitutions defined as following: (that means `X` is replaced by `x` for all valid values given the constraint `C_x`)
+```math
+\mathbf{\theta} = \cup_{x \in C_{\mathcal{X}}} \{ \cup_{x \in x} \{X \to x\} \}
+```
+- Grounding of a parfactor model: `gr(G) = \cup_{g \in G} gr(g)`
+
 # API Overview
 ## Parameterized Factor Graph
+- grounding (not implemented for Counting RV, real constraints (this is backed by assertions in the function))
 
 | Function | Short description | Return | MISC |
 |:---------|:------------------|:-------|:-----|
