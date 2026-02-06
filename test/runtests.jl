@@ -1,5 +1,10 @@
+# run in tests folder: julia --project=. runtests.jl
 using Test
 
 @testset "hACP Tests" begin
     include("hierarchical_ordering.jl")
+end
+
+@testset "factor_graph tests" begin
+    include("fg/range.jl")
 end

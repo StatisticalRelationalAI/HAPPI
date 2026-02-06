@@ -33,7 +33,7 @@ module hACP
     construct_fg!,
 
     # helper
-    is_equal_epsilon, load_from_file, save_to_file, load_df, execute_inference_algo, run_with_timeout, dist_to_str, dist_to_fn, kl_divergence, chan_distance, parse_blog_output, permute_factors!, permute_factor!, gen_randpots, gen_asc_pots, gen_same_pots, gen_commutative_randpots, add_noise!, nanos_to_millis,
+    is_equal_epsilon, load_from_file, save_to_file, load_df, execute_inference_algo, run_with_timeout, dist_to_str, dist_to_fn, kl_divergence, chan_distance, parse_blog_output, add_noise!, nanos_to_millis,
 
     # color_passing
     FactorGraphCache, is_rv_commutative, factors_are_eps_equivalent, has_same_arg_types,
@@ -93,4 +93,6 @@ module hACP
     include("database/cluster_df.jl")
 
     include("vis.jl")
+
+    include("fg/range.jl")
 end # module HACP

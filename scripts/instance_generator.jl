@@ -4,6 +4,23 @@ using Random
 using Dates
 
 """
+	gen_randpots(ds::Array, seed::Int=123)::Vector{Tuple{Vector, Float64}}
+
+Generate random potentials for a given array of ranges.
+"""
+function gen_randpots(rs::Array, seed::Int=123)::Vector{Tuple{Vector, Float64}}
+	Random.seed!(seed)
+	length(rs) > 5 && @warn("Generating at least $(2^length(rs)) potentials!")
+
+	potentials = []
+	for conf in Iterators.product(rs...)
+		push!(potentials, ([conf...], rand(0.1:0.1:2.0)))
+	end
+
+	return potentials
+end
+
+"""
 	run_generation(output_dir=string(@__DIR__, "/../instances/input/"), seed=123)
 
 Run the instance generation procedure to generate the instances.
