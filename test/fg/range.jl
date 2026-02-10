@@ -12,6 +12,7 @@ using Test
     finite_range1 = FiniteRange(Set([false]))
     finite_range2 = FiniteRange(Set([false, 5]))
     finite_range3 = FiniteRange(Set([true, false]))
+    finite_range4 = FiniteRange(Set(["einfach", "mittel", "schwer"]))
 
     @test length(finite_range1) == 1
     @test length(finite_range2) == 2
@@ -23,4 +24,17 @@ using Test
     @test value(finite_range3, 1) == false
     @test value(finite_range3, 2) == true
     @test isnothing(value(finite_range3, 3))
+    @test isnothing(value(finite_range3, 0))
+
+    # configuration
+    @test configuration([finite_range4, finite_range3], [3, 1]) == ["schwer", false]
+    @test configuration([finite_range4, finite_range3], CartesianIndex((3,1))) == ["schwer", false]
+    @test isnothing(configuration([finite_range4, finite_range3], [4, 1]))
+    @test isnothing(configuration([finite_range4, finite_range3], [3, 3]))
+    @test isnothing(configuration([finite_range4, finite_range3], [0, 1]))
+    @test isnothing(configuration([finite_range4, finite_range3], [1, 0]))
+    
+    cartesian_set = Set([["einfach", false], ["mittel", false], ["schwer", false], ["einfach", true], ["mittel", true], ["schwer", true]])
+    proposed_set = Set(collect(RangeCartesianProduct([finite_range4, finite_range3])))
+    @test cartesian_set == proposed_set
 end
