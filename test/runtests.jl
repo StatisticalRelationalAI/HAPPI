@@ -7,4 +7,5 @@ end
 
 @testset "factor_graph tests" begin
     include("fg/range.jl")
+    include("fg/sparse_discrete_potentials.jl")
 end

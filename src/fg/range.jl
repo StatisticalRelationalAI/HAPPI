@@ -1,6 +1,6 @@
 import Base: length
 
-export Range, FiniteRange, length, index, value, configuration, RangeCartesianProduct
+export Range, FiniteRange, length, index, value, configuration, RangeCartesianProduct, cartesian_index_configuration
 
 """
 	range of a function
@@ -59,6 +59,25 @@ function configuration(vec_fr::AbstractVector{FiniteRange}, indices::Vector{Int}
         push!(configuration, val)
     end
     return configuration
+end
+
+"""
+    get cartesian index for a configuration and a Vector of FiniteRange. Returns nothing is configuration is not available.
+"""
+function cartesian_index_configuration(vec_fr::AbstractVector{FiniteRange}, values::AbstractVector{Any})::Union{Nothing, Vector{Int}}
+    range_length = length(vec_fr)
+    @assert range_length == length(values) "length of range-vector $(range_length) is not equal to the length of the values-vector $(length(values))"
+
+    indices = []
+    for (idx, value) in enumerate(values)
+        found_index = index(vec_fr[idx], value)
+        if isnothing(found_index)
+            return nothing
+        end
+
+        push!(indices, found_index)
+    end
+    return indices
 end
 
 """

@@ -95,4 +95,5 @@ module hACP
     include("vis.jl")
 
     include("fg/range.jl")
+    include("fg/sparse_discrete_potentials.jl")
 end # module HACP

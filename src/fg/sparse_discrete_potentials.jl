@@ -12,11 +12,49 @@ abstract type DiscretePotentials <: Potentials end
 	Potentials stored sparse in a Dict. If a configuration is not present in the Dict it is interpreted as a zero potential.
 """
 struct SparseDiscretePotentials{N} <: DiscretePotentials
-	dims::NTuple{N, Int},
+	ranges::AbstractVector{FiniteRange}
     dict::Dict{CartesianIndex{N}, Float32}
-	SparseDiscretePotentials(dims::NTuple{N, Int}) = new(dims, Dict())
-	SparseDiscretePotentials(dims::NTuple{N, Int}) = new(dims, Dict())
+	SparseDiscretePotentials(ranges::AbstractVector{FiniteRange}) = new{N}(ranges, Dict())
+	# [([false], 0.5), ([true], 0.5)] example of potentials that are constructed
+	function SparseDiscretePotentials(potentials::Vector{Tuple{Vector{Any}, AbstractFloat}})
+		# create ranges
+		ranges = potentials_to_ranges(potentials)
+
+		# get coresponding dicts
+		dict = Dict()
+		for configuration in values(potentials)
+			cartesian_index = cartesian_index_configuration(ranges, configuration[1])
+			dict[CartesianIndex{N}(cartesian_index)] = configuration[2] # float value
+		end
+
+		new{N}(ranges, dict)
+	end
 end
+
+function potentials_to_ranges(potentials::Vector{Tuple{Vector{Any}, AbstractFloat}})
+	number_configurations = length(potentials)
+	@assert number_configurations > 0 "Potentials are empty. Ranges can not be determined."
+	n = length(potentials[1][1]) # configurations should always have the same amount of arguments
+	ranges = Vector{FiniteRange}
+
+	# get set of values
+	values_per_index = [Set{Any}() for _ in 1:n]
+	for configuration in values(potentials)
+		@assert length(configuration[1]) == n "One configuration does not have the length of $n"
+		for (index, val) in enumerate(values(configuration[1]))
+			push!(values_per_index, val)
+		end
+	end
+
+	# get ranges based on set
+	for i in 1:n
+		new_range = FiniteRange(values_per_index[i])
+		push!(ranges, new_range)
+	end
+
+	return ranges
+end
+
 
 """
 	summed_squared_difference(p1::SparseDiscretePotentials, p2::SparseDiscretePotentials)::AbstractFloat
