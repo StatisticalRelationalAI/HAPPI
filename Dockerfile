@@ -2,6 +2,10 @@ FROM julia:latest
 
 WORKDIR /app
 # needed by Documenter
+RUN cat /etc/resolv.conf
+RUN ping 8.8.8.8
+RUN host google.com
+
 RUN apt-get update -qq && apt-get install -y git
 
 COPY Project.toml /app/
