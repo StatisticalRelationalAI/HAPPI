@@ -21,20 +21,20 @@ unit-tests:
     - julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
   script:
     - echo "Running unit tests..."
-    - julia --project=. -e 'using Pkg; Pkg.add("TestReports"); using TestReports; TestReports.test("hACP", true, logfilename="rspec.xml")'
+    - julia --project=. -e 'using Pkg; Pkg.add("TestReports"); using TestReports; TestReports.test("hACP"; coverage = true)'
   artifacts:
     when: always
     paths:
-      - rspec.xml
+      - testlog.xml
     reports:
-      junit: rspec.xml
+      junit: testlog.xml
 
 pages:
   stage: deploy
   pages: true
   script:
     - apt-get update -qq && apt-get install -y git # needed by Documenter
-    - julia --project=docs -e 'using Pkg; Pkg.develop(PackageSpec(path=pwd())); Pkg.instantiate()'
+    - julia --project=docs -e 'using Pkg; Pkg.develop(PackageSpec(path=pwd())); Pkg.instantiate(); Pkg.precompile()'
     - julia --project=docs docs/make.jl
     - mv docs/build public
   artifacts:
