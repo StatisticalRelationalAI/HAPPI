@@ -6,7 +6,7 @@ Abstract type for factors.
 abstract type Factor end
 
 """
-	FactorGraphs.DiscreteFactor
+	DiscreteFactor
 
 Struct for discrete factors.
 
