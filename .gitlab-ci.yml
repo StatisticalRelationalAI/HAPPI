@@ -7,7 +7,7 @@ stages:
 
 variables:
   JULIA_DEPOT_PATH: "$CI_PROJECT_DIR/.julia"
-  IMAGE_NAME: "$CI_REGISTRY_IMAGE/julia-precompiled"
+  IMAGE_NAME: "julia-precompiled"
   DOCKER_TLS_CERTDIR: ""
 
 unit-tests:
