@@ -7,8 +7,6 @@ stages:
 
 variables:
   JULIA_DEPOT_PATH: "$CI_PROJECT_DIR/.julia"
-  DOCKER_TLS_CERTDIR: ""
-  DOCKER_DRIVER: overlay2
   IMAGE_NAME: "$CI_REGISTRY_IMAGE/julia-precompiled"
 
 unit-tests:
@@ -49,7 +47,7 @@ build_precompiled_julia_image:
   rules:
     - changes:
       - "**/*.toml"
-      when: manual
+      - ".gitlab-ci.yml"
   before_script:
     - docker info
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
