@@ -1,5 +1,9 @@
 FROM julia:latest
 
+WORKDIR /app
+# needed by Documenter
+RUN apt-get update -qq && apt-get install -y git
+
 COPY Project.toml /app/
 
 RUN mkdir -p /app/src/
