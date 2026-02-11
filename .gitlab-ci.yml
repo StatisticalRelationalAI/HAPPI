@@ -8,6 +8,7 @@ stages:
 variables:
   JULIA_DEPOT_PATH: "$CI_PROJECT_DIR/.julia"
   IMAGE_NAME: "$CI_REGISTRY_IMAGE/julia-precompiled"
+  DOCKER_TLS_CERTDIR: ""
 
 unit-tests:
   stage: test
@@ -46,6 +47,7 @@ build_precompiled_julia_image:
   image: docker
   services:
     - name: docker:dind
+      command: ["--tls=false"]
   rules:
     - changes:
       - "**/*.toml"
