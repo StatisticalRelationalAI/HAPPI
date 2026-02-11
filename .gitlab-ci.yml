@@ -58,6 +58,7 @@ build_precompiled_julia_image:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     # Build & push. Uses commit SHA tag + "latest" on default branch
+    - ls -la
     - docker build --pull -t "$IMAGE_NAME:$CI_COMMIT_SHORT_SHA" .
     - docker push "$IMAGE_NAME:$CI_COMMIT_SHORT_SHA"
 
