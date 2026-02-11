@@ -1,19 +1,16 @@
 image: julia:latest
 
 stages:
+  - build
   - test
   - deploy
 
 variables:
   JULIA_DEPOT_PATH: "$CI_PROJECT_DIR/.julia"
+  DOCKER_TLS_CERTDIR: ""
+  DOCKER_DRIVER: overlay2
+  IMAGE_NAME: "$CI_REGISTRY_IMAGE/julia-precompiled"
 
-cache:
-  key: julia-deps
-  paths:
-    - $JULIA_DEPOT_PATH/artifacts
-    - $JULIA_DEPOT_PATH/compiled
-    - $JULIA_DEPOT_PATH/packages
-    
 unit-tests:
   stage: test
   coverage: '/Coverage: \d+\.\d+%/'
@@ -43,3 +40,28 @@ pages:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_COMMIT_BRANCH == "test"
+
+build_precompiled_julia_image:
+  stage: build
+  image: docker
+  services:
+    - name: docker:dind
+  rules:
+    changes: 
+      - "**/*.toml"
+    when: manual
+  before_script:
+    - docker info
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    # Build & push. Uses commit SHA tag + "latest" on default branch
+    - docker build --pull -t "$IMAGE_NAME:$CI_COMMIT_SHORT_SHA" .
+    - docker push "$IMAGE_NAME:$CI_COMMIT_SHORT_SHA"
+
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        docker tag "$IMAGE_NAME:$CI_COMMIT_SHORT_SHA" "$IMAGE_NAME:latest"
+        docker push "$IMAGE_NAME:latest"
+      fi
+  after_script:
+    - docker logout "$CI_REGISTRY"

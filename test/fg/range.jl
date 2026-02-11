@@ -39,7 +39,7 @@ using Test
     @test cartesian_set == proposed_set
 
     # get cartesian index
-    @test cartesian_index_configuration([finite_range4, finite_range3], ["schwer", false]) == [3, 1]
-    @test isnothing(cartesian_index_configuration([finite_range4, finite_range3], ["lol", false]))
-    @test isnothing(cartesian_index_configuration([finite_range4, finite_range3], ["schwer", 2]))
+    @test indices_of_configuration([finite_range4, finite_range3], ["schwer", false]) == [3, 1]
+    @test isnothing(indices_of_configuration([finite_range4, finite_range3], ["lol", false]))
+    @test isnothing(indices_of_configuration([finite_range4, finite_range3], ["schwer", 2]))
 end
