@@ -41,6 +41,8 @@ pages:
 
 build_precompiled_julia_image:
   stage: build
+  tags:
+    - dind
   image: docker
   services:
     - name: docker:dind
