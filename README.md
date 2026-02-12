@@ -30,6 +30,14 @@ Package for Hierarchical Advanced Color Passing
 * [test/](./hacp/test) tests for the hACP Package
 * [Project.toml](./hacp/Project.toml) Project Configuration for hACP 
 
+## When dependecies were updates:
+- build docker image new: in hACP folder (login with credentials for user)
+```bash
+docker login registry.git.nrw
+docker build -t registry.git.nrw/jan.speller/hacp_eacp_julia .
+docker push registry.git.nrw/jan.speller/hacp_eacp_julia
+```
+
 ## Getting started
 
 ### prepare hACP project

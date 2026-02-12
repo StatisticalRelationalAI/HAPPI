@@ -1,21 +1,18 @@
-image: julia:latest
+image: registry.git.nrw/jan.speller/hacp_eacp_julia:latest
 
 stages:
-  - build
   - test
   - deploy
 
 variables:
   JULIA_DEPOT_PATH: "$CI_PROJECT_DIR/.julia"
-  IMAGE_NAME: "julia-precompiled"
-  DOCKER_TLS_CERTDIR: ""
 
 unit-tests:
   stage: test
   coverage: '/Coverage: \d+\.\d+%/'
-  before_script:
-    - julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
   script:
+    - pwd
+    - ls -la
     - echo "Running unit tests..."
     - julia --project=. -e 'using Pkg; Pkg.add("TestReports"); using TestReports; TestReports.test("hACP"; coverage = true)'
   artifacts:
@@ -29,8 +26,7 @@ pages:
   stage: deploy
   pages: true
   script:
-    - apt-get update -qq && apt-get install -y git # needed by Documenter
-    - julia --project=docs -e 'using Pkg; Pkg.develop(PackageSpec(path=pwd())); Pkg.instantiate(); Pkg.precompile()'
+    - julia --project=docs -e 'using Pkg; Pkg.develop(PackageSpec(path=pwd()));'
     - julia --project=docs docs/make.jl
     - mv docs/build public
   artifacts:
@@ -39,33 +35,3 @@ pages:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_COMMIT_BRANCH == "test"
-
-build_precompiled_julia_image:
-  stage: build
-  tags:
-    - dind
-  image: docker
-  services:
-    - name: docker:dind
-      command: ["--tls=false"]
-  rules:
-    - changes:
-      - "**/*.toml"
-      - ".gitlab-ci.yml"
-      - "Dockerfile"
-  before_script:
-    - docker info
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
-  script:
-    # Build & push. Uses commit SHA tag + "latest" on default branch
-    - ls -la
-    - docker build --pull -t "$IMAGE_NAME:$CI_COMMIT_SHORT_SHA" .
-    - docker push "$IMAGE_NAME:$CI_COMMIT_SHORT_SHA"
-
-    - |
-      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
-        docker tag "$IMAGE_NAME:$CI_COMMIT_SHORT_SHA" "$IMAGE_NAME:latest"
-        docker push "$IMAGE_NAME:latest"
-      fi
-  after_script:
-    - docker logout "$CI_REGISTRY"
