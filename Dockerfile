@@ -1,6 +1,8 @@
 FROM julia:latest
 
 WORKDIR /app
+ENV JULIA_PKG_SERVER=""
+RUN julia -e 'using Pkg; Pkg.Registry.add("General")'
 # needed by Documenter
 RUN apt-get update -qq && apt-get install -y git
 

@@ -1,3 +1,5 @@
+export Potentials, DiscretePotentials, SparseDiscretePotentials, summed_squared_difference, mean_potential
+
 """
     Potentials is a function that maps the cartesian product of ranges of random variables to a potential
 """
@@ -11,15 +13,11 @@ abstract type DiscretePotentials <: Potentials end
 """
 	Potentials stored sparse in a Dict. If a configuration is not present in the Dict it is interpreted as a zero potential.
 """
-struct SparseDiscretePotentials{N} <: DiscretePotentials
-	ranges::AbstractVector{FiniteRange}
-    dict::Dict{CartesianIndex{N}, Float32}
-	SparseDiscretePotentials(ranges::AbstractVector{FiniteRange}) = new{N}(ranges, Dict())
+struct SparseDiscretePotentials <: DiscretePotentials
+    dict::Dict{CartesianIndex, Float64}
+	SparseDiscretePotentials(ranges::AbstractVector{FiniteRange{T}}) where T = new(ranges, Dict())
 	# [([false], 0.5), ([true], 0.5)] example of potentials that are constructed
-	function SparseDiscretePotentials(potentials::Vector{Tuple{Vector{Any}, AbstractFloat}})
-		# create ranges
-		ranges = potentials_to_ranges(potentials)
-
+	function SparseDiscretePotentials(potentials::Vector{Tuple{Vector{T}, Float64}}, ranges::AbstractVector{FiniteRange}) where T
 		# get coresponding dicts
 		dict = Dict()
 		for configuration in values(potentials)
@@ -27,32 +25,8 @@ struct SparseDiscretePotentials{N} <: DiscretePotentials
 			dict[CartesianIndex{N}(cartesian_index)] = configuration[2] # float value
 		end
 
-		new{N}(ranges, dict)
+		new(dict)
 	end
-end
-
-function potentials_to_ranges(potentials::Vector{Tuple{Vector{Any}, AbstractFloat}})
-	number_configurations = length(potentials)
-	@assert number_configurations > 0 "Potentials are empty. Ranges can not be determined."
-	n = length(potentials[1][1]) # configurations should always have the same amount of arguments
-	ranges = Vector{FiniteRange}
-
-	# get set of values
-	values_per_index = [Set{Any}() for _ in 1:n]
-	for configuration in values(potentials)
-		@assert length(configuration[1]) == n "One configuration does not have the length of $n"
-		for (index, val) in enumerate(values(configuration[1]))
-			push!(values_per_index, val)
-		end
-	end
-
-	# get ranges based on set
-	for i in 1:n
-		new_range = FiniteRange(values_per_index[i])
-		push!(ranges, new_range)
-	end
-
-	return ranges
 end
 
 
@@ -80,11 +54,10 @@ end
 """
 	mean_potential(potentials::AbstractVector{SparseDiscretePotentials})::SparseDiscretePotentials
 
-Calculate a mean potential based on the potentials given in the potentials vector.
+Calculate a mean potential based on the potentials given in the potentials vector. Assume that the ranges for each RV in both of the factor are equal.
 """
 function mean_potential(potentials::AbstractVector{SparseDiscretePotentials})::SparseDiscretePotentials
 	# assert that potentials have the same dimensions
-
 
 	SparseDiscretePotentials()
 

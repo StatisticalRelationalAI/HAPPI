@@ -9,6 +9,16 @@ end
 using Test
 
 @testset "sparse_discrete_potentials" begin
-    # test potentials to ranges
-    potentials = [([false], 0.5), ([true], 0.5)]
-end
+    # range = FiniteRange(Set([true, false]))
+    # array_potentials = [((false), 0.4), ((true), 0.5)]
+
+    # create empty potentials
+    # potentials = SparseDiscretePotentials([range, ])
+    # @test potentials.ranges[1].values == [false, true]
+    # @test length(potentials.dict) == 0
+
+    # create non empty potentials
+    # potentials = SparseDiscretePotentials(array_potentials)
+    # @test potentials.ranges[1].values == [false, true]
+    # @test length(potentials.dict) == 2
+  end

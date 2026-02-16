@@ -7,6 +7,7 @@
 
 ## Factor Graph Definition
 - Technically, a Factor Graph is a tuple ``(V,E)`` with the vertices ``V = R \cup \Phi`` where ``R = \{R_1, ..., R_n\}`` are the random variables and ``\Phi`` are the Factors. The edges ``E`` are thus ``E \subseteq R \times \Phi``
+- ``range(R)`` are the possible values a Random Variable can take
 - A factor is a n-dimensional function (n = number of connected RVs). The values of this function  (**potentials**) are given by
 ```math
 \phi_j(R_j): (\times_{R \in R_j} range(R)) \to \mathbb{R}_{>0}

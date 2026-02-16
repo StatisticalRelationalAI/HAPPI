@@ -1,19 +1,26 @@
 import Base: length
 
-export Range, FiniteRange, length, index, value, configuration, RangeCartesianProduct, indices_of_configuration
+export Range, FiniteRange, length, index, value, configuration, RangeCartesianProduct, indices_of_configuration, potentials_to_ranges
 
 """
-	range of a function
+	range of a function (random variable)
 """
 abstract type Range end
 
 """
-	range of a function which is a finite set
+	range of a function (random variable) which is a finite set (with at least one item !)
 """
 struct FiniteRange{BaseType} <: Range
     values::AbstractVector{BaseType} # values are unique
     length::Int
-    FiniteRange(values::AbstractSet{BaseType}) where BaseType = new{BaseType}(collect(values), length(values))
+    function FiniteRange(values::AbstractSet{BaseType}) where BaseType
+        # check at least one element is in vector
+        if length(values) == 0
+            throw("the values set has to contain at least one element")
+        end
+
+        return new{BaseType}(collect(values), length(values))
+    end
 end
 
 """
@@ -44,27 +51,27 @@ end
 
 # region functions on sets of ranges
 """
-    get a configuration of a set of ranges given the indices as a vector. Returns nothing if any index is out of bounds
+    get a configuration (tuple) of a set of ranges given the indices as a vector. Returns nothing if any index is out of bounds
 """
-function configuration(vec_fr::AbstractVector{FiniteRange}, indices::Vector{Int})::Union{Nothing, Vector}
+function configuration(vec_fr::AbstractVector{<:FiniteRange}, indices::Vector{Int})::Union{Nothing, Tuple}
     range_length = length(vec_fr)
     @assert range_length == length(indices) "length of range-vector $(range_length) is not equal to the length of the indices-vector $(length(indices))"
 
-    configuration = []
-    for index in eachindex(vec_fr)
-        val = value(vec_fr[index], indices[index])
-        if isnothing(val)
+    # check that all indices are valid
+    for index_rv in eachindex(vec_fr)
+        if indices[index_rv] < 1 || indices[index_rv] > length(vec_fr[index_rv])
             return nothing
         end
-        push!(configuration, val)
     end
-    return configuration
+
+    # create configuration tuple
+    return Tuple(value(vec_fr[index_rv], indices[index_rv]) for index_rv in eachindex(vec_fr))
 end
 
 """
     get indices for a configuration and a Vector of FiniteRange. Returns nothing is configuration is not available.
 """
-function indices_of_configuration(vec_fr::AbstractVector{FiniteRange}, values::AbstractVector{Any})::Union{Nothing, Vector{Int}}
+function indices_of_configuration(vec_fr::AbstractVector{<:FiniteRange}, values::Tuple)::Union{Nothing, Vector{Int}}
     range_length = length(vec_fr)
     @assert range_length == length(values) "length of range-vector $(range_length) is not equal to the length of the values-vector $(length(values))"
 
@@ -83,7 +90,7 @@ end
 """
     get a configuration of a set of ranges given a cartesian index
 """
-function configuration(vec_fr::AbstractVector{FiniteRange}, indices::CartesianIndex)::Union{Nothing, Vector}
+function configuration(vec_fr::AbstractVector{<:FiniteRange}, indices::CartesianIndex)::Union{Nothing, Tuple}
     return configuration(vec_fr, collect(indices.I))
 end
 
@@ -97,11 +104,38 @@ struct RangeCartesianProduct{Range}
     RangeCartesianProduct(ranges::AbstractVector{FiniteRange}) where FiniteRange = 
     new{FiniteRange}(ranges, CartesianIndices(Tuple(length(range) for range in ranges)),  prod(length(range) for range in ranges))
 end
-function Base.iterate(iter::RangeCartesianProduct{FiniteRange}, state=1)
+function Base.iterate(iter::RangeCartesianProduct{<:FiniteRange}, state=1)
     if state > iter.limit
         return nothing # Stop iteration
     end
     return (configuration(iter.value_ranges, iter.cartesian_indices[state]), state + 1) # value and next state
 end
-Base.eltype(::Type{RangeCartesianProduct}) = Vector
+Base.eltype(::Type{RangeCartesianProduct}) = Tuple
 Base.length(iter::RangeCartesianProduct) = length(iter.cartesian_indices)
+
+"""
+    potentials to ranges
+"""
+function potentials_to_ranges(potentials::Vector{<:Tuple{Tuple{T}, Float64}})::Vector{FiniteRange} where T
+	number_configurations = length(potentials)
+	@assert number_configurations > 0 "Potentials are empty. Ranges can not be determined."
+	n = length(potentials[1][1]) # configurations should always have the same amount of arguments
+	ranges = Vector{FiniteRange}()
+
+	# get set of values
+	values_per_index = [Set{T}() for _ in 1:n]
+	for configuration in potentials
+		@assert length(configuration[1]) == n "One configuration does not have the length of $n"
+		for (index, val) in enumerate(values(configuration[1]))
+			push!(values_per_index[index], val)
+		end
+	end
+
+	# get ranges based on set
+	for i in 1:n
+		new_range = FiniteRange(values_per_index[i])
+		push!(ranges, new_range)
+	end
+
+	return ranges
+end

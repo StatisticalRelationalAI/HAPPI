@@ -34,7 +34,7 @@ Package for Hierarchical Advanced Color Passing
 - build docker image new: in hACP folder (login with credentials for user)
 ```bash
 docker login registry.git.nrw
-docker build -t registry.git.nrw/jan.speller/hacp_eacp_julia .
+docker build --platform linux/amd64 -t registry.git.nrw/jan.speller/hacp_eacp_julia .
 docker push registry.git.nrw/jan.speller/hacp_eacp_julia
 ```
 

@@ -19,19 +19,20 @@ f
 mutable struct DiscreteFactor <: Factor
 	name::String
 	rvs::Vector{DiscreteRV}
-	# potentials map a config of the rvs to a potential
-	# a config is represented here as a string (splitted by ",")
-	potentials::Dict{String, AbstractFloat}
+	potentials::DiscretePotentials
 	DiscreteFactor(
 		name::String,
 		rvs::Vector{DiscreteRV},
-		ps::Array # Vector{Tuple{Vector{SubString}, AbstractFloat}}
+		ps::Array # Vector{Tuple{Vector{Any}, AbstractFloat}}
 	) = new(
 		name,
 		rvs,
 		Dict(join(tuple[1], ",") => tuple[2] for tuple in ps)
 	)
 end
+
+# create ranges
+# ranges = potentials_to_ranges(potentials)
 
 """
 	configuration_range(factor::Factor)::Vector{Vector}

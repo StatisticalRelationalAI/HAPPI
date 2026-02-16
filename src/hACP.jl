@@ -64,6 +64,10 @@ module hACP
     include("database/database.jl")
     include("database/dataframes.jl")
 
+    # new
+    include("fg/range.jl")
+    include("fg/sparse_discrete_potentials.jl")
+
     include("fg/rand_vars.jl")
     include("fg/factors.jl")
     include("fg/factor_graph.jl")
@@ -93,7 +97,4 @@ module hACP
     include("database/cluster_df.jl")
 
     include("vis.jl")
-
-    include("fg/range.jl")
-    include("fg/sparse_discrete_potentials.jl")
 end # module HACP
