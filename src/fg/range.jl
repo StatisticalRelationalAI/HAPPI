@@ -116,14 +116,14 @@ Base.length(iter::RangeCartesianProduct) = length(iter.cartesian_indices)
 """
     potentials to ranges
 """
-function potentials_to_ranges(potentials::Vector{<:Tuple{Tuple{T}, Float64}})::Vector{FiniteRange} where T
+function potentials_to_ranges(potentials::Vector{<:Tuple{<:Tuple, Float64}})::Vector{FiniteRange}
 	number_configurations = length(potentials)
 	@assert number_configurations > 0 "Potentials are empty. Ranges can not be determined."
 	n = length(potentials[1][1]) # configurations should always have the same amount of arguments
 	ranges = Vector{FiniteRange}()
 
 	# get set of values
-	values_per_index = [Set{T}() for _ in 1:n]
+	values_per_index = [Set{typeof(potentials[1][1][index])}() for index in 1:n]
 	for configuration in potentials
 		@assert length(configuration[1]) == n "One configuration does not have the length of $n"
 		for (index, val) in enumerate(values(configuration[1]))

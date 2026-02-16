@@ -53,9 +53,12 @@ using Test
     @test isnothing(indices_of_configuration([finite_range4, finite_range3], ("schwer", 2)))
 
     # potentials_to_ranges
-    range = FiniteRange(Set([true, false]))
     array_potentials = [((false,), 0.4), ((true,), 0.5)]
-    vec_finite_ranges = potentials_to_ranges(array_potentials)
+    vec_finite_ranges = potentials_to_ranges(array_potentials) # Vector{FiniteRange}
     @test length(vec_finite_ranges) == 1
-    @test Set(collect(RangeCartesianProduct([vec_finite_ranges[1]]))) == Set([(false,), (true,)])
+    @test Set(collect(RangeCartesianProduct(vec_finite_ranges))) == Set([(false,), (true,)])
+    array_potentials2 = [((false, 1), 0.4), ((true,2), 0.5)]
+    vec_finite_ranges2 = potentials_to_ranges(array_potentials2)
+    @test length(vec_finite_ranges2) == 2
+    @test Set(collect(RangeCartesianProduct(vec_finite_ranges2))) == Set([(false,1), (false,2), (true,1), (true,2)])
 end
