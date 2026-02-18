@@ -1,98 +1,97 @@
+import Base: range
+
+export RandVar, DiscreteRV, name, range, evidence, set_evidence!
+
 """
-	FactorGraphs.RandVar
+	RandVar
 
 Abstract type for random variables.
 """
 abstract type RandVar end
 
+# mutable struct because evidence can change
 """
 	DiscreteRV
 
-Struct for discrete random variables.
-
-# Fields
-- evidence: index of range-Vector to which the RV is fixed; -1 when no evidence given: evidence(d) => "None"
-
-# Examples
-```jldoctest
-julia> rv = DiscreteRV("A")
-DiscreteRV("A", Bool[1, 0], -1)
-julia> rv2 = DiscreteRV("B", ["low", "medium", "high"])
-DiscreteRV("B", ["low", "medium", "high"], -1)
-julia> rv3 = DiscreteRV("C", ["low", "medium", "high"], "high")
-DiscreteRV("C", ["low", "medium", "high"], 3)
-```
+Struct that represents a discrete random variable
 """
 mutable struct DiscreteRV <: RandVar
 	name::AbstractString
-	range::Vector
-	evidence::Int # is an index; true evidence is range[evidence]; -1 = "None" (fixed value for the randvar, -1 = )
-	DiscreteRV(n::AbstractString, r::Vector, ev::Any) = begin
-		rv = new(n, r, -1)
-		set_evidence!(rv, ev)
+	range::FiniteRange
+	evidence_index::Int # is the index of the evidence in the range representation. -1 means no evidence given
+
+	"""
+		DiscreteRV(n::AbstractString, r::FiniteRange, ev::Any)
+
+	If evidence is invalid no evidence will be set
+
+	# Example
+	```@example
+	rv3 = DiscreteRV("C", FiniteRange(Set(["low", "medium", "high"])), "high")
+	```
+	"""
+	function DiscreteRV(n::AbstractString, r::FiniteRange, evidence::Any)
+		rv = new(n, r, -1) # first initialize with no evidence
+		set_evidence!(rv, evidence)
 		return rv
 	end
-	DiscreteRV(n::AbstractString, r::Vector) = DiscreteRV(n, r, -1)
-	DiscreteRV(n::AbstractString) = DiscreteRV(n, [true, false], -1)
 end
+
+"""
+	DiscreteRV(n::AbstractString, r::FiniteRange)::DiscreteRV
+
+Create a Discrete RV with the given range and no evidence
+
+# Examples
+```@example
+rv = DiscreteRV("B", FiniteRange(Set(["low", "medium", "high"])))
+```
+"""
+function DiscreteRV(n::AbstractString, r::FiniteRange)::DiscreteRV
+	return DiscreteRV(n, r, -1)
+end
+
+"""
+	DiscreteRV(n::AbstractString)::DiscreteRV
+
+Create a Discrete RV with boolean range and no evidence
+
+# Examples
+```@example
+rv = DiscreteRV("C")
+```
+"""
+function DiscreteRV(n::AbstractString)::DiscreteRV
+	return DiscreteRV(n, FiniteRange(Set([true, false])), -1)
+end
+
 
 """
 	name(rv::RandVar)::String
 
 Return the name of the random variable `rv`.
-
-## Examples
-```jldoctest
-julia> rv = DiscreteRV("A")
-DiscreteRV("A", Bool[1, 0], -1)
-julia> name(rv)
-"A"
-```
 """
 function name(rv::RandVar)::String
 	return rv.name
 end
 
 """
-	range(rv::RandVar)::Vector
+	range(rv::RandVar)::FiniteRange
 
 Return the range of the random variable `rv`.
-
-## Examples
-```jldoctest
-julia> rv = DiscreteRV("A", ["low", "medium", "high"])
-DiscreteRV("A", ["low", "medium", "high"], -1)
-julia> range(rv)
-3-element Vector{String}:
- "low"
- "medium"
- "high"
-```
 """
-function range(rv::RandVar)::Vector
+function range(rv::DiscreteRV)::FiniteRange
 	return rv.range
 end
 
 """
 	evidence(rv::RandVar)::Any
 
-Return the evidence of the random variable `rv`.
-If no evidence is set, "None" is returned.
-
-## Examples
-```jldoctest
-julia> rv = DiscreteRV("A", ["low", "medium", "high"], "medium")
-DiscreteRV("A", ["low", "medium", "high"], 2)
-julia> evidence(rv)
-"medium"
-julia> rv2 = DiscreteRV("B", ["low", "medium", "high"])
-DiscreteRV("B", ["low", "medium", "high"], -1)
-julia> evidence(rv2)
-"None"
-```
+Return the evidence of the random variable `rv`. 
+If no evidence is set, nothing is returned.
 """
-function evidence(rv::RandVar)::Any
-	return rv.evidence == -1 ? "None" : rv.range[rv.evidence]
+function evidence(rv::RandVar)::Union{Any, Nothing}
+	return value(rv.range, rv.evidence_index)
 end
 
 """
@@ -100,56 +99,27 @@ end
 
 Set the evidence of the random variable `rv` to `val`.
 Return `true` on success, else `false`.
-
-## Examples
-```jldoctest
-julia> rv = DiscreteRV("A", ["low", "medium", "high"], "medium")
-DiscreteRV("A", ["low", "medium", "high"], 2)
-julia> evidence(rv)
-"medium"
-julia> set_evidence!(rv, "low")
-true
-julia> evidence(rv)
-"low"
-julia> set_evidence!(rv, "bla")
-false
-julia> evidence(rv)
-"low"
-```
 """
 function set_evidence!(rv::RandVar, val::Any)::Bool
-	idx = findfirst(v -> v == val, rv.range)
+	idx = index(rv.range, val)
 	if !isnothing(idx)
-		rv.evidence = idx
+		rv.evidence_index = idx
 		return true
 	end
 	return false
 end
 
-"""
-	Base.deepcopy(rv::RandVar)::RandVar
-
-Create a deep copy of `rv`.
-"""
-function Base.deepcopy(rv::RandVar)::RandVar
+# Base functions
+function Base.deepcopy(rv::DiscreteRV)::DiscreteRV
 	return DiscreteRV(name(rv), deepcopy(range(rv)), evidence(rv))
 end
-
-"""
-	Base.:(==)(rv1::RandVar, rv2::RandVar)::Bool
-
-Check whether two random variables `rv1` and `rv2` are identical.
-"""
 function Base.:(==)(rv1::RandVar, rv2::RandVar)::Bool
 	return rv1.name == rv2.name && rv1.range == rv2.range &&
-		rv1.evidence == rv2.evidence
+		rv1.evidence_index == rv2.evidence_index
 end
-
-"""
-	Base.show(io::IO, rv::RandVar)
-
-Show the random variable `rv` in the given output stream `io`.
-"""
+function Base.hash(rv::RandVar, h::UInt)::UInt where {BaseType}
+    return hash(rv.name, hash(rv.range, hash(rv.evidence_index, h)))
+end
 function Base.show(io::IO, rv::RandVar)
 	print(io, name(rv))
 end

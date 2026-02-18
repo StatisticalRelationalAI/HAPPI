@@ -1,3 +1,5 @@
+import Base: range
+
 """
 	Parameterized Random Variable (PRV)
 

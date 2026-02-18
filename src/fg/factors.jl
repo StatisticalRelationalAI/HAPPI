@@ -1,3 +1,5 @@
+export Factor, DiscreteFactor, ranges, name
+
 """
 	Factor
 
@@ -5,60 +7,32 @@ Abstract type for factors.
 """
 abstract type Factor end
 
+# change to non mutable
 """
 	DiscreteFactor
 
 Struct for discrete factors.
 
 ## Examples
-```jldoctest
-julia> f = DiscreteFactor("f", [DiscreteRV("A")], [([false], 0.5), ([true], 0.5)])
-f
+```@example
+factor = DiscreteFactor("f", [DiscreteRV("A")], [((false,), 0.5), ((true,), 0.5)])
 ```
 """
 mutable struct DiscreteFactor <: Factor
 	name::String
 	rvs::Vector{DiscreteRV}
 	potentials::DiscretePotentials
-	DiscreteFactor(
-		name::String,
-		rvs::Vector{DiscreteRV},
-		ps::Array # Vector{Tuple{Vector{Any}, AbstractFloat}}
-	) = new(
-		name,
-		rvs,
-		Dict(join(tuple[1], ",") => tuple[2] for tuple in ps)
-	)
-end
-
-# create ranges
-# ranges = potentials_to_ranges(potentials)
-
-"""
-	configuration_range(factor::Factor)::Vector{Vector}
-
-Return the configurtion range for all connected RVs
-"""
-function configuration_range(factor::Factor)::Vector{Vector}
-	configuration_range = Vector{Vector}
-	for rv in rvs(factor)
-		push!(configuration_range, range(rv))
+	
+	function DiscreteFactor(name::String, rvs::Vector{DiscreteRV}, potentials::Vector{<:Tuple{<:Tuple, Float64}})
+		pots = SparseDiscretePotentials(potentials, range.(rvs))
+		new(name, rvs, pots)
 	end
-	return configuration_range
 end
 
 """
 	name(f::Factor)::String
 
 Return the name of the factor `f`.
-
-## Examples
-```jldoctest
-julia> f = DiscreteFactor("f", [DiscreteRV("A")], [([false], 0.5), ([true], 0.5)])
-f
-julia> name(f)
-"f"
-```
 """
 function name(f::Factor)::String
 	return f.name
@@ -121,22 +95,12 @@ function rvpos(f::DiscreteFactor, rv::DiscreteRV)::Int
 end
 
 """
-	potentials(f::Factor)::Vector{AbstractFloat}
+	potentials(f::DiscreteFactor)::SparseDiscretePotentials
 
 Return the potentials of the given factor `f`.
-
-## Examples
-```jldoctest
-julia> f = DiscreteFactor("f", [DiscreteRV("A")], [([false], 0.5), ([true], 0.5)])
-f
-julia> potentials(f)
-2-element Vector{Tuple{Vector{SubString{String}}, Float64}}:
- (["true"], 0.5)
- (["false"], 0.5)
-```
 """
-function potentials(f::Factor)::Array
-	return [(split(c, ","), p) for (c, p) in f.potentials]
+function potentials(f::DiscreteFactor)::DiscretePotentials
+	return f.potentials
 end
 
 """
@@ -153,7 +117,8 @@ julia> potential(f, [true])
 0.8
 ```
 """
-function potential(f::Factor, conf::Vector)::AbstractFloat
+function potential(f::Factor, conf::Tuple)::AbstractFloat
+	
 	return get(f.potentials, join(conf, ","), NaN)
 end
 

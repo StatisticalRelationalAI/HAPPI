@@ -1,3 +1,5 @@
+import Base: range
+
 @enum Cardinality OneToOne OneToMany ManyToOne ManyToMany
 
 """

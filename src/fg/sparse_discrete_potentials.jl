@@ -1,4 +1,4 @@
-export Potentials, DiscretePotentials, SparseDiscretePotentials, summed_squared_difference, mean_potential
+export Potentials, DiscretePotentials, SparseDiscretePotentials, summed_squared_difference, mean_potential, absorb_evidence
 
 """
     Potentials is a function that maps the cartesian product of ranges of random variables to a potential
@@ -11,24 +11,40 @@ abstract type Potentials end
 abstract type DiscretePotentials <: Potentials end
 
 """
-	Potentials stored sparse in a Dict. If a configuration is not present in the Dict it is interpreted as a zero potential.
+	SparseDiscretePotentials
+
+IMPORTANT: Dict stores the configuration index NOT the configuration ITSELF!!
+Potentials stored sparsely in a Dict. If a configuration is not present in the Dict it is interpreted as a zero potential.
 """
 struct SparseDiscretePotentials <: DiscretePotentials
-    dict::Dict{CartesianIndex, Float64}
-	SparseDiscretePotentials(ranges::AbstractVector{FiniteRange{T}}) where T = new(ranges, Dict())
-	# [([false], 0.5), ([true], 0.5)] example of potentials that are constructed
-	function SparseDiscretePotentials(potentials::Vector{Tuple{Vector{T}, Float64}}, ranges::AbstractVector{FiniteRange}) where T
-		# get coresponding dicts
-		dict = Dict()
-		for configuration in values(potentials)
-			cartesian_index = cartesian_index_configuration(ranges, configuration[1])
-			dict[CartesianIndex{N}(cartesian_index)] = configuration[2] # float value
-		end
-
-		new(dict)
-	end
+    dict::Dict{ConfigurationIndex, Float64}
 end
 
+"""
+	SparseDiscretePotentials()::SparseDiscretePotentials
+
+Construct empty sparse discrete potentials
+"""
+function SparseDiscretePotentials()::SparseDiscretePotentials
+	return SparseDiscretePotentials(Dict{ConfigurationIndex, Float64}())
+end
+
+"""
+	SparseDiscretePotentials(potentials::Vector{<:Tuple{<:Tuple, Float64}}, ranges::AbstractVector{<:FiniteRange})::SparseDiscretePotentials
+
+Construct Potentials from vector of tuples configurations and their potential like [((false,), 0.5), ((true), 0.5)]
+"""
+function SparseDiscretePotentials(potentials::Vector{<:Tuple{<:Tuple, Float64}}, ranges::AbstractVector{<:FiniteRange})::SparseDiscretePotentials
+		# create dict with configurations -> potential
+		dict = Dict()
+		for configuration_potential_tuple in values(potentials)
+			conf_index = configuration_index(ranges, configuration_potential_tuple[1])
+			# check that key does not exists already
+			@assert !haskey(dict, conf_index) "Double Configuration: The configuration $(configuration_potential_tuple[1]) is already present."
+			dict[conf_index] = configuration_potential_tuple[2] # float value
+		end
+	return SparseDiscretePotentials(dict)
+end
 
 """
 	summed_squared_difference(p1::SparseDiscretePotentials, p2::SparseDiscretePotentials)::AbstractFloat
@@ -59,8 +75,6 @@ Calculate a mean potential based on the potentials given in the potentials vecto
 function mean_potential(potentials::AbstractVector{SparseDiscretePotentials})::SparseDiscretePotentials
 	# assert that potentials have the same dimensions
 
-	SparseDiscretePotentials()
-
 	# could be optimized by avoiding construction of union
 	keys_union = union(keys(p1.dict), keys(p2.dict))
 
@@ -73,4 +87,36 @@ function mean_potential(potentials::AbstractVector{SparseDiscretePotentials})::S
 	end
 
 	return err
+end
+
+"""
+	absorb_evidence(sdp::SparseDiscretePotentials, evidence::Tuple, ranges::AbstractVector{<:FiniteRange})::SparseDiscretePotentials
+
+The evidence contains a configuration for a factor. Nothing indicates that the random variable at this position is ignored! eg. (nothing, 3, false, nothing)
+"""
+function absorb_evidence(sdp::SparseDiscretePotentials, evidence::Tuple, ranges::AbstractVector{<:FiniteRange})::SparseDiscretePotentials
+	# convert to configuration_index
+	evidence_configuration_index_mask = configuration_index_mask(ranges, evidence)
+	new_sdp = SparseDiscretePotentials()
+	projection_mask = map(isnothing, evidence_configuration_index_mask) # which indices in the tuple should be kept
+
+	for (k, v) in sdp.dict
+		@assert length(k) == length(evidence_configuration_index_mask) "The length of the mask $(length(evidence_configuration_index_mask)) and the length of one of the keys $(k) do not match"
+		# choose only entries in the potentials where the realization of one rv is equal to the evidence
+		if all(((dict_key_item, mask_key_item),) -> (isnothing(mask_key_item) || dict_key_item == mask_key_item), zip(k, evidence_configuration_index_mask))
+			# insert project tuple
+			new_key = Tuple(k[i] for i in eachindex(k) if projection_mask[i])
+			new_sdp.dict[new_key] = v
+		end
+	end
+
+	return new_sdp
+end
+
+# Base functions
+function Base.:(==)(a::SparseDiscretePotentials, b::SparseDiscretePotentials)::Bool
+	return a.dict == b.dict
+end
+function Base.hash(sdp::SparseDiscretePotentials, h::UInt)::UInt
+    return hash(sdp.dict, h)
 end

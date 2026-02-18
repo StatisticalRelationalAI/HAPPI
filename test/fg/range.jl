@@ -35,22 +35,28 @@ using Test
     @test isnothing(value(finite_range3, 0))
 
     # configuration
-    @test configuration([finite_range4, finite_range3], [3, 1]) == ("schwer", false)
-    @test configuration([finite_range4, finite_range3], CartesianIndex((3,1))) == ("schwer", false)
-    @test isnothing(configuration([finite_range4, finite_range3], [4, 1]))
-    @test isnothing(configuration([finite_range4, finite_range3], [3, 3]))
-    @test isnothing(configuration([finite_range4, finite_range3], [0, 1]))
-    @test isnothing(configuration([finite_range4, finite_range3], [1, 0]))
+    @test configuration([finite_range4, finite_range3], (3, 1)) == ("schwer", false)
+    @test isnothing(configuration([finite_range4, finite_range3], (4, 1)))
+    @test isnothing(configuration([finite_range4, finite_range3], (3, 3)))
+    @test isnothing(configuration([finite_range4, finite_range3], (0, 1)))
+    @test isnothing(configuration([finite_range4, finite_range3], (1, 0)))
     
     # iterator of the RangeCartesianProduct
     cartesian_set = Set([("einfach", false), ("mittel", false), ("schwer", false), ("einfach", true), ("mittel", true), ("schwer", true)])
     proposed_set = Set(collect(RangeCartesianProduct([finite_range4, finite_range3])))
     @test cartesian_set == proposed_set
 
-    # get cartesian index
-    @test indices_of_configuration([finite_range4, finite_range3], ("schwer", false)) == [3, 1]
-    @test isnothing(indices_of_configuration([finite_range4, finite_range3], ("lol", false)))
-    @test isnothing(indices_of_configuration([finite_range4, finite_range3], ("schwer", 2)))
+    # get configuration index
+    @test configuration_index([finite_range4, finite_range3], ("schwer", false)) == (3, 1)
+    @test isnothing(configuration_index([finite_range4, finite_range3], ("lol", false)))
+    @test isnothing(configuration_index([finite_range4, finite_range3], ("schwer", 2)))
+    # get configuration index mask
+    @test configuration_index_mask([finite_range4, finite_range3], ("schwer", false)) == (3, 1)
+    @test isnothing(configuration_index_mask([finite_range4, finite_range3], ("lol", false)))
+    @test isnothing(configuration_index_mask([finite_range4, finite_range3], ("schwer", 2)))
+    @test configuration_index_mask([finite_range4, finite_range3], ("schwer", nothing)) == (3, nothing)
+    @test isnothing(configuration_index_mask([finite_range4, finite_range3], ("lol", nothing)))
+    @test isnothing(configuration_index_mask([finite_range4, finite_range3], (nothing, 2)))
 
     # potentials_to_ranges
     array_potentials = [((false,), 0.4), ((true,), 0.5)]
@@ -61,4 +67,10 @@ using Test
     vec_finite_ranges2 = potentials_to_ranges(array_potentials2)
     @test length(vec_finite_ranges2) == 2
     @test Set(collect(RangeCartesianProduct(vec_finite_ranges2))) == Set([(false,1), (false,2), (true,1), (true,2)])
+
+    # equality and hash
+    @test FiniteRange(Set([true, false])) == FiniteRange(Set([false, true]))
+    @test FiniteRange(Set([true])) != FiniteRange(Set([false, true]))
+    @test hash(FiniteRange(Set([true, false]))) == hash(FiniteRange(Set([false, true])))
+    @test hash(FiniteRange(Set([false]))) != hash(FiniteRange(Set([false, true])))
 end

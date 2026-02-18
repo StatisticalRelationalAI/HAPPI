@@ -17,7 +17,6 @@ module hACP
 
     # fg
     name, rvs, configuration_range,
-    RandVar, DiscreteRV, evidence, set_evidence!, range,
     Factor, DiscreteFactor,  rvpos, potentials, potential, is_unknown, is_valid, print_potentials,
     FactorGraph, numrvs, add_rv!, has_rv, get_rv, get_rvs, rem_rv!, factors, numfactors, add_factor!, has_factor, get_factor, rem_factor!, numnodes, edges, add_edge!, has_edge, rem_edge!, unknown_factors, is_valid, reachable, is_connected,
 

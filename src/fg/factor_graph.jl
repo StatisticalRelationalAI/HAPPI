@@ -9,9 +9,9 @@ A Factor Graph.
 """
 struct FactorGraph
 	rvs::Dict{AbstractString, RandVar}
-	rv_edges::Dict{RandVar, Set{Factor}}
 	factors::Dict{AbstractString, Factor}
 	factor_edges::Dict{Factor, Set{RandVar}}
+	rv_edges::Dict{RandVar, Set{Factor}}
 	FactorGraph() = new(Dict(), Dict(), Dict(), Dict())
 end
 

@@ -8,4 +8,6 @@ end
 @testset "factor_graph tests" begin
     include("fg/range.jl")
     include("fg/sparse_discrete_potentials.jl")
+    include("fg/discrete_rv.jl")
+    include("fg/discrete_factor.jl")
 end
