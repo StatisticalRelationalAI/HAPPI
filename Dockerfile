@@ -7,6 +7,8 @@ FROM julia:latest
 
 WORKDIR /app
 ENV JULIA_PKG_SERVER=""
+ENV JULIA_DEPOT_PATH="/julia_depot" 
+RUN mkdir -p ${JULIA_DEPOT_PATH}
 RUN julia -e 'using Pkg; Pkg.Registry.add("General")'
 # needed by Documenter
 RUN apt-get update -qq && apt-get install -y git
@@ -28,5 +30,8 @@ RUN julia --project=/app -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
 RUN julia --project=/app/test -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
 RUN julia --project=/app/docs -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
 
+RUN chmod -R 777 ${JULIA_DEPOT_PATH}
+
 # remove copied files
-RUN rm -rf /app/src
+WORKDIR /
+RUN rm -rf /app
