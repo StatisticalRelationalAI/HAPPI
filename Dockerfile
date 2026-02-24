@@ -1,5 +1,10 @@
 FROM julia:latest
 
+# Limit Julia to a single thread during build
+# ENV JULIA_NUM_THREADS=1
+# Force Pkg to download one artifact at a time
+# ENV JULIA_PKG_CONCURRENT_DOWNLOADS=1
+
 WORKDIR /app
 ENV JULIA_PKG_SERVER=""
 RUN julia -e 'using Pkg; Pkg.Registry.add("General")'

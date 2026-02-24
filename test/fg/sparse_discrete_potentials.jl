@@ -33,7 +33,15 @@ using Test
     sdp2 = SparseDiscretePotentials([((1,2), 0.3), ((1,3), 0.2)], ranges)
     @test summed_squared_difference(sdp1, sdp2) ≈ 0.3 # 0.1^2 + 0.5^2 + 0.2^2
 
-    # filter_with_mask!
+    # equality and hash
+    @test SparseDiscretePotentials([((1, 2), 0.4), ((2,1), 0.5)], ranges) == SparseDiscretePotentials([((2,1), 0.5), ((1, 2), 0.4)], ranges)
+    @test SparseDiscretePotentials([((1, 2), 0.4), ((2,1), 0.5)], ranges) != SparseDiscretePotentials([((2,2), 0.5), ((1, 2), 0.4)], ranges)
+    @test SparseDiscretePotentials([((1, 2), 0.4), ((2,1), 0.5)], ranges) != SparseDiscretePotentials([((1, 2), 0.4)], ranges)
+    @test hash(SparseDiscretePotentials([((1, 2), 0.4), ((2,1), 0.5)], ranges)) == hash(SparseDiscretePotentials([((2,1), 0.5), ((1, 2), 0.4)], ranges))
+    @test hash(SparseDiscretePotentials([((1, 2), 0.4), ((2,1), 0.5)], ranges)) != hash(SparseDiscretePotentials([((2,2), 0.5), ((1, 2), 0.4)], ranges))
+    @test hash(SparseDiscretePotentials([((1, 2), 0.4), ((2,1), 0.5)], ranges)) != hash(SparseDiscretePotentials([((1, 2), 0.4)], ranges))
+
+    # absorb_evidence!
     # epid, sick, treat example StaRAI p.38
     sdp_example = SparseDiscretePotentials([((false, false, false), 5.0), ((false, false, true), 1.0), ((false, true, false), 3.0), ((false, true, true), 2.0), ((true, false, false), 5.0), ((true, false, true), 4.0), ((true, true, false), 1.0), ((true, true, true), 7.0)], [range, range, range])
     sdp_example_absorb_sick_true = SparseDiscretePotentials([((false, false), 3.0), ((false, true), 2.0), ((true, false), 1.0), ((true, true), 7.0)], [range, range])

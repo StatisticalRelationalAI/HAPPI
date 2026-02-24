@@ -1,3 +1,5 @@
+export FactorGraph, rvs, numrvs, add_rv!, has_rv, get_rv, rem_rv!, factors, numfactors, add_factor!, has_factor, get_factor, rem_factor!, numnodes, connected_factors, connected_rvs, add_edge!, has_edge, rem_edge!
+
 """
 A Factor Graph.
 
@@ -10,8 +12,8 @@ A Factor Graph.
 struct FactorGraph
 	rvs::Dict{AbstractString, RandVar}
 	factors::Dict{AbstractString, Factor}
-	factor_edges::Dict{Factor, Set{RandVar}}
-	rv_edges::Dict{RandVar, Set{Factor}}
+	factor_edges::Dict{String, Set{String}} # mutable struct -> not as key or element because hash may change
+	rv_edges::Dict{String, Set{String}}
 	FactorGraph() = new(Dict(), Dict(), Dict(), Dict())
 end
 
@@ -42,7 +44,7 @@ Return `true` on success, else `false`.
 function add_rv!(fg::FactorGraph, rv::RandVar)::Bool
 	has_rv(fg, name(rv)) && return false
 	fg.rvs[name(rv)] = rv
-	fg.rv_edges[rv] = Set()
+	fg.rv_edges[name(rv)] = Set()
 	return true
 end
 
@@ -61,17 +63,8 @@ end
 
 Return the random variable with name `name` in `fg`.
 """
-function get_rv(fg::FactorGraph, name::AbstractString)::Optional{RandVar}
+function get_rv(fg::FactorGraph, name::AbstractString)::Union{RandVar, Nothing}
 	return get(fg.rvs, name, nothing)
-end
-
-"""
-	get_rvs(fg::FactorGraph, str::AbstractString)::Vector{RandVar}
-
-Return all random variables in `fg` containg the string `str` in their name.
-"""
-function get_rvs(fg::FactorGraph, str::AbstractString)::Vector{RandVar}
-	return [rv for rv in rvs(fg) if occursin(str, name(rv))]
 end
 
 """
@@ -81,7 +74,7 @@ Remove the random variable with name `name` from the factor graph `fg`.
 Return `true` on success, else `false`.
 """
 function rem_rv!(fg::FactorGraph, name::AbstractString)::Bool
-	!has_rv(fg, name(rv)) && return false
+	!has_rv(fg, name) && return false # name(rv) -> name
 	delete!(fg.rvs, name)
 	return true
 end
@@ -113,7 +106,7 @@ Return `true` on success, else `false`.
 function add_factor!(fg::FactorGraph, f::Factor)::Bool
 	has_factor(fg, name(f)) && return false
 	fg.factors[name(f)] = f
-	fg.factor_edges[f] = Set()
+	fg.factor_edges[name(f)] = Set(name.(rvs(f)))
 	return true
 end
 
@@ -131,7 +124,7 @@ end
 
 Return the factor with name `name` in `fg`.
 """
-function get_factor(fg::FactorGraph, name::AbstractString)::Optional{Factor}
+function get_factor(fg::FactorGraph, name::AbstractString)::Union{Nothing, Factor}
 	return get(fg.factors, name, nothing)
 end
 
@@ -158,23 +151,41 @@ function numnodes(fg::FactorGraph)::Int
 end
 
 """
-	edges(fg::FactorGraph, rv::RandVar)::Set{Factor}
+	connected_factors(fg::FactorGraph, rv::RandVar)::Set{Factor}
 
 Return all factors in the given factor graph `fg` that are connected
 to the random variable `rv` via an edge.
 """
-function edges(fg::FactorGraph, rv::RandVar)::Set{Factor}
-	return get(fg.rv_edges, rv, Set())
+function connected_factors(fg::FactorGraph, rv::RandVar)::Set{Factor}
+	factor_names = get(fg.rv_edges, name(rv), Set())
+	factors = [get_factor(fg, factor_name) for factor_name in factor_names]
+	return Set(factors)
 end
 
 """
-	edges(fg::FactorGraph, f::Factor)::Set{RandVar}
+	connected_rvs(fg::FactorGraph, f::Factor)::Set{RandVar}
 
 Return all random variables in the given factor graph `fg` that are
 connected to the factor `f` via an edge.
 """
-function edges(fg::FactorGraph, f::Factor)::Set{RandVar}
-	return get(fg.factor_edges, f, Set())
+function connected_rvs(fg::FactorGraph, f::Factor)::Set{RandVar}
+	rvs_strings = get(fg.factor_edges, name(f), Set())
+	rvs = [get_rv(fg, rvs_name) for rvs_name in rvs_strings]
+	return Set(rvs)
+end
+
+"""
+	edges(fg::FactorGraph, node::Union{Factor, RandVar})::Set{Uniom{RandVar, Factor}}
+
+Return all nodes connected to the node `node` in the given factor graph `fg` that are
+connected via an edge.
+"""
+function edges(fg::FactorGraph, node::Union{Factor, RandVar})::Set{Union{RandVar, Factor}}
+	if isa(node, RandVar)
+		return connected_factors(fg, node)
+	else
+		return connected_rvs(fg, node)
+	end
 end
 
 """
@@ -185,9 +196,12 @@ factor graph `fg`.
 Return `true` on success, else `false`.
 """
 function add_edge!(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
+	@assert has_factor(fg, name(f)) "factor $(name(f)) is not known in the factor graph"
+	@assert has_rv(fg, name(rv)) "rv $(name(rv)) is not known in the factor graph"
+
 	has_edge(fg, rv, f) && return false
-	push!(fg.rv_edges[rv], f)
-	push!(fg.factor_edges[f], rv)
+	push!(fg.rv_edges[name(rv)], name(f))
+	push!(fg.factor_edges[name(f)], name(rv))
 	return true
 end
 
@@ -209,7 +223,9 @@ Check whether the factor graph `fg` contains an edge between the random
 variable `rv` and the factor `f`.
 """
 function has_edge(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
-	return f in edges(fg, rv) && rv in edges(fg, f)
+	b1 = f in edges(fg, rv)
+	b2 = rv in edges(fg, f)
+	return b1 && b2
 end
 
 """
@@ -228,11 +244,16 @@ end
 Remove the edge between the random variable `rv` and the factor `f` from
 the factor graph `fg`.
 Return `true` on success, else `false`.
+IMPORTANT: remove edge before changing the factor isself!!!
 """
 function rem_edge!(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
 	!has_edge(fg, rv, f) && return false
-	delete!(fg.rv_edges[rv], f)
-	delete!(fg.factor_edges[f], rv)
+
+	# remove from fg
+	delete!(fg.factor_edges[name(f)], name(rv))
+	# if no values still the empty set should persist
+
+	delete!(fg.rv_edges[name(rv)], name(f))
 	return true
 end
 
@@ -250,7 +271,7 @@ end
 """
 	unknown_factors(fg::FactorGraph)::Vector{Factor}
 
-Return all unknown (missing) factors in `fg`.
+Return all unknown (missing) factors in `fg`. (no potentials given)
 """
 function unknown_factors(fg::FactorGraph)::Vector{Factor}
 	return [f for f in factors(fg) if is_unknown(f)]
@@ -284,6 +305,7 @@ function reachable(fg::FactorGraph, from::RandVar, to::RandVar)::Bool
 	while !isempty(queue)
 		node = pop!(queue)
 		push!(visited, node)
+
 		for nbr in edges(fg, node)
 			isa(nbr, RandVar) && nbr == to && return true
 			!(nbr in visited) && push!(queue, nbr)
@@ -348,59 +370,25 @@ end
 Check whether two factor graphs `fg1` and `fg2` are identical.
 """
 function Base.:(==)(fg1::FactorGraph, fg2::FactorGraph)::Bool
-	sort(collect(keys(fg1.rvs))) == sort(collect(keys(fg2.rvs))) || return false
-	sort(collect(keys(fg1.factors))) == sort(collect(keys(fg2.factors))) || return false
+	fg1.rvs == fg2.rvs || return false
+	fg1.factors == fg2.factors || return false
 
-	rvk1 = sort(collect(keys(fg1.rv_edges)), by=rv->name(rv))
-	rvk2 = sort(collect(keys(fg2.rv_edges)), by=rv->name(rv))
-	rvk1 == rvk2 || return false
-	for i in eachindex(rvk1)
-		fg1.rv_edges[rvk1[i]] == fg2.rv_edges[rvk2[i]] || return false
+	# keys in dict are the same
+	Set(keys(fg1.factor_edges)) == Set(keys(fg2.factor_edges)) || return false
+	Set(keys(fg1.rv_edges)) == Set(keys(fg2.rv_edges)) || return false
+
+	# values are the same in factor edges
+	for key in keys(fg1.factor_edges)
+		if fg1.factor_edges[key] != fg2.factor_edges[key]
+			return false
+		end
 	end
-
-	fk1 = sort(collect(keys(fg1.factor_edges)), by=f->name(f))
-	fk2 = sort(collect(keys(fg2.factor_edges)), by=f->name(f))
-	fk1 == fk2 || return false
-	for i in eachindex(fk1)
-		fg1.factor_edges[fk1[i]] == fg2.factor_edges[fk2[i]] || return false
+	# values are the same in rvs_edges
+	for key in keys(fg1.rvs_edges)
+		if fg1.rvs_edges[key] == fg2.rvs_edges[key]
+			return false
+		end
 	end
 
 	return true
-end
-
-"""
-	Base.show(io::IO, fg::FactorGraph)
-
-Show the factor graph `fg` in the given output stream `io`.
-"""
-function Base.show(io::IO, fg::FactorGraph)
-	println(io, "FactorGraph:")
-	println(io, "\tRVs: $([name(x) for x in rvs(fg)])")
-	println(io, "\tFactors: $([name(x) for x in factors(fg)])")
-	pad_size = 12
-	for f in factors(fg)
-		println(io, "\t\tPotentials for factor $(name(f)):")
-		if isempty(f.potentials)
-			println(io, "\t\tMissing")
-			continue
-		end
-		h = string("\t\t| ", join(map(x -> lpad(name(x), pad_size), rvs(f)), " | "))
-		h = string(h, " | ", lpad(name(f), pad_size), " |")
-		println(io, h)
-		println(io, string("\t\t|", repeat("-", length(h) - 4), "|"))
-		for c in sort(collect(keys(f.potentials)), rev=true)
-			p = f.potentials[c]
-			print(io, string("\t\t| ", join(map(x -> lpad(x, pad_size), split(c, ",")), " | ")))
-			print(io, string(" | ",lpad(p, pad_size), " |", "\n"))
-		end
-		print(io, "\n")
-	end
-	print(io, "\tEdges: ")
-	rvs_arr = collect(rvs(fg))
-	for i in eachindex(rvs_arr)
-		rv = rvs_arr[i]
-		sep = i == length(rvs_arr) ? "" : ", "
-		print(io, join([string(rv, " - ", x) for x in fg.rv_edges[rv]], ", "))
-		print(io, isempty(fg.rv_edges[rv]) ? "" : sep)
-	end
 end

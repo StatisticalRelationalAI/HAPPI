@@ -9,4 +9,5 @@ docs/build/
 Manifest.toml
 *.swp
 .vscode
-.cov
+**/*.cov
+testlog.xml

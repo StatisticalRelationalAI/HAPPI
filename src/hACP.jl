@@ -18,7 +18,7 @@ module hACP
     # fg
     name, rvs, configuration_range,
     Factor, DiscreteFactor,  rvpos, potentials, potential, is_unknown, is_valid, print_potentials,
-    FactorGraph, numrvs, add_rv!, has_rv, get_rv, get_rvs, rem_rv!, factors, numfactors, add_factor!, has_factor, get_factor, rem_factor!, numnodes, edges, add_edge!, has_edge, rem_edge!, unknown_factors, is_valid, reachable, is_connected,
+    FactorGraph, numrvs, add_rv!, has_rv, get_rv, rem_rv!, factors, numfactors, add_factor!, has_factor, get_factor, rem_factor!, numnodes, edges, add_edge!, has_edge, rem_edge!, unknown_factors, is_valid, reachable, is_connected,
 
     # pfg
     LogVar, domain, domain_size,
@@ -96,4 +96,6 @@ module hACP
     include("database/cluster_df.jl")
 
     include("vis.jl")
+
+    include("variable_elimination/variable_elimination.jl")
 end # module HACP

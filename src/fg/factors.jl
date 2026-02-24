@@ -1,4 +1,4 @@
-export Factor, DiscreteFactor, ranges, name
+export Factor, DiscreteFactor, ranges, name, rem_rv!
 
 """
 	Factor
@@ -27,6 +27,15 @@ mutable struct DiscreteFactor <: Factor
 		pots = SparseDiscretePotentials(potentials, range.(rvs))
 		new(name, rvs, pots)
 	end
+end
+
+"""
+	rem_rv!(f::DiscreteFactor, rv::DiscreteRV)
+
+remove random variable from factor graph. DOES NOT CHANGE THE POTENTIALS !!!
+"""
+function rem_rv!(f::DiscreteFactor, rv::DiscreteRV)
+	f.rvs = filter(x -> x != rv, f.rvs)
 end
 
 """
@@ -95,6 +104,17 @@ function rvpos(f::DiscreteFactor, rv::DiscreteRV)::Int
 end
 
 """
+	set_potentials!(f::DiscreteFactor, sdp::SparseDiscretePotentials)
+
+Set the potentials of the factor `f` to `sdp`
+"""
+function set_potentials!(f::DiscreteFactor, sdp::SparseDiscretePotentials)
+	f.potentials = sdp
+	# do further checks
+end
+
+
+"""
 	potentials(f::DiscreteFactor)::SparseDiscretePotentials
 
 Return the potentials of the given factor `f`.
@@ -118,7 +138,7 @@ julia> potential(f, [true])
 ```
 """
 function potential(f::Factor, conf::Tuple)::AbstractFloat
-	
+
 	return get(f.potentials, join(conf, ","), NaN)
 end
 
@@ -206,8 +226,11 @@ end
 Check whether two factors `f1` and `f2` are identical.
 """
 function Base.:(==)(f1::Factor, f2::Factor)::Bool
-	return f1.name == f2.name && f1.rvs == f2.rvs &&
+	return f1.name == f2.name && Set(f1.rvs) == Set(f2.rvs) &&
 		f1.potentials == f2.potentials
+end
+function Base.hash(f::Factor, h::UInt)::UInt
+    return hash(f.name, hash(Set(f.rvs), hash(f.potentials, h)))
 end
 
 """

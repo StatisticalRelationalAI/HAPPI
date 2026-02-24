@@ -1,9 +1,27 @@
+export absorb_evidence!
+
 # nothing = no evidence
 # rvs evidence maps the name of the random variable to a value (nothing for no evidence)
-function absorb_evidence(fg::FactorGraph, rvs_evidence::Dict{String, Any})
+function absorb_evidence!(fg::FactorGraph, rvs_evidence::Dict{String, <:Any})
     # for each factor containing rv in the evidence
+    
+    for rv_name in filter!(x -> !isnothing(x), collect(keys(rvs_evidence)))
+        rv = get_rv(fg, rv_name)
 
-        # change potentials: remove potential-entries where RV has different realisation than evidence
+        # iterate affected factors
+        for factor in edges(fg, rv)
+            # change potentials: remove potential-entries where RV has different realisation than evidence
+            evidence = Tuple(get(rvs_evidence, name(factor_rv), nothing) for factor_rv in rvs(factor))
+            set_potentials!(factor, absorb_evidence(potentials(factor), evidence, range.(rvs(factor))))
 
-        # remove rv from factor
+            # remove edge (before modifying the rv, else its hash changes)
+            rem_edge!(fg, rv, factor)
+
+            # remove rv
+            rem_rv!(factor, rv)
+        end
+
+        # remove random variable from graph
+        rem_rv!(fg, rv_name)
+    end
 end

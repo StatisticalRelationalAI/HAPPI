@@ -25,4 +25,10 @@ using Test
   rvs2 = [DiscreteRV("A"), DiscreteRV("B", FiniteRange(Set(["hello", "whats", "up"])), "whats")]
   potentials2 = [((false, "hello"), 0.12), ((false, "whats"), 0.23), ((false, "up"), 0.07), ((true, "hello"), 0.21), ((true, "whats"), 3.23), ((true, "up"), 5.0)]
   f2 = DiscreteFactor("f2", rvs2, potentials2)
+
+  # equality and hash
+  @test f == DiscreteFactor("f", [DiscreteRV("A")],[((false,), 0.3), ((true,), 0.7)])
+  @test f != DiscreteFactor("f", [DiscreteRV("B")],[((true,), 0.7), ((false,), 0.3)])
+  @test hash(f) == hash(DiscreteFactor("f", [DiscreteRV("A")],[((false,), 0.3), ((true,), 0.7)]))
+  @test hash(f) != hash(DiscreteFactor("f", [DiscreteRV("B")],[((true,), 0.7), ((false,), 0.3)]))
 end

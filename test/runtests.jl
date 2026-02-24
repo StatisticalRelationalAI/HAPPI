@@ -10,4 +10,6 @@ end
     include("fg/sparse_discrete_potentials.jl")
     include("fg/discrete_rv.jl")
     include("fg/discrete_factor.jl")
+    include("variable_elimination.jl")
+    include("fg/factor_graph.jl")
 end
