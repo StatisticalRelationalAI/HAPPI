@@ -4,17 +4,14 @@ stages:
   - test
   - deploy
 
-variables:
-  JULIA_DEPOT_PATH: "$CI_PROJECT_DIR/.julia"
-
 unit-tests:
   stage: test
   coverage: '/Coverage: \d+\.\d+%/'
   script:
     - pwd
-    - ls -la
+    - cd /builds/jan.speller/HACP_EACP_Julia/test
     - echo "Running unit tests..."
-    - julia --project=. -e 'using Pkg; Pkg.add("TestReports"); using TestReports; TestReports.test("hACP"; coverage = true)'
+    - julia --project=. -e 'using TestReports; TestReports.test("hACP"; coverage = true)'
   artifacts:
     when: always
     paths:
@@ -26,7 +23,7 @@ pages:
   stage: deploy
   pages: true
   script:
-    - julia --project=docs -e 'using Pkg; Pkg.develop(PackageSpec(path=pwd()));'
+    - cd /builds/jan.speller/HACP_EACP_Julia
     - julia --project=docs docs/make.jl
     - mv docs/build public
   artifacts:
