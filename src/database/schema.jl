@@ -1,5 +1,7 @@
 import Base: range
 
+export name, Cardinality, Attribute, Entity, Relationship, Schema, add_entity!, get_entity, has_entity, entities, entries, add_relationship!, get_relationship, has_relationship, relationships, add_attribute!, attributes, cardinality, range
+
 @enum Cardinality OneToOne OneToMany ManyToOne ManyToMany
 
 """

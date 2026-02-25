@@ -117,7 +117,7 @@ function Base.:(==)(rv1::RandVar, rv2::RandVar)::Bool
 	return rv1.name == rv2.name && rv1.range == rv2.range &&
 		rv1.evidence_index == rv2.evidence_index
 end
-function Base.hash(rv::RandVar, h::UInt)::UInt where {BaseType}
+function Base.hash(rv::RandVar, h::UInt)::UInt
     return hash(rv.name, hash(rv.range, hash(rv.evidence_index, h)))
 end
 function Base.show(io::IO, rv::RandVar)

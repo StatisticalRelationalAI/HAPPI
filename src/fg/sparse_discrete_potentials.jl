@@ -1,4 +1,4 @@
-export Potentials, DiscretePotentials, SparseDiscretePotentials, summed_squared_difference, mean_potential, absorb_evidence
+export Potentials, DiscretePotentials, SparseDiscretePotentials, summed_squared_difference, mean_potential, absorb_evidence, sum_out
 
 """
     Potentials is a function that maps the cartesian product of ranges of random variables to a potential
@@ -106,6 +106,26 @@ function absorb_evidence(sdp::SparseDiscretePotentials, evidence::Tuple, ranges:
 		if all(((dict_key_item, mask_key_item),) -> (isnothing(mask_key_item) || dict_key_item == mask_key_item), zip(k, evidence_configuration_index_mask))
 			# insert project tuple
 			new_key = Tuple(k[i] for i in eachindex(k) if projection_mask[i])
+			new_sdp.dict[new_key] = v
+		end
+	end
+
+	return new_sdp
+end
+
+"""
+	sum_out(sdp::SparseDiscretePotentials, rv_index::Int)::SparseDiscretePotentials
+
+Sum out a random variable
+"""
+function sum_out(sdp::SparseDiscretePotentials, rv_index::Int)::SparseDiscretePotentials
+	new_sdp = SparseDiscretePotentials()
+
+	for (k, v) in sdp.dict
+		new_key = Tuple(k[i] for i in eachindex(k) if i != rv_index)
+		if haskey(new_sdp.dict, new_key)
+			new_sdp.dict[new_key] += v
+		else
 			new_sdp.dict[new_key] = v
 		end
 	end

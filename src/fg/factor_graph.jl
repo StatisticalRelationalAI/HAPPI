@@ -17,6 +17,14 @@ struct FactorGraph
 	FactorGraph() = new(Dict(), Dict(), Dict(), Dict())
 end
 
+function index_rv(fg::FactorGraph, name::String)::Union{Nothing, Int}
+	return findfirst(x -> x.name == name, collect(rvs(fg)))
+end
+
+function index_factor(fg::FactorGraph, name::String)::Union{Nothing, Int}
+	return findfirst(x -> x.name == name, collect(factors(fg)))
+end
+
 """
 	rvs(fg::FactorGraph)::Base.ValueIterator
 
@@ -76,6 +84,9 @@ Return `true` on success, else `false`.
 function rem_rv!(fg::FactorGraph, name::AbstractString)::Bool
 	!has_rv(fg, name) && return false # name(rv) -> name
 	delete!(fg.rvs, name)
+
+	# remove from rvs_edges
+	delete!(fg.rv_edges, name)
 	return true
 end
 
@@ -137,6 +148,9 @@ Return `true` on success, else `false`.
 function rem_factor!(fg::FactorGraph, name::AbstractString)::Bool
 	!has_factor(fg, name(f)) && return false
 	delete!(fg.factors, name)
+
+	# remove from factor_edges
+	delete!(fg.factor_edges, name)
 	return true
 end
 
@@ -383,9 +397,10 @@ function Base.:(==)(fg1::FactorGraph, fg2::FactorGraph)::Bool
 			return false
 		end
 	end
+
 	# values are the same in rvs_edges
-	for key in keys(fg1.rvs_edges)
-		if fg1.rvs_edges[key] == fg2.rvs_edges[key]
+	for key in keys(fg1.rv_edges)
+		if fg1.rv_edges[key] != fg2.rv_edges[key]
 			return false
 		end
 	end

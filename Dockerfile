@@ -1,37 +1,50 @@
 FROM julia:latest
 
-# Limit Julia to a single thread during build
-# ENV JULIA_NUM_THREADS=1
-# Force Pkg to download one artifact at a time
-# ENV JULIA_PKG_CONCURRENT_DOWNLOADS=1
+# Environment variables
+ENV JULIA_DEPOT_PATH="/julia_depot" 
+
+# Install system dependencies
+# (Added rm -rf to keep the image size small)
+RUN apt-get update -qq && \
+    apt-get install -y git
 
 WORKDIR /app
-ENV JULIA_PKG_SERVER=""
-ENV JULIA_DEPOT_PATH="/julia_depot" 
-RUN mkdir -p ${JULIA_DEPOT_PATH}
-RUN julia -e 'using Pkg; Pkg.Registry.add("General")'
-# needed by Documenter
-RUN apt-get update -qq && apt-get install -y git
 
-COPY Project.toml /app/
-RUN mkdir -p /app/src/
-COPY src/ /app/src/
+# -------------------------------------------------------------
+# STEP 1: Copy ONLY Project files to utilize Docker Layer Caching
+# -------------------------------------------------------------
+# If Manifest.toml exists, uncomment the lines below to ensure exact versions
+COPY Project.toml ./
+# COPY Manifest.toml ./ 
 
+RUN mkdir -p test docs
+COPY test/Project.toml ./test/
+# COPY test/Manifest.toml ./test/
+COPY docs/Project.toml ./docs/
+# COPY docs/Manifest.toml ./docs/
 
-RUN mkdir -p /app/test/
-COPY ./test/Project.toml /app/test/
-RUN julia --project=/app/test -e 'using Pkg; Pkg.develop(PackageSpec(path = "/app/"))'
+# Create a dummy src file so Pkg.develop doesn't crash before we copy real source
+RUN mkdir src && echo "module Dummy end" > src/Dummy.jl
 
-RUN mkdir -p /app/docs/
-COPY ./docs/Project.toml /app/docs/
-RUN julia --project=/app/docs -e 'using Pkg; Pkg.develop(PackageSpec(path = "/app/"))'
+# Download dependencies (This layer will be cached unless Project.toml changes)
+RUN julia --project=/app -e 'using Pkg; Pkg.instantiate()' && \
+    julia --project=/app/test -e 'using Pkg; Pkg.develop(PackageSpec(path = "/app/")); Pkg.instantiate()' && \
+    julia --project=/app/docs -e 'using Pkg; Pkg.develop(PackageSpec(path = "/app/")); Pkg.instantiate()'
 
-RUN julia --project=/app -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
-RUN julia --project=/app/test -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
-RUN julia --project=/app/docs -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
+# -------------------------------------------------------------
+# STEP 2: Copy the actual Source Code and Precompile
+# -------------------------------------------------------------
+COPY src/ ./src/
 
+# Now precompile everything. 
+RUN julia --project=/app -e 'using Pkg; Pkg.precompile()' && \
+    julia --project=/app/test -e 'using Pkg; Pkg.precompile()' && \
+    julia --project=/app/docs -e 'using Pkg; Pkg.precompile()'
+
+# Make the depot writable by any user (useful for CI/CD environments)
+# Note: chmod 777 creates a massive Docker layer. If you know the UID 
+# running the container, it's better to use `chown -R <uid>:<gid>` instead.
 RUN chmod -R 777 ${JULIA_DEPOT_PATH}
 
-# remove copied files
-WORKDIR /
-RUN rm -rf /app
+# DO NOT DELETE /app!
+# If you delete /app, Julia will invalidate the precompilation cache.
