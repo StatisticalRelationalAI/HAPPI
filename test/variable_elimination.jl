@@ -111,6 +111,35 @@ function get_fg_sum_out_treat()::FactorGraph
   return fg
 end
 
+function get_fg_multiply_f2_f3()::FactorGraph
+  fg = FactorGraph()
+  rv_nat = DiscreteRV("NatDis")
+  rv_artif = DiscreteRV("Artif")
+  rv_epid = DiscreteRV("Epid")
+  rv_sick = DiscreteRV("Sick")
+  rv_travel = DiscreteRV("Travel")
+  add_rv!(fg, rv_nat)
+  add_rv!(fg, rv_artif)
+  add_rv!(fg, rv_epid)
+  add_rv!(fg, rv_sick)
+  add_rv!(fg, rv_travel)
+  f_0 = DiscreteFactor("f0", [rv_epid], [((false,), 50.0), ((true, ), 1.0)])
+  f_1 = DiscreteFactor("f1", [rv_epid, rv_nat, rv_artif], [((false, false, false), 12.0), ((false, false, true), 2.0), ((false, true, false), 3.0), ((false, true, true), 1.0), ((true, false, false), 7.0), ((true, false, true), 4.0), ((true, true, false), 5.0), ((true, true, true), 1.0)])
+  f_23 = DiscreteFactor("f23", [rv_travel, rv_epid, rv_sick], [((false, false, false), 120.0), ((false, false, true), 120.0), ((false, true, false), 45.0), ((false, true, true), 48.0), ((true, false, false), 168.0), ((true, false, true), 40.0), ((true, true, false), 63.0), ((true, true, true), 16.0)])
+  add_factor!(fg, f_0)
+  add_factor!(fg, f_1)
+  add_factor!(fg, f_23)
+    
+  add_edge!(fg, rv_nat, f_1)
+  add_edge!(fg, rv_artif, f_1)
+  add_edge!(fg, rv_epid, f_1)
+  add_edge!(fg, rv_epid, f_0)
+  add_edge!(fg, rv_epid, f_23)
+  add_edge!(fg, rv_travel, f_23)
+  add_edge!(fg, rv_sick, f_23)
+  return fg
+end
+
 @testset "variable_elimination" begin
     # absorb evidence
     test_fg = get_test_fg()
@@ -122,4 +151,9 @@ end
     test_fg = get_test_fg()
     sum_out!(test_fg, "Treat")
     @test test_fg == get_fg_sum_out_treat()
+
+    # multiply f2 and f3`
+    # test_fg = get_fg_sum_out_treat() # with rv treat summed out
+    # multiply!(test_fg, ["f2", "f3"], "f23")
+    # @test test_fg == get_fg_multiply_f2_f3()
 end

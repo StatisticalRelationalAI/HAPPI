@@ -131,15 +131,26 @@ Return the potential of the factor `f` with the evidence (configuration)
 
 ## Examples
 ```jldoctest
-julia> f = DiscreteFactor("f", [DiscreteRV("A")], [([false], 0.2), ([true], 0.8)])
+julia> f = DiscreteFactor("f", [DiscreteRV("A")], [((false,), 0.2), ((true,), 0.8)])
 f
-julia> potential(f, [true])
+julia> potential(f, (true,))
 0.8
 ```
 """
-function potential(f::Factor, conf::Tuple)::AbstractFloat
-
+function potential(f::Factor, conf::Tuple)::Union{Nothing, AbstractFloat}
+	# get configuration in the order accoring to the potential
 	return get(f.potentials, join(conf, ","), NaN)
+end
+
+"""
+	get_configuration_index(f::Factor, dict::Dict{String,Any})::ConfigurationIndex
+
+get the indices of configuration for a dict containing a mapping of a rv name to a value
+"""
+function get_configuration_index(f::Factor, dict::Dict{String,Any})::ConfigurationIndex
+	@assert Set(name.(rvs(f))) == Set(keys(dict)) "the given dict is not compatible to the rvs connected to the factor"
+	tuple_with_values = Tuple(dict[name(rv)] for rv in rvs(f))
+	return configuration_index(range.(rvs(f)), tuple_with_values)
 end
 
 """

@@ -1,4 +1,4 @@
-export Potentials, DiscretePotentials, SparseDiscretePotentials, summed_squared_difference, mean_potential, absorb_evidence, sum_out
+export Potentials, DiscretePotentials, SparseDiscretePotentials, summed_squared_difference, mean_potential, absorb_evidence, sum_out, multiply!
 
 """
     Potentials is a function that maps the cartesian product of ranges of random variables to a potential
@@ -131,6 +131,24 @@ function sum_out(sdp::SparseDiscretePotentials, rv_index::Int)::SparseDiscretePo
 	end
 
 	return new_sdp
+end
+
+"""
+	multiply!(sdp::SparseDiscretePotentials, rv_index::Int)
+
+Multiply a list of potentials with common indices. The vector common_indices_main indicates where the common rvs are. The tuples others_common_index indicate how to reorder the common rvs indices so they match for the other potentials. Eg. given factors (Travel, Epid, Sick) and (Sick, Epid) the indices are (3, 2)
+"""
+function multiply!(main_sdp::SparseDiscretePotentials, other_sdps::Vector{SparseDiscretePotentials}, others_common_index::Vector{<:Tuple{Int, Vararg{Int}}})
+	for (k, v) in main_sdp.dict
+		for (index, other_sdp) in enumerate(other_sdps)
+			# get correct order of keys for the current potentials
+			key_subset_common_rvs = map(i -> k[i], others_common_index[index])
+			println("before", k, "  ", main_sdp.dict[k])
+			println("other value ", other_sdp.dict[key_subset_common_rvs])
+			main_sdp.dict[k] = v * other_sdp.dict[key_subset_common_rvs]
+			println(k, "  ", main_sdp.dict[k])
+		end
+	end
 end
 
 # Base functions
