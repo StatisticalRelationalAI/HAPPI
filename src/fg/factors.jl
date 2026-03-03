@@ -1,4 +1,4 @@
-export Factor, DiscreteFactor, ranges, name, rem_rv!
+export Factor, DiscreteFactor, name, rvs, rvpos, set_potentials!, potentials, potential, get_configuration_index
 
 """
 	Factor
@@ -7,7 +7,6 @@ Abstract type for factors.
 """
 abstract type Factor end
 
-# change to non mutable
 """
 	DiscreteFactor
 
@@ -18,24 +17,15 @@ Struct for discrete factors.
 factor = DiscreteFactor("f", [DiscreteRV("A")], [((false,), 0.5), ((true,), 0.5)])
 ```
 """
-mutable struct DiscreteFactor <: Factor
+mutable struct DiscreteFactor <: Factor # mutable because of set_potentials!
 	name::String
-	rvs::Vector{DiscreteRV}
-	potentials::DiscretePotentials
+	rvs::Vector{DiscreteRV} # necessary to also determin rvspos
+	potentials::SparseDiscretePotentials
 	
 	function DiscreteFactor(name::String, rvs::Vector{DiscreteRV}, potentials::Vector{<:Tuple{<:Tuple, Float64}})
 		pots = SparseDiscretePotentials(potentials, range.(rvs))
 		new(name, rvs, pots)
 	end
-end
-
-"""
-	rem_rv!(f::DiscreteFactor, rv::DiscreteRV)
-
-remove random variable from factor graph. DOES NOT CHANGE THE POTENTIALS !!!
-"""
-function rem_rv!(f::DiscreteFactor, rv::DiscreteRV)
-	f.rvs = filter(x -> x != rv, f.rvs)
 end
 
 """
@@ -48,59 +38,35 @@ function name(f::Factor)::String
 end
 
 """
-	rvs(f::Factor)::Vector{RandVar}
+	has_rv(f::Factor, rv_name::String)
 
-Return all random variables participating in the given factor `f`.
-
-## Examples
-```jldoctest
-julia> f = DiscreteFactor("f", [DiscreteRV("A")], [([false], 0.5), ([true], 0.5)])
-f
-julia> rvs(f)
-1-element Vector{RandVar}:
- A
-```
+Returns true if the Random Variable is connected to the factor
 """
-function rvs(f::Factor)::Vector{RandVar}
-	return f.rvs
+function has_rv(f::Factor, rv_name::String)
+	for rv in f.rvs
+		if name(rv) == rv_name
+			return true
+		end
+	end
+	return false
 end
 
 """
 	rvs(f::DiscreteFactor)::Vector{DiscreteRV}
 
-Return all random variables participating in the given factor `f`.
-
-## Examples
-```jldoctest
-julia> f = DiscreteFactor("f", [DiscreteRV("A")], [([false], 0.5), ([true], 0.5)])
-f
-julia> rvs(f)
-1-element Vector{DiscreteRV}:
- A
-```
+Return an iterator over the random variables participating in the given factor `f`.
 """
-function rvs(f::DiscreteFactor)::Vector{DiscreteRV}
-	return f.rvs
+function rvs(f::DiscreteFactor)::Base.Generator{Vector{DiscreteRV}, typeof(identity)}
+	return (rv for rv in f.rvs)
 end
 
 """
 	rvpos(f::DiscreteFactor, rv::DiscreteRV)::Int
 
 Return the position of random variable `rv` in factor `f`.
-
-## Examples
-```jldoctest
-julia> a = DiscreteRV("A")
-A
-julia> f = DiscreteFactor("f", [a], [([false], 0.5), ([true], 0.5)])
-f
-julia> rvpos(f, a)
-1
-```
 """
-function rvpos(f::DiscreteFactor, rv::DiscreteRV)::Int
-	@assert rv in rvs(f)
-	return findfirst(x -> x == rv, rvs(f))
+function rvpos(f::DiscreteFactor, rv_name::String)::Union{Int, Nothing}
+	return findfirst(x -> name(x) == rv_name, rvs(f))
 end
 
 """
@@ -109,8 +75,9 @@ end
 Set the potentials of the factor `f` to `sdp`
 """
 function set_potentials!(f::DiscreteFactor, sdp::SparseDiscretePotentials)
+	# TODO: further checks that they are fitting
+
 	f.potentials = sdp
-	# do further checks
 end
 
 
@@ -130,11 +97,9 @@ Return the potential of the factor `f` with the evidence (configuration)
 `conf`.
 
 ## Examples
-```jldoctest
-julia> f = DiscreteFactor("f", [DiscreteRV("A")], [((false,), 0.2), ((true,), 0.8)])
-f
-julia> potential(f, (true,))
-0.8
+```@example
+f = DiscreteFactor("f", [DiscreteRV("A")], [((false,), 0.2), ((true,), 0.8)])
+pot = potential(f, (true,))
 ```
 """
 function potential(f::Factor, conf::Tuple)::Union{Nothing, AbstractFloat}
@@ -147,55 +112,10 @@ end
 
 get the indices of configuration for a dict containing a mapping of a rv name to a value
 """
-function get_configuration_index(f::Factor, dict::Dict{String,Any})::ConfigurationIndex
+function get_configuration_index(f::Factor, dict::Dict{String, Any})::ConfigurationIndex
 	@assert Set(name.(rvs(f))) == Set(keys(dict)) "the given dict is not compatible to the rvs connected to the factor"
 	tuple_with_values = Tuple(dict[name(rv)] for rv in rvs(f))
 	return configuration_index(range.(rvs(f)), tuple_with_values)
-end
-
-"""
-	is_unknown(f::Factor)::Bool
-
-Check whether the factor `f` is unknown.
-
-## Examples
-```jldoctest
-julia> f = DiscreteFactor("f", [DiscreteRV("A")], [([false], 0.2), ([true], 0.8)])
-f
-julia> is_unknown(f)
-false
-julia> f2 = DiscreteFactor("f2", [DiscreteRV("A")], [])
-f2
-julia> is_unknown(f2)
-true
-```
-"""
-function is_unknown(f::Factor)::Bool
-	return isempty(potentials(f))
-end
-
-"""
-	is_valid(f::Factor)::Bool
-
-Check whether the factor `f` is valid (i.e., all potentials are specified).
-
-## Examples
-```jldoctest
-julia> f = DiscreteFactor("f", [DiscreteRV("A")], [([false], 0.2), ([true], 0.8)])
-f
-julia> is_valid(f)
-true
-julia> f2 = DiscreteFactor("f2", [DiscreteRV("A")], [])
-f2
-julia> is_valid(f2)
-false
-```
-"""
-function is_valid(f::Factor)::Bool
-	for c in collect(Base.Iterators.product(map(x -> range(x), f.rvs)...))
-		isnan(potential(f, [i for i in c])) && return false
-	end
-	return true
 end
 
 """

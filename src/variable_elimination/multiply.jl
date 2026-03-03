@@ -1,35 +1,42 @@
 export multiply!
 
-function multiply!(fg::FactorGraph,  factor_names::Vector{String}, new_factor_name::String)
-    @assert length(factor_names) > 1 "there has to be more than one factor"
-    # for each factor containing rv given by the name
-    factors = [get_factor(fg, factor_name) for factor_name in factor_names]
-    rvs_names = [Set(name.(rvs(fac))) for fac in factors]
+function create_new_factor_with_multiplied_potentials(factors::Vector{DiscreteFactor}, name_new_factor::String)::DiscreteFactor
+    rvs_of_factors = [collect(rvs(f)) for f in factors]
+    rvs_new_factor = unique(Iterators.flatten(rvs_of_factors))
+    new_dict = Dict()
 
-    common_rvs_names = intersect(rvs_names...)
-    # one factor with more than common rvs the other factors only common rvs
-    sorted_factors = sort(factors, by=(x -> length(rvs(x))), rev=true)
-    for fac in sorted_factors[2:end]
-        @assert Set(name.(rvs(fac))) == common_rvs_names "the other factors (here $(name(fac))) can only have the common rvs be present"
-    end
+    # get index masks for the original factor indices; nothing if index is not present
+    index_masks = [indexin(rvs_new_factor, factor) for factor in factors]
 
-    # iterate main factors., multiply with the other common factors
-    main_factor = sorted_factors[1]
+    # fill the new dict 
+	for configuration in RangeCartesianProduct(range.(rvs_new_factor))
+        """
+        configurations_for_factors = [Tuple(configuration[i] for i in index_masks[idx] if !isnothing(i)) for idx in 1:length(factors)]
+        values = [potential(f, configurations_for_factors[idx]) for (idx, f) in enumerate(factors)]
+		new_dict[configuration] = reduce(*, values)
+        """
 
-    @assert length(rvs(f1)) <= length(common_rvs_names) + 1 "factor $(name(f1)) has $(length(rvs(f1))) random variables"
-    @assert length(rvs(f2)) <= length(common_rvs_names) + 1 "factor $(name(f2)) has $(length(rvs(f2))) random variables"
-
-    # continue here
-    get_configuration_index
-
-    for (k, v) in sdp.dict
-        
-		new_key = Tuple(k[i] for i in eachindex(k) if i != rv_index)
-		if haskey(new_sdp.dict, new_key)
-			new_sdp.dict[new_key] += v
-		else
-			new_sdp.dict[new_key] = v
-		end
+        # multiply all potentials. First the configuration is projected to match the factors rvs (order)
+        new_dict[configuration] = prod(
+            potential(f, Tuple(configuration[i] for i in mask if !isnothing(i)))
+            for (f, mask) in zip(factors, index_masks)
+        )
 	end
 
+    # create new factor
+	return DiscreteFactor(name_new_factor, rvs_new_factor, SparseDiscretePotentials(new_dict))
+end
+
+function multiply!(fg::FactorGraph, factors::Vector{DiscreteFactor}, name_new_factor::String)
+    @assert length(factors) > 1 "there has to be more than one factor"
+    @assert !has_factor(fg, name_new_factor) "The name $name_new_factor for the new factor exists already"
+
+    new_factor = create_new_factor_with_multiplied_potentials(factors, name_new_factor)
+
+    # remove old factors
+    for fac in factors
+        rem_factor!(fg, fac)
+    end
+
+    add_factor!(fg, new_factor)
 end

@@ -153,7 +153,7 @@ end
     @test test_fg == get_fg_sum_out_treat()
 
     # multiply f2 and f3`
-    # test_fg = get_fg_sum_out_treat() # with rv treat summed out
-    # multiply!(test_fg, ["f2", "f3"], "f23")
+    test_fg = get_fg_sum_out_treat() # with rv treat summed out
+    multiply!(test_fg, ["f2", "f3"], "f23")
     # @test test_fg == get_fg_multiply_f2_f3()
 end

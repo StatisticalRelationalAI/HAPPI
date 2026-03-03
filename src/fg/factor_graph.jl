@@ -82,11 +82,20 @@ Remove the random variable with name `name` from the factor graph `fg`.
 Return `true` on success, else `false`.
 """
 function rem_rv!(fg::FactorGraph, name::AbstractString)::Bool
-	!has_rv(fg, name) && return false # name(rv) -> name
-	delete!(fg.rvs, name)
+	rv = get_rv(fg, name)
+	!isnothing(rv) && return false
 
-	# remove from rvs_edges
+	# remove from rvs dict, rvs_edges and from factor
+	delete!(fg.rvs, name)
 	delete!(fg.rv_edges, name)
+
+	# remove from factors and factor_edges that are connected to rvs
+	for fac in factors(fg)
+		if has_r
+		factor_edges
+	end
+
+
 	return true
 end
 
@@ -116,6 +125,9 @@ Return `true` on success, else `false`.
 """
 function add_factor!(fg::FactorGraph, f::Factor)::Bool
 	has_factor(fg, name(f)) && return false
+
+	# TODO: add edges for rvs given in factor f
+
 	fg.factors[name(f)] = f
 	fg.factor_edges[name(f)] = Set(name.(rvs(f)))
 	return true
@@ -151,6 +163,8 @@ function rem_factor!(fg::FactorGraph, name::AbstractString)::Bool
 
 	# remove from factor_edges
 	delete!(fg.factor_edges, name)
+
+	# TODO: remove from rv edges
 	return true
 end
 
@@ -199,6 +213,23 @@ function edges(fg::FactorGraph, node::Union{Factor, RandVar})::Set{Union{RandVar
 		return connected_factors(fg, node)
 	else
 		return connected_rvs(fg, node)
+	end
+end
+
+# TODO: factor contains vector of rvs
+function remove_disconnected_nodes!(fg::FactorGraph)
+	# remove disconnected random variables
+	for rv in rvs(fg)
+		if !haskey(fg.rv_edges, name(rv))
+			rem_rv!(fg, name(rv))
+		end
+	end
+
+	# remove disconnected factors
+	for fac in factors(fg)
+		if !haskey(fg.factor_edges, name(fac))
+			rem_factor!(fg, name(fac))
+		end
 	end
 end
 
@@ -282,65 +313,6 @@ function rem_edge!(fg::FactorGraph, f::Factor, rv::RandVar)::Bool
 	return rem_edge!(fg, rv, f)
 end
 
-"""
-	unknown_factors(fg::FactorGraph)::Vector{Factor}
-
-Return all unknown (missing) factors in `fg`. (no potentials given)
-"""
-function unknown_factors(fg::FactorGraph)::Vector{Factor}
-	return [f for f in factors(fg) if is_unknown(f)]
-end
-
-"""
-	is_valid(fg::FactorGraph)::Bool
-
-Check whether the factor graph `fg` is valid.
-"""
-function is_valid(fg::FactorGraph)::Bool
-	for f in factors(fg)
-		is_valid(f) || return false
-		length(edges(fg, f)) == length(rvs(f)) || return false
-		all(x -> has_edge(fg, f, x), rvs(f)) || return false
-	end
-	return true
-end
-
-"""
-	reachable(fg::FactorGraph, from::RandVar, to::RandVar)::Bool
-
-Check whether a random variable `to` is reachable from a random variable
-`from` in a factor graph `fg`.
-"""
-function reachable(fg::FactorGraph, from::RandVar, to::RandVar)::Bool
-	from == to && return true
-
-	visited = Set{Union{RandVar, Factor}}()
-	queue::Vector{Union{RandVar, Factor}} = [from]
-	while !isempty(queue)
-		node = pop!(queue)
-		push!(visited, node)
-
-		for nbr in edges(fg, node)
-			isa(nbr, RandVar) && nbr == to && return true
-			!(nbr in visited) && push!(queue, nbr)
-		end
-	end
-	return false
-end
-
-"""
-	is_connected(fg::FactorGraph)::Bool
-
-Check whether the factor graph `fg` is connected (i.e., every random
-variable is connected via a path to any other random variable).
-"""
-function is_connected(fg::FactorGraph)::Bool
-	# TODO: Use a cache for efficiency
-	for a in rvs(fg), b in rvs(fg)
-		reachable(fg, a, b) || return false
-	end
-	return true
-end
 
 """
 	Base.deepcopy(fg::FactorGraph)::FactorGraph

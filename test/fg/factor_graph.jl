@@ -1,11 +1,3 @@
-if isdefined(@__MODULE__, :LanguageServer)
-  @info "Using VS Code workaround..."
-  include("../../src/hACP.jl")
-  using .hACP
-else
-  using hACP
-end
-
 using Test
 
 @testset "factor_graph" begin

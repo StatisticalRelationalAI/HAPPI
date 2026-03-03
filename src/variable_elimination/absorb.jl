@@ -1,11 +1,12 @@
 export absorb_evidence!
 
 # nothing = no evidence
-# rvs evidence maps the name of the random variable to a value (nothing for no evidence)
+# rvs evidence maps the name of the random variable to a value (nothing / no key for no evidence)
 function absorb_evidence!(fg::FactorGraph, rvs_evidence::Dict{String, <:Any})
     # for each factor containing rv in the evidence
     
-    for rv_name in filter!(x -> !isnothing(x), collect(keys(rvs_evidence)))
+    rv_names_with_evidence = filter(x -> !isnothing(x), collect(keys(rvs_evidence)))
+    for rv_name in rv_names_with_evidence
         rv = get_rv(fg, rv_name)
 
         # iterate affected factors
@@ -16,9 +17,6 @@ function absorb_evidence!(fg::FactorGraph, rvs_evidence::Dict{String, <:Any})
 
             # remove edge (before modifying the rv, else its hash changes)
             rem_edge!(fg, rv, factor)
-
-            # remove rv
-            rem_rv!(factor, rv)
         end
 
         # remove random variable from graph
