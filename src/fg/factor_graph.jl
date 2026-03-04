@@ -91,8 +91,7 @@ function rem_rv!(fg::FactorGraph, name::AbstractString)::Bool
 
 	# remove from factors and factor_edges that are connected to rvs
 	for fac in factors(fg)
-		if has_r
-		factor_edges
+		# TODO: continue here
 	end
 
 

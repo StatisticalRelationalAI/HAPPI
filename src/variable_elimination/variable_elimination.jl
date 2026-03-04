@@ -11,7 +11,8 @@ function variable_elimination!(fg::FactorGraph, query::Query)
     # 2) eliminate non-query variables
     while !isempty(setdiff(name.(collect(rvs(fg))), [query.query_var]))
         u = online_greedy_heuristic(fg, query.query_var)
-        factors_connected_to_u = 
+        factors_connected_to_u = connected_factors(fg, u)
+        
         # multiply factors that are connected to the rv
         multiply!(fg, connected_rvs(fg, u))
 
