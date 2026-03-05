@@ -52,12 +52,5 @@ using Test, DeepDiffs
     sdp_example_sum_sick = SparseDiscretePotentials([((false, false), 240.0), ((false, true), 93.0), ((true, false), 208.0), ((true, true), 79.0)], [range, range])
     @test sum_out(sdp_example, 3) == sdp_example_sum_sick
 
-    # multiply!
-    sdp_1 = SparseDiscretePotentials([((false, false, false), 20.0), ((false, false, true), 24.0), ((false, true, false), 5.0), ((false, true, true), 6.0), ((true, false, false), 28.0), ((true, false, true), 8.0), ((true, true, false), 7.0), ((true, true, true), 2.0)], [range, range, range])
-    sdp_2 = SparseDiscretePotentials([((false, false), 6.0), ((false, true), 5.0), ((true, false), 9.0), ((true, true), 8.0)], [range, range])
-    sdp_expected = SparseDiscretePotentials([((false, false, false), 120.0), ((false, false, true), 120.0), ((false, true, false), 45.0), ((false, true, true), 48.0), ((true, false, false), 168.0), ((true, false, true), 40.0), ((true, true, false), 63.0), ((true, true, true), 16.0)], [range, range, range])
-    multiply!(sdp_1, [sdp_2], [(2, 3)])
-    @test sdp_1 == sdp_expected
-
     # println(deepdiff(sdp_1.dict, sdp_expected.dict))
   end

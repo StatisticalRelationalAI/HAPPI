@@ -75,7 +75,7 @@ end
 Set the potentials of the factor `f` to `sdp`
 """
 function set_potentials!(f::DiscreteFactor, sdp::SparseDiscretePotentials)
-	# TODO: further checks that they are fitting
+	# TODO: further checks that they are fitting (? maybe not)
 
 	f.potentials = sdp
 end

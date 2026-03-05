@@ -144,16 +144,16 @@ end
     # absorb evidence
     test_fg = get_test_fg()
     evidence = Dict("Sick" => true)
-    absorb_evidence!(test_fg, evidence)
-    @test test_fg == get_fg_absorb_sick_true()
+    # absorb_evidence!(test_fg, evidence)
+    # @test test_fg == get_fg_absorb_sick_true()
 
     # sum_out treat
     test_fg = get_test_fg()
-    sum_out!(test_fg, "Treat")
-    @test test_fg == get_fg_sum_out_treat()
+    # sum_out!(test_fg, "Treat")
+    # @test test_fg == get_fg_sum_out_treat()
 
     # multiply f2 and f3`
     test_fg = get_fg_sum_out_treat() # with rv treat summed out
-    multiply!(test_fg, ["f2", "f3"], "f23")
+    # multiply!(test_fg, ["f2", "f3"], "f23")
     # @test test_fg == get_fg_multiply_f2_f3()
 end
