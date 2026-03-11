@@ -35,4 +35,11 @@ using Test
   @test set_evidence!(rv_new, "lol") == false && evidence(rv_new) == "hello"
   @test set_evidence!(rv, 3) == true
   @test evidence(rv) == 3
+
+  # hash and equality
+  rv = DiscreteRV("E", FiniteRange(Set([1, 2, 3])), 2)
+  @test rv == DiscreteRV("E", FiniteRange(Set([1, 2, 3])), 2)
+  @test rv != DiscreteRV("F", FiniteRange(Set([1, 2, 3])), 2) && rv != DiscreteRV("E", FiniteRange(Set([1, 2, 4])), 2) && rv != DiscreteRV("E", FiniteRange(Set([1, 2, 3])), 1)
+  @test hash(rv) == hash(DiscreteRV("E", FiniteRange(Set([1, 2, 3])), 2))
+  @test hash(rv) != hash(DiscreteRV("F", FiniteRange(Set([1, 2, 3])), 2)) && hash(rv) != hash(DiscreteRV("E", FiniteRange(Set([1, 2, 4])), 2)) && hash(rv) != hash(DiscreteRV("E", FiniteRange(Set([1, 2, 3])), 1))
 end

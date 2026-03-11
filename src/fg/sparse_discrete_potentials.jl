@@ -1,4 +1,4 @@
-export Potentials, DiscretePotentials, SparseDiscretePotentials, summed_squared_difference, mean_potential, absorb_evidence, sum_out
+export Potentials, DiscretePotentials, SparseDiscretePotentials, summed_squared_difference, mean_potential, absorb_evidence, sum_out, is_valid
 
 """
     Potentials is a function that maps the cartesian product of ranges of random variables to a potential
@@ -47,6 +47,35 @@ function SparseDiscretePotentials(potentials::Vector{<:Tuple{<:Tuple, Float64}},
 end
 
 """
+	get_potential(sdp::SparseDiscretePotentials, conf_index::ConfigurationIndex)::Union{Nothing, Float64}
+
+Get the potential for a configuration index. Returns nothing if index is not available.
+"""
+function get_potential(sdp::SparseDiscretePotentials, conf_index::ConfigurationIndex)::Union{Nothing, Float64}
+	!haskey(sdp.dict, conf_index) && return false
+	return sdp.dict[conf_index]
+end
+
+"""
+	is_valid(sdp::SparseDiscretePotentials, ranges::AbstractVector{<:FiniteRange})
+
+Check if the potentials `sdp` are valid given a vector of ranges.
+"""
+function is_valid(sdp::SparseDiscretePotentials, ranges::AbstractVector{<:FiniteRange})
+	length(keys(sdp.dict)) == 0 && return true # no configurations given => true ?
+	
+	# length of configuration (key in the dict) should be the same
+	length(ranges) != length(first(keys(sdp.dict))) && return false
+
+	# check if all keys are a valid configuration
+	for config_index_tuple in keys(sdp.dict)
+		isnothing(config_index_tuple) && return false
+	end
+
+	return true
+end
+
+"""
 	summed_squared_difference(p1::SparseDiscretePotentials, p2::SparseDiscretePotentials)::AbstractFloat
 
 Calculate the summed squared difference between two potentials.
@@ -79,13 +108,13 @@ function mean_potential(potentials::AbstractVector{SparseDiscretePotentials})::S
 end
 
 """
-	absorb_evidence(sdp::SparseDiscretePotentials, evidence::Tuple, ranges::AbstractVector{<:FiniteRange})::SparseDiscretePotentials
+	absorb_evidence(sdp::SparseDiscretePotentials, evidence::Tuple, original_ranges::AbstractVector{<:FiniteRange})::SparseDiscretePotentials
 
-The evidence contains a configuration for a factor. Nothing indicates that the random variable at this position is ignored! eg. (nothing, 3, false, nothing)
+The evidence contains a configuration for a factor. Nothing indicates that the random variable at this position is ignored! eg. (nothing, 3, false, nothing). The original ranges of the factor should be passed.
 """
-function absorb_evidence(sdp::SparseDiscretePotentials, evidence::Tuple, ranges::AbstractVector{<:FiniteRange})::SparseDiscretePotentials
+function absorb_evidence(sdp::SparseDiscretePotentials, evidence::Tuple, original_ranges::AbstractVector{<:FiniteRange})::SparseDiscretePotentials
 	# convert to configuration_index
-	evidence_configuration_index_mask = configuration_index_mask(ranges, evidence)
+	evidence_configuration_index_mask = configuration_index_mask(original_ranges, evidence)
 	new_sdp = SparseDiscretePotentials()
 	projection_mask = map(isnothing, evidence_configuration_index_mask) # which indices in the tuple should be kept
 

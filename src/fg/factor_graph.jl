@@ -1,4 +1,4 @@
-export FactorGraph, rvs, numrvs, add_rv!, has_rv, get_rv, rem_rv!, factors, numfactors, add_factor!, has_factor, get_factor, rem_factor!, numnodes, connected_factors, connected_rvs, add_edge!, has_edge, rem_edge!
+export FactorGraph, rvs, numrvs, add_rv!, has_rv, get_rv, rem_rv!, factors, numfactors, add_factor!, has_factor, get_factor, rem_factor!, numnodes, connected_factors, connected_rvs, add_edge!, has_edge, rem_edge!, index_rv, index_factor
 
 """
 A Factor Graph.
@@ -10,20 +10,43 @@ A Factor Graph.
 - factor_edge: edges (saved double for faster access)
 """
 struct FactorGraph
-	rvs::Dict{AbstractString, RandVar}
-	factors::Dict{AbstractString, Factor}
+	rvs::Dict{String, RandVar}
+	factors::Dict{String, Factor}
 	factor_edges::Dict{String, Set{String}} # mutable struct -> not as key or element because hash may change
 	rv_edges::Dict{String, Set{String}}
 	FactorGraph() = new(Dict(), Dict(), Dict(), Dict())
 end
 
-function index_rv(fg::FactorGraph, name::String)::Union{Nothing, Int}
-	return findfirst(x -> x.name == name, collect(rvs(fg)))
+# internal function
+function find_index(matching_func, iterator)::Union{Nothing, Int}
+    for (index, value) in enumerate(iterator)
+        if matching_func(value)
+            return index
+        end
+    end
+    return nothing # Return nothing if not found
 end
 
-function index_factor(fg::FactorGraph, name::String)::Union{Nothing, Int}
-	return findfirst(x -> x.name == name, collect(factors(fg)))
+# vvv Deprecated vvv
+# if a rv / factor is added its index SHOULD be the index of the last rv / factor + 1
+"""
+	index_rv(fg::FactorGraph, rv_name::String)::Union{Nothing, Int}
+
+return the index of the Random Variable given the `rv_name`.
+"""
+function index_rv(fg::FactorGraph, rv_name::String)::Union{Nothing, Int}
+	return find_index(x -> name(x) == rv_name, rvs(fg))
 end
+
+"""
+	index_factor(fg::FactorGraph, factor_name::String)::Union{Nothing, Int}
+
+return the index of the Factor given the `factor_name`.
+"""
+function index_factor(fg::FactorGraph, factor_name::String)::Union{Nothing, Int}
+	return find_index(x -> name(x) == factor_name, factors(fg))
+end
+# ^^^ Deprecated ^^^
 
 """
 	rvs(fg::FactorGraph)::Base.ValueIterator
@@ -41,19 +64,6 @@ Return the number of random variables in the factor graph `fg`.
 """
 function numrvs(fg::FactorGraph)::Int
 	return length(keys(fg.rvs))
-end
-
-"""
-	add_rv!(fg::FactorGraph, rv::RandVar)::Bool
-
-Add the random variable `rv` to the factor graph `fg`.
-Return `true` on success, else `false`.
-"""
-function add_rv!(fg::FactorGraph, rv::RandVar)::Bool
-	has_rv(fg, name(rv)) && return false
-	fg.rvs[name(rv)] = rv
-	fg.rv_edges[name(rv)] = Set()
-	return true
 end
 
 """
@@ -76,29 +86,6 @@ function get_rv(fg::FactorGraph, name::AbstractString)::Union{RandVar, Nothing}
 end
 
 """
-	rem_rv!(fg::FactorGraph, name::AbstractString)::Bool
-
-Remove the random variable with name `name` from the factor graph `fg`.
-Return `true` on success, else `false`.
-"""
-function rem_rv!(fg::FactorGraph, name::AbstractString)::Bool
-	rv = get_rv(fg, name)
-	!isnothing(rv) && return false
-
-	# remove from rvs dict, rvs_edges and from factor
-	delete!(fg.rvs, name)
-	delete!(fg.rv_edges, name)
-
-	# remove from factors and factor_edges that are connected to rvs
-	for fac in factors(fg)
-		# TODO: continue here
-	end
-
-
-	return true
-end
-
-"""
 	factors(fg::FactorGraph)::Base.ValueIterator
 
 Return all factors in the given factor graph `fg`.
@@ -117,22 +104,6 @@ function numfactors(fg::FactorGraph)::Int
 end
 
 """
-	add_factor!(fg::FactorGraph, f::Factor)::Bool
-
-Add the factor `f` to the factor graph `fg`.
-Return `true` on success, else `false`.
-"""
-function add_factor!(fg::FactorGraph, f::Factor)::Bool
-	has_factor(fg, name(f)) && return false
-
-	# TODO: add edges for rvs given in factor f
-
-	fg.factors[name(f)] = f
-	fg.factor_edges[name(f)] = Set(name.(rvs(f)))
-	return true
-end
-
-"""
 	has_factor(fg::FactorGraph, name::AbstractString)::Bool
 
 Check whether the factor graph `fg` contains the factor with name `name`.
@@ -148,23 +119,6 @@ Return the factor with name `name` in `fg`.
 """
 function get_factor(fg::FactorGraph, name::AbstractString)::Union{Nothing, Factor}
 	return get(fg.factors, name, nothing)
-end
-
-"""
-	rem_factor!(fg::FactorGraph, name::AbstractString)::Bool
-
-Remove the factor with name `name` from the factor graph `fg`.
-Return `true` on success, else `false`.
-"""
-function rem_factor!(fg::FactorGraph, name::AbstractString)::Bool
-	!has_factor(fg, name(f)) && return false
-	delete!(fg.factors, name)
-
-	# remove from factor_edges
-	delete!(fg.factor_edges, name)
-
-	# TODO: remove from rv edges
-	return true
 end
 
 """
@@ -215,6 +169,119 @@ function edges(fg::FactorGraph, node::Union{Factor, RandVar})::Set{Union{RandVar
 	end
 end
 
+"""
+	has_edge(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
+
+Check whether the factor graph `fg` contains an edge between the random
+variable `rv` and the factor `f`.
+"""
+function has_edge(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
+	b1 = f in edges(fg, rv)
+	b2 = rv in edges(fg, f)
+	return b1 && b2
+end
+
+"""
+	has_edge(fg::FactorGraph, f::Factor, rv::RandVar)::Bool
+
+Check whether the factor graph `fg` contains an edge between the random
+variable `rv` and the factor `f`.
+"""
+function has_edge(fg::FactorGraph, f::Factor, rv::RandVar)::Bool
+	return has_edge(fg, rv, f)
+end
+
+### Functions that change the Graph ###
+
+"""
+	add_rv!(fg::FactorGraph, rv::RandVar)::Bool
+
+Add the random variable `rv` to the factor graph `fg`.
+Return `true` on success, else `false`.
+"""
+function add_rv!(fg::FactorGraph, rv::RandVar)::Bool
+	has_rv(fg, name(rv)) && return false
+	fg.rvs[name(rv)] = rv
+	fg.rv_edges[name(rv)] = Set()
+	return true
+end
+
+# restriction on deletion because potentials in factor have to be updated if a rv is removed
+"""
+	rem_rv!(fg::FactorGraph, rv_name::String)::Bool
+
+Remove the random variable with name `rv_name` from the factor graph `fg`.
+Only possible if RV is not connected to any Factor.
+Return `true` on success, else `false`.
+"""
+function rem_rv!(fg::FactorGraph, rv_name::String)::Bool
+	rv = get_rv(fg, rv_name)
+	isnothing(rv) && return false # when rv is not given dont return
+	@assert haskey(fg.rv_edges, rv_name) # if it is given there should be an entry in the rv_edges dict
+	!isempty(fg.rv_edges[rv_name]) && return false
+
+	# check factors and factor_edges that are potentially connected to rvs
+	for (k, v) in fg.factor_edges
+		(v in fg.factor_edges[k]) && return false
+	end
+
+	# check that the factors itself have no "references" on the rv
+	for fac in factors(fg)
+		any(x -> name(x) == rv_name, rvs(fac)) && return false 
+	end
+
+	# remove from rvs dict, rvs_edges and from factor
+	delete!(fg.rvs, rv_name)
+	delete!(fg.rv_edges, rv_name)
+
+	return true
+end
+
+"""
+	add_factor!(fg::FactorGraph, f::Factor)::Bool
+
+Add the factor `f` to the factor graph `fg`.
+Return `true` on success, else `false`.
+"""
+function add_factor!(fg::FactorGraph, f::Factor)::Bool
+	# factor with name should not exist
+	has_factor(fg, name(f)) && return false
+
+	# rv have to exist in the factor graph
+	for rv in rvs(f)
+		if !has_rv(fg, name(rv))
+			return false
+		end
+	end
+
+	# add factor and its edges
+	fg.factors[name(f)] = f
+	fg.factor_edges[name(f)] = Set(name.(rvs(f)))
+	for rv in rvs(f)
+		push!(fg.rv_edges[name(rv)], name(f))
+	end
+	
+	return true
+end
+
+"""
+	rem_factor!(fg::FactorGraph, name::AbstractString)::Bool
+
+Remove the factor with name `name` from the factor graph `fg`.
+Return `true` on success, else `false`.
+"""
+function rem_factor!(fg::FactorGraph, factor_name::AbstractString)::Bool
+	factor = get_factor(fg, factor_name)
+	isnothing(factor) && return false
+	delete!(fg.factors, factor)
+
+	# remove from factor_edges
+	delete!(fg.factor_edges, name)
+
+	# TODO: remove from rv edges
+	return true
+end
+
 # TODO: factor contains vector of rvs
 function remove_disconnected_nodes!(fg::FactorGraph)
 	# remove disconnected random variables
@@ -247,6 +314,9 @@ function add_edge!(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
 	push!(fg.rv_edges[name(rv)], name(f))
 	push!(fg.factor_edges[name(f)], name(rv))
 	return true
+
+	# TODO: potentials have to be updated for the factor
+	# add empty potentials ?
 end
 
 """
@@ -258,28 +328,6 @@ Return `true` on success, else `false`.
 """
 function add_edge!(fg::FactorGraph, f::Factor, rv::RandVar)::Bool
 	return add_edge!(fg, rv, f)
-end
-
-"""
-	has_edge(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
-
-Check whether the factor graph `fg` contains an edge between the random
-variable `rv` and the factor `f`.
-"""
-function has_edge(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
-	b1 = f in edges(fg, rv)
-	b2 = rv in edges(fg, f)
-	return b1 && b2
-end
-
-"""
-	has_edge(fg::FactorGraph, f::Factor, rv::RandVar)::Bool
-
-Check whether the factor graph `fg` contains an edge between the random
-variable `rv` and the factor `f`.
-"""
-function has_edge(fg::FactorGraph, f::Factor, rv::RandVar)::Bool
-	return has_edge(fg, rv, f)
 end
 
 """

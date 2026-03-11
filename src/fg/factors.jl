@@ -1,4 +1,4 @@
-export Factor, DiscreteFactor, name, rvs, rvpos, set_potentials!, potentials, potential, get_configuration_index
+export Factor, DiscreteFactor, name, rvs, rvpos, index_rv, set_potentials!, potentials, potential, get_configuration_index, get_rv, update_rvs_and_potentials!
 
 """
 	Factor
@@ -42,13 +42,27 @@ end
 
 Returns true if the Random Variable is connected to the factor
 """
-function has_rv(f::Factor, rv_name::String)
+function has_rv(f::Factor, rv_name::String)::Bool
 	for rv in f.rvs
 		if name(rv) == rv_name
 			return true
 		end
 	end
 	return false
+end
+
+"""
+	get_rv(f::Factor, rv_name::String)
+
+Returns the Random Variable with the name `rv_name` if it is connected to the factor
+"""
+function get_rv(f::Factor, rv_name::String)::Union{Nothing, DiscreteRV}
+	for rv in rvs(f)
+		if name(rv) == rv_name
+			return rv
+		end
+	end
+	return nothing
 end
 
 """
@@ -69,15 +83,43 @@ function rvpos(f::DiscreteFactor, rv_name::String)::Union{Int, Nothing}
 	return findfirst(x -> name(x) == rv_name, rvs(f))
 end
 
+# ALIAS 
+"""
+	index_rv(factor::DiscreteFactor, rv_name::String)::Union{Nothing, Int}
+
+return the index of the Random Variable given the `rv_name`.
+"""
+function index_rv(f::DiscreteFactor, rv_name::String)::Union{Nothing, Int}
+	return rvpos(f, rv_name)
+end
+
+
+"""
+	update_rvs_and_potentials!(f::Factor, new_rvs::Vector{DiscreteRV}, new_potentials::SparseDiscretePotentials)::Bool
+
+Update RVS of the factor itself
+"""
+function update_rvs_and_potentials!(f::Factor, new_rvs::Vector{DiscreteRV}, new_potentials::SparseDiscretePotentials)::Bool
+	@assert length(new_rvs) >= 1 "there are no elements in rv_names"
+
+	# check potentials
+	!is_valid(new_potentials, range.(new_rvs)) && return false
+	
+	f.rvs = new_rvs
+	f.potentials = new_potentials
+
+	return true
+end
+
 """
 	set_potentials!(f::DiscreteFactor, sdp::SparseDiscretePotentials)
 
-Set the potentials of the factor `f` to `sdp`
+Set the potentials of the factor `f` to `sdp`. 
 """
-function set_potentials!(f::DiscreteFactor, sdp::SparseDiscretePotentials)
-	# TODO: further checks that they are fitting (? maybe not)
-
+function set_potentials!(f::DiscreteFactor, sdp::SparseDiscretePotentials)::Bool
+	!is_valid(sdp, range.(collect(rvs(f)))) && return false
 	f.potentials = sdp
+	return true
 end
 
 
@@ -103,8 +145,8 @@ pot = potential(f, (true,))
 ```
 """
 function potential(f::Factor, conf::Tuple)::Union{Nothing, AbstractFloat}
-	# get configuration in the order accoring to the potential
-	return get(f.potentials, join(conf, ","), NaN)
+	config_index = configuration_index(conf, range.(collect(rvs(f))))
+	return potential(f.sdp, config_index)
 end
 
 """
@@ -115,7 +157,7 @@ get the indices of configuration for a dict containing a mapping of a rv name to
 function get_configuration_index(f::Factor, dict::Dict{String, Any})::ConfigurationIndex
 	@assert Set(name.(rvs(f))) == Set(keys(dict)) "the given dict is not compatible to the rvs connected to the factor"
 	tuple_with_values = Tuple(dict[name(rv)] for rv in rvs(f))
-	return configuration_index(range.(rvs(f)), tuple_with_values)
+	return configuration_index(range.(collect(rvs(f))), tuple_with_values)
 end
 
 """
