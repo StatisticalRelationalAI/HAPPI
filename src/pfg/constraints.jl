@@ -1,3 +1,5 @@
+export Constraint, RConstraint, TopConstraint, logvars, add_lvs!, add_assignment!
+
 abstract type Constraint end
 
 """

@@ -1,3 +1,5 @@
+export groups_to_pfg
+
 function groups_to_pfg(fg::FactorGraph, cpr::ColorPassingResult, fgc::FactorGraphCache)
 	return groups_to_pfg(fg, cpr.rvs_colors, cpr.factor_colors, fgc.commutative_args_cache, fgc.histogram_cache)
 end

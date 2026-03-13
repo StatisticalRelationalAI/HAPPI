@@ -1,3 +1,5 @@
+export DataBase, schema, tables, table_names, add_table!, get_table, has_table, get_ids, set_ids!
+
 """
 	Database
 

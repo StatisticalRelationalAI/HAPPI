@@ -27,9 +27,16 @@ function create_new_factor_with_multiplied_potentials(factors::Vector{DiscreteFa
 	return DiscreteFactor(name_new_factor, rvs_new_factor, SparseDiscretePotentials(new_dict))
 end
 
-function multiply!(fg::FactorGraph, factors::Vector{DiscreteFactor}, name_new_factor::String)
+"""
+    multiply!(fg::FactorGraph, factor_names::Vector{String}, name_new_factor::String)
+
+multiply the potantials of the factors given by their names and create a new factor
+"""
+function multiply!(fg::FactorGraph, factor_names::Vector{String}, name_new_factor::String)
     @assert length(factors) > 1 "there has to be more than one factor"
     @assert !has_factor(fg, name_new_factor) "The name $name_new_factor for the new factor exists already"
+    factors = [get_factor(fg, fac_name) for fac_name in factor_names]
+    @assert !any(x -> isnothing(x), factors) 
 
     new_factor = create_new_factor_with_multiplied_potentials(factors, name_new_factor)
 

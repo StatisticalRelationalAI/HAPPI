@@ -1,3 +1,5 @@
+export Parfactor, name, prvs, logvars, potentials, potentials_ordered, potential, set_potentials!, constraint, set_constraint!
+
 """
 	Parameterized Factor
 

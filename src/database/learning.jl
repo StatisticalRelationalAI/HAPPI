@@ -1,3 +1,5 @@
+export construct_fg!, learn_pfg!, empty_pfg
+
 """
 	construct_fg!(db::DataBase, epsilon::Float64)::Tuple{ParfactorGraph, Vector{Query}}
 

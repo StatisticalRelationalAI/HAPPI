@@ -1,3 +1,5 @@
+export LogVar, name, domain, domain_size
+
 """
 	A Logical Variable.
 

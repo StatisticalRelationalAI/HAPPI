@@ -1,3 +1,5 @@
+export compute_clusters!
+
 """
 	compute_clusters!(db::DataBase, epsilon::Float64)::Dict
 

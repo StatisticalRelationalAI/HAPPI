@@ -1,4 +1,7 @@
-export FactorGraph, rvs, numrvs, add_rv!, has_rv, get_rv, rem_rv!, factors, numfactors, add_factor!, has_factor, get_factor, rem_factor!, numnodes, connected_factors, connected_rvs, add_edge!, has_edge, rem_edge!, index_rv, index_factor
+export FactorGraph, rvs, numrvs, has_rv, get_rv, 
+factors, numfactors, has_factor, get_factor,  numnodes, connected_factors, connected_rvs, has_edge,
+add_rv!, rem_rv!, add_factor!, rem_factor!, add_edge!, rem_edge!,
+index_rv, index_factor # deprecated
 
 """
 A Factor Graph.
@@ -267,7 +270,7 @@ end
 """
 	rem_factor!(fg::FactorGraph, name::AbstractString)::Bool
 
-Remove the factor with name `name` from the factor graph `fg`.
+Remove the factor with name `name` from the factor graph `fg` and the edges.
 Return `true` on success, else `false`.
 """
 function rem_factor!(fg::FactorGraph, factor_name::AbstractString)::Bool
@@ -277,26 +280,40 @@ function rem_factor!(fg::FactorGraph, factor_name::AbstractString)::Bool
 
 	# remove from factor_edges
 	delete!(fg.factor_edges, name)
+	for rv in connected_rvs(fg, factor)
+		delete!(fg.rv_edges[name(rv)], factor_name)
+	end
 
-	# TODO: remove from rv edges
 	return true
 end
 
 # TODO: factor contains vector of rvs
+
+"""
+	remove_disconnected_nodes!(fg::FactorGraph)
+
+Given the information in the FactorGraph, remove nodes that have no edge anymore
+(The factors representation is not updated)
+"""
 function remove_disconnected_nodes!(fg::FactorGraph)
 	# remove disconnected random variables
 	for rv in rvs(fg)
-		if !haskey(fg.rv_edges, name(rv))
-			rem_rv!(fg, name(rv))
+		if haskey(fg.rv_edges, name(rv)) && isempty(fg.rv_edges[name(rv)])
+			# the entries in the values of fg.factor_edges should be symetrical!
+			@assert rem_rv!(fg, name(rv))
 		end
 	end
 
 	# remove disconnected factors
+	# not necesary because factors in the graph should always have a rv
+	"""
 	for fac in factors(fg)
 		if !haskey(fg.factor_edges, name(fac))
-			rem_factor!(fg, name(fac))
+			# the entries in the values of fg.rv_edges should be symetrical!
+			@assert rem_factor!(fg, name(fac))
 		end
 	end
+	"""
 end
 
 """
@@ -336,7 +353,7 @@ end
 Remove the edge between the random variable `rv` and the factor `f` from
 the factor graph `fg`.
 Return `true` on success, else `false`.
-IMPORTANT: remove edge before changing the factor isself!!!
+IMPORTANT: DOES NOT CHANGE THE REFERENCES IN FACTOR! USE `update_rvs_and_potentials!` for that
 """
 function rem_edge!(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
 	!has_edge(fg, rv, f) && return false
@@ -344,7 +361,6 @@ function rem_edge!(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
 	# remove from fg
 	delete!(fg.factor_edges[name(f)], name(rv))
 	# if no values still the empty set should persist
-
 	delete!(fg.rv_edges[name(rv)], name(f))
 	return true
 end
@@ -355,6 +371,7 @@ end
 Remove the edge between the random variable `rv` and the factor `f` from
 the factor graph `fg`.
 Return `true` on success, else `false`.
+IMPORTANT: DOES NOT CHANGE THE REFERENCES IN FACTOR! USE `update_rvs_and_potentials!` for that
 """
 function rem_edge!(fg::FactorGraph, f::Factor, rv::RandVar)::Bool
 	return rem_edge!(fg, rv, f)

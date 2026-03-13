@@ -1,3 +1,5 @@
+export model_to_blog
+
 """
 	model_to_blog(pfg::ParfactorGraph, io::IO = stdout)
 

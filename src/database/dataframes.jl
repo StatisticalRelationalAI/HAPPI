@@ -1,3 +1,5 @@
+export dataframe_to_array, dataframe_to_num!, df_col_range
+
 IntOrFloatType = Union{Type{Int}, Type{Float64}}
 
 """

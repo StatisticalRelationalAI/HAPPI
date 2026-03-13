@@ -1,3 +1,5 @@
+export full_join
+
 """
 	full_join(db::DataBase)::DataFrame
 

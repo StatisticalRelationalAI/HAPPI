@@ -1,4 +1,4 @@
-export Factor, DiscreteFactor, name, rvs, rvpos, index_rv, set_potentials!, potentials, potential, get_configuration_index, get_rv, update_rvs_and_potentials!
+export Factor, DiscreteFactor, name, has_rv, get_rv, rvs, rvpos, index_rv, update_rvs_and_potentials!, set_potentials!, potentials, potential, get_configuration_index, print_potentials
 
 """
 	Factor

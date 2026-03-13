@@ -1,3 +1,5 @@
+export PRV, name, range, logvars, counted_over, counted_in, is_crv
+
 import Base: range
 
 """
