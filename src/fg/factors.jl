@@ -148,19 +148,14 @@ function potentials(f::DiscreteFactor)::DiscretePotentials
 end
 
 """
-	potential(conf::Vector, f::DiscreteFactor)::AbstractFloat
+	potential(f::DiscreteFactor, conf::Tuple)::Union{Nothing, AbstractFloat}
 
 Return the potential of the factor `f` with the evidence (configuration)
 `conf`.
-
-## Examples
-```@example
-f = DiscreteFactor("f", [DiscreteRV("A")], [((false,), 0.2), ((true,), 0.8)])
-pot = potential(f, (true,))
-```
 """
 function potential(f::DiscreteFactor, conf::Tuple)::Union{Nothing, AbstractFloat}
 	config_index = configuration_index(range.(collect(rvs(f))), conf)
+	isnothing(config_index) && return nothing
 	return get_potential(f.potentials, config_index)
 end
 
@@ -169,7 +164,7 @@ end
 
 get the indices of configuration for a dict containing a mapping of a rv name to a value
 """
-function get_configuration_index(f::Factor, dict::Dict{String, Any})::ConfigurationIndex
+function get_configuration_index(f::Factor, dict::Dict{String, Any})::Union{Nothing, ConfigurationIndex}
 	@assert Set(name.(rvs(f))) == Set(keys(dict)) "the given dict is not compatible to the rvs connected to the factor"
 	tuple_with_values = Tuple(dict[name(rv)] for rv in rvs(f))
 	return configuration_index(range.(collect(rvs(f))), tuple_with_values)

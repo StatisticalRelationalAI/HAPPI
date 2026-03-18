@@ -29,7 +29,8 @@ Returns nothing if any value has not a valid index.
 """
 function configuration_index(vec_fr::AbstractVector{<:FiniteRange}, values::Tuple)::Union{Nothing, ConfigurationIndex}
     range_length = length(vec_fr)
-    @assert range_length == length(values) "length of range-vector $(range_length) is not equal to the length of the values-vector $(length(values))"
+    range_length != length(values) && return nothing
+    # @assert range_length == length(values) "length of range-vector $(range_length) is not equal to the length of the values-vector $(length(values))"
 
     indices = []
     for (idx, value) in enumerate(values)

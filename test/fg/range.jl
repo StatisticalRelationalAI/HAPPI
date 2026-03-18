@@ -72,6 +72,7 @@ end
   @test configuration_index([finite_range4, finite_range3], ("schwer", false)) == (3, 1)
   @test isnothing(configuration_index([finite_range4, finite_range3], ("lol", false)))
   @test isnothing(configuration_index([finite_range4, finite_range3], ("schwer", 2)))
+  @test isnothing(configuration_index([finite_range4, finite_range3], (2,)))
 end
 
 @testitem "get configuration index mask" begin
