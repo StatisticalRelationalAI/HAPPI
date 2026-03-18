@@ -7,6 +7,7 @@ else
 end
 
 using Test, DeepDiffs
+include("fg/compare_factor_graphs.jl")
 
 function get_test_fg()::FactorGraph
     fg = FactorGraph()
@@ -155,5 +156,5 @@ end
     # multiply f2 and f3`
     test_fg = get_fg_sum_out_treat() # with rv treat summed out
     multiply!(test_fg, ["f2", "f3"], "f23")
-    @test test_fg == get_fg_multiply_f2_f3()
+    @test test_fg ==ₜ get_fg_multiply_f2_f3()
 end

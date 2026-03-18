@@ -146,13 +146,15 @@ Original like [Counting Belief Proopagation, Kersting et. al  (Color Passing)]
 function assigncolors_ccp!(
     node_colors::Dict{RandVar,Int},
     rv_signatures::Dict{RandVar,Vector{Tuple{Int,Int}}},
+    evidence::Dict{String, Any},
     fg::FactorGraph
 )::Bool
     colors = Dict()
     current_color = 0
     changed = false
     for rv in rvs(fg)
-        key = isempty(rv_signatures) ? (range(rv), evidence(rv)) : rv_signatures[rv]
+        rv_evidence = evidence[name(rv)] ? haskey(evidence, name(rv)) : nothing
+        key = isempty(rv_signatures) ? (range(rv), rv_evidence) : rv_signatures[rv]
         if !haskey(colors, key)
             colors[key] = current_color
             current_color += 1

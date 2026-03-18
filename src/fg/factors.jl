@@ -22,9 +22,24 @@ mutable struct DiscreteFactor <: Factor # mutable because of set_potentials!
 	rvs::Vector{DiscreteRV} # necessary to also determin rvspos
 	potentials::SparseDiscretePotentials
 	
+	"""
+		DiscreteFactor(name::String, rvs::Vector{DiscreteRV}, potentials::Vector{<:Tuple{<:Tuple, Float64}})
+
+	Create a DiscreteFactor with the random variables `rvs` and potentials given like [((false,), 0.5), ((true,), 0.5)]
+	"""
 	function DiscreteFactor(name::String, rvs::Vector{DiscreteRV}, potentials::Vector{<:Tuple{<:Tuple, Float64}})
 		pots = SparseDiscretePotentials(potentials, range.(rvs))
 		new(name, rvs, pots)
+	end
+
+	"""
+		DiscreteFactor(name::String, rvs::Vector{DiscreteRV}, potentials::SparseDiscretePotentials)
+
+	Create a DiscreteFactor with the random variables `rvs` and potentials `potentials`
+	"""
+	function DiscreteFactor(name::String, rvs::Vector{DiscreteRV}, potentials::SparseDiscretePotentials)
+		@assert is_valid(potentials, range.(rvs)) "the given potentials are not compatible to the random variables"
+		new(name, rvs, potentials)
 	end
 end
 
@@ -133,7 +148,7 @@ function potentials(f::DiscreteFactor)::DiscretePotentials
 end
 
 """
-	potential(f::Factor, conf::Vector)::AbstractFloat
+	potential(conf::Vector, f::DiscreteFactor)::AbstractFloat
 
 Return the potential of the factor `f` with the evidence (configuration)
 `conf`.
@@ -144,9 +159,9 @@ f = DiscreteFactor("f", [DiscreteRV("A")], [((false,), 0.2), ((true,), 0.8)])
 pot = potential(f, (true,))
 ```
 """
-function potential(f::Factor, conf::Tuple)::Union{Nothing, AbstractFloat}
-	config_index = configuration_index(conf, range.(collect(rvs(f))))
-	return potential(f.sdp, config_index)
+function potential(f::DiscreteFactor, conf::Tuple)::Union{Nothing, AbstractFloat}
+	config_index = configuration_index(range.(collect(rvs(f))), conf)
+	return get_potential(f.potentials, config_index)
 end
 
 """

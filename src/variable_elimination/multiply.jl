@@ -1,12 +1,15 @@
 export multiply!
 
 function create_new_factor_with_multiplied_potentials(factors::Vector{DiscreteFactor}, name_new_factor::String)::DiscreteFactor
-    rvs_of_factors = [collect(rvs(f)) for f in factors]
-    rvs_new_factor = unique(Iterators.flatten(rvs_of_factors))
+    rvs_of_all_factors = [collect(rvs(f)) for f in factors] 
+    rvs_new_factor = unique(Iterators.flatten(rvs_of_all_factors)) # all unique rvs that are present in any factor and are thus in the new factor
     new_dict = Dict()
 
-    # get index masks for the original factor indices; nothing if index is not present
-    index_masks = [indexin(rvs_new_factor, factor) for factor in factors]
+    # for projection of the rvs for the old factors ragarding the order of the new factors rvs; eg [[1, 2, 3], [2, 3]]
+    index_masks = []
+    for old_factor in factors
+        push!(index_masks, [findfirst(==(rv) ,rvs_new_factor) for rv in rvs(old_factor)])
+    end
 
     # fill the new dict 
 	for configuration in RangeCartesianProduct(range.(rvs_new_factor))
@@ -33,7 +36,7 @@ end
 multiply the potantials of the factors given by their names and create a new factor
 """
 function multiply!(fg::FactorGraph, factor_names::Vector{String}, name_new_factor::String)
-    @assert length(factors) > 1 "there has to be more than one factor"
+    @assert length(factor_names) > 1 "there has to be more than one factor"
     @assert !has_factor(fg, name_new_factor) "The name $name_new_factor for the new factor exists already"
     factors = [get_factor(fg, fac_name) for fac_name in factor_names]
     @assert !any(x -> isnothing(x), factors) 
@@ -41,8 +44,8 @@ function multiply!(fg::FactorGraph, factor_names::Vector{String}, name_new_facto
     new_factor = create_new_factor_with_multiplied_potentials(factors, name_new_factor)
 
     # remove old factors
-    for fac in factors
-        rem_factor!(fg, fac)
+    for factor_name in factor_names
+        @assert rem_factor!(fg, factor_name)
     end
 
     add_factor!(fg, new_factor)

@@ -15,9 +15,6 @@ module hACP
     ColorPassingResult, advanced_color_passing!, color_passing, 
     initalize_factor_colors_h_acp!, hierarchical_advanced_color_passing!,
 
-    # main
-    Query, blog_to_queries, query_to_blog,
-
     # hierarchical_clustering
     distance_1DEED, hierarchical_clustering,
 
@@ -45,7 +42,6 @@ module hACP
     include("pfg/prvs.jl")
     include("pfg/parfactors.jl")
     include("pfg/parfactor_graph.jl")
-    include("pfg/blog_parser.jl")
     include("pfg/ground.jl")
 
     include("helper.jl")
@@ -57,6 +53,8 @@ module hACP
     include("fg/fg_to_pfg.jl")
 
     include("queries.jl")
+    include("BLOG/query_blog_conversion.jl")
+    include("BLOG/model_to_blog.jl")
 
     include("database/learning.jl")
     include("database/dataframes.jl")

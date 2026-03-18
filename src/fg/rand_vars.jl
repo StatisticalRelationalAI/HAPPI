@@ -1,6 +1,6 @@
 import Base: range
 
-export RandVar, DiscreteRV, name, range, evidence, set_evidence!
+export RandVar, DiscreteRV, name, range
 
 """
 	RandVar
@@ -16,12 +16,11 @@ abstract type RandVar end
 Struct that represents a discrete random variable
 """
 mutable struct DiscreteRV <: RandVar
-	name::AbstractString
+	name::String
 	range::FiniteRange
-	evidence_index::Int # is the index of the evidence in the range representation. -1 means no evidence given
 
 	"""
-		DiscreteRV(n::AbstractString, r::FiniteRange, ev::Any)
+		DiscreteRV(n::String, r::FiniteRange, ev::Any)
 
 	If evidence is invalid no evidence will be set
 
@@ -30,17 +29,15 @@ mutable struct DiscreteRV <: RandVar
 	rv3 = DiscreteRV("C", FiniteRange(Set(["low", "medium", "high"])), "high")
 	```
 	"""
-	function DiscreteRV(n::AbstractString, r::FiniteRange, evidence::Any)
-		rv = new(n, r, -1) # first initialize with no evidence
-		set_evidence!(rv, evidence)
-		return rv
+	function DiscreteRV(n::String, r::FiniteRange)
+		return new(n, r)
 	end
 end
 
 """
 	DiscreteRV(n::AbstractString, r::FiniteRange)::DiscreteRV
 
-Create a Discrete RV with the given range and no evidence
+Create a Discrete RV with the given range
 
 # Examples
 ```@example
@@ -48,13 +45,13 @@ rv = DiscreteRV("B", FiniteRange(Set(["low", "medium", "high"])))
 ```
 """
 function DiscreteRV(n::AbstractString, r::FiniteRange)::DiscreteRV
-	return DiscreteRV(n, r, -1)
+	return DiscreteRV(n, r)
 end
 
 """
 	DiscreteRV(n::AbstractString)::DiscreteRV
 
-Create a Discrete RV with boolean range and no evidence
+Create a Discrete RV with boolean range
 
 # Examples
 ```@example
@@ -62,7 +59,7 @@ rv = DiscreteRV("C")
 ```
 """
 function DiscreteRV(n::AbstractString)::DiscreteRV
-	return DiscreteRV(n, FiniteRange(Set([true, false])), -1)
+	return DiscreteRV(n, FiniteRange(Set([true, false])))
 end
 
 
@@ -84,41 +81,15 @@ function range(rv::DiscreteRV)::FiniteRange
 	return rv.range
 end
 
-"""
-	evidence(rv::RandVar)::Any
-
-Return the evidence of the random variable `rv`. 
-If no evidence is set, nothing is returned.
-"""
-function evidence(rv::RandVar)::Union{Any, Nothing}
-	return value(rv.range, rv.evidence_index)
-end
-
-"""
-	set_evidence!(rv::RandVar, val::Any)::Bool
-
-Set the evidence of the random variable `rv` to `val`.
-Return `true` on success, else `false`.
-"""
-function set_evidence!(rv::RandVar, val::Any)::Bool
-	idx = index(rv.range, val)
-	if !isnothing(idx)
-		rv.evidence_index = idx
-		return true
-	end
-	return false
-end
-
 # Base functions
 function Base.deepcopy(rv::DiscreteRV)::DiscreteRV
-	return DiscreteRV(name(rv), deepcopy(range(rv)), evidence(rv))
+	return DiscreteRV(name(rv), deepcopy(range(rv)))
 end
 function Base.:(==)(rv1::RandVar, rv2::RandVar)::Bool
-	return rv1.name == rv2.name && rv1.range == rv2.range &&
-		rv1.evidence_index == rv2.evidence_index
+	return rv1.name == rv2.name && rv1.range == rv2.range
 end
 function Base.hash(rv::RandVar, h::UInt)::UInt
-    return hash(rv.name, hash(rv.range, hash(rv.evidence_index, h)))
+    return hash(rv.name, hash(rv.range, h))
 end
 function Base.show(io::IO, rv::RandVar)
 	print(io, name(rv))

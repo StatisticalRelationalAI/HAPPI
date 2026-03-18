@@ -22,11 +22,11 @@ using Test
   @test name(f) == "f"
 
   # rvs, has_rv rvpos
-  rvs2 = [DiscreteRV("A"), DiscreteRV("B", FiniteRange(Set(["hello", "whats", "up"])), "whats")]
+  rvs2 = [DiscreteRV("A"), DiscreteRV("B", FiniteRange(Set(["hello", "whats", "up"])))]
   potentials2 = [((false, "hello"), 0.12), ((false, "whats"), 0.23), ((false, "up"), 0.07), ((true, "hello"), 0.21), ((true, "whats"), 3.23), ((true, "up"), 5.0)]
   f2 = DiscreteFactor("f2", rvs2, potentials2)
   @test collect(rvs(f2)) == rvs2
-  @test get_rv(f2, "A") == DiscreteRV("A") && get_rv(f2, "B") == DiscreteRV("B", FiniteRange(Set(["hello", "whats", "up"])), "whats") && isnothing(get_rv(f2, "C"))
+  @test get_rv(f2, "A") == DiscreteRV("A") && get_rv(f2, "B") == DiscreteRV("B", FiniteRange(Set(["hello", "whats", "up"]))) && isnothing(get_rv(f2, "C"))
   @test has_rv(f2, "A") == true && has_rv(f2, "B") == true && has_rv(f2, "C") == false
   @test rvpos(f2, "A") == 1 && rvpos(f2, "B") == 2 && isnothing(rvpos(f2, "C"))
 

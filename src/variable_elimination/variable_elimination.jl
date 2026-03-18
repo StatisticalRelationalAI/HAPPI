@@ -4,6 +4,11 @@ include("multiply.jl")
 
 export variable_elimination!
 
+"""
+    variable_elimination!(fg::FactorGraph, query::Query)
+
+perform variable elimination on a factor graph given a Query `query`
+"""
 function variable_elimination!(fg::FactorGraph, query::Query)
     # 1) absorb evidence
     absorb_evidence!(fg, query.evidence)
@@ -14,7 +19,7 @@ function variable_elimination!(fg::FactorGraph, query::Query)
         factors_connected_to_u = connected_factors(fg, u)
         
         # multiply factors that are connected to the rv
-        multiply!(fg, connected_rvs(fg, u))
+        multiply!(fg, connected_factors(fg, u))
 
         # TODO: continue here
     end

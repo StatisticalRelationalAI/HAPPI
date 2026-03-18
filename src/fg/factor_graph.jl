@@ -268,7 +268,7 @@ function add_factor!(fg::FactorGraph, f::Factor)::Bool
 end
 
 """
-	rem_factor!(fg::FactorGraph, name::AbstractString)::Bool
+	rem_factor!(fg::FactorGraph, factor_name::AbstractString)::Bool
 
 Remove the factor with name `name` from the factor graph `fg` and the edges.
 Return `true` on success, else `false`.
@@ -276,11 +276,14 @@ Return `true` on success, else `false`.
 function rem_factor!(fg::FactorGraph, factor_name::AbstractString)::Bool
 	factor = get_factor(fg, factor_name)
 	isnothing(factor) && return false
-	delete!(fg.factors, factor)
+	delete!(fg.factors, factor_name)
 
 	# remove from factor_edges
-	delete!(fg.factor_edges, name)
+	delete!(fg.factor_edges, factor_name)
+
+	println("%%%%%", connected_rvs(fg, factor))
 	for rv in connected_rvs(fg, factor)
+		println("###### delete rv_edge for $(name(rv)) $(factor_name)")
 		delete!(fg.rv_edges[name(rv)], factor_name)
 	end
 

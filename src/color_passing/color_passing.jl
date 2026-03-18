@@ -91,6 +91,7 @@ Re-assign colors to the random variables in `fg` based on the signatures
 function assigncolors_cp!(
 	node_colors::Dict{RandVar, Int},
 	rv_signatures::Dict{RandVar, Vector{Tuple{Int, Int}}},
+	evidence::Dict{String, Any},
 	fg::FactorGraph
 )::Bool
 	colors = Dict()
@@ -99,10 +100,10 @@ function assigncolors_cp!(
 	# random variables with the same signatures / (range and evidence at init) get assigned the same color, else the color is differing
 	for rv in rvs(fg)
 		# range(rv): the possible realisations of that random variable
-		# evidence(rv): fixed value of the rv, can be "None" or element of range(rv)
 		# when rv doesnt have a signature (eg. at init): cluster by (range, evidence) tuple
 		# same range and evidence => same solor
-		key = isempty(rv_signatures) ? (range(rv), evidence(rv)) : rv_signatures[rv]
+		rv_evidence = evidence[name(rv)] ? haskey(evidence, name(rv)) : nothing
+		key = isempty(rv_signatures) ? (range(rv), rv_evidence) : rv_signatures[rv]
 		if !haskey(colors, key)
 			colors[key] = current_color
 			current_color += 1
