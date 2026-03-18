@@ -1,4 +1,4 @@
-export Potentials, DiscretePotentials, SparseDiscretePotentials, summed_squared_difference, mean_potential, absorb_evidence, sum_out, is_valid
+export Potentials, DiscretePotentials, SparseDiscretePotentials, summed_squared_difference, mean_potential, absorb_evidence, sum_out, is_valid, get_potential
 
 """
     Potentials is a function that maps the cartesian product of ranges of random variables to a potential
@@ -52,24 +52,38 @@ end
 Get the potential for a configuration index. Returns nothing if index is not available.
 """
 function get_potential(sdp::SparseDiscretePotentials, conf_index::ConfigurationIndex)::Union{Nothing, Float64}
-	!haskey(sdp.dict, conf_index) && return false
+	!haskey(sdp.dict, conf_index) && return nothing
 	return sdp.dict[conf_index]
 end
 
 """
 	is_valid(sdp::SparseDiscretePotentials, ranges::AbstractVector{<:FiniteRange})
 
-Check if the potentials `sdp` are valid given a vector of ranges.
+Check if the indices of a potentials `sdp` are valid given a vector of ranges.
+Does not check if ranges are fully covered by the indices.
 """
 function is_valid(sdp::SparseDiscretePotentials, ranges::AbstractVector{<:FiniteRange})
-	length(keys(sdp.dict)) == 0 && return true # no configurations given => true ?
+	# configurations given return true
+	if length(keys(sdp.dict)) == 0
+		return true
+	end 
 	
 	# length of configuration (key in the dict) should be the same
-	length(ranges) != length(first(keys(sdp.dict))) && return false
+	range_lengths = length.(ranges)
+	if length(ranges) != length(first(keys(sdp.dict))) 
+		return false
+	end
 
 	# check if all keys are a valid configuration
 	for config_index_tuple in keys(sdp.dict)
-		isnothing(config_index_tuple) && return false
+
+		# check for each range that the config index is in its indexrange
+		for (idx, range) in enumerate(ranges)
+			config_tuple_index = config_index_tuple[idx]
+			if config_tuple_index < 1 || config_tuple_index > length(range)
+				return false
+			end
+		end
 	end
 
 	return true

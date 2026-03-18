@@ -1,6 +1,9 @@
 # run in tests folder: julia --project=. runtests.jl
-using Test
+using Test, TestItemRunner
 
+@run_package_tests
+
+"""
 @testset "hACP Tests" begin
     include("hierarchical_ordering.jl")
 end
@@ -13,3 +16,4 @@ end
     include("variable_elimination.jl")
     include("fg/factor_graph.jl")
 end
+"""

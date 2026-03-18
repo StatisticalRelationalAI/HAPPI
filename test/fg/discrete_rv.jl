@@ -8,23 +8,30 @@ end
 
 using Test
 
-@testset "discrete_rv" begin
-  # create discrete rv
+@testitem "create discrete rv" begin
   rv = DiscreteRV("A")
-  @test rv.name == "A" && rv.range == FiniteRange(Set([true, false]))
+  @test rv.name == "A"
+  @test rv.range == FiniteRange(Set([true, false]))
+end
 
-  # create non boolean discrete_rv
+@testitem "create non boolean discrete_rv" begin
   fr = FiniteRange(Set([1, 2, 3]))
   rv = DiscreteRV("B", fr)
-  @test rv.name == "B" && rv.range == fr
+  @test rv.name == "B" 
+  @test rv.range == fr
   rv = DiscreteRV("C", fr)
-  @test rv.name == "C" && rv.range == fr
+  @test rv.name == "C" 
+  @test rv.range == fr
+end
 
-  # other methods
-  @test name(rv) == "C"
+@testitem "name and range" begin
+  fr = FiniteRange(Set([1, 2, 3]))
+  rv = DiscreteRV("B", fr)
+  @test name(rv) == "B"
   @test range(rv) == fr
+end
 
-  # hash and equality
+@testitem "hash and equality" begin
   rv = DiscreteRV("E", FiniteRange(Set([1, 2, 3])))
   @test rv == DiscreteRV("E", FiniteRange(Set([1, 2, 3])))
   @test rv != DiscreteRV("F", FiniteRange(Set([1, 2, 3]))) 
