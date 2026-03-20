@@ -6,7 +6,7 @@ else
   using hACP
 end
 
-using Test
+using TestItemRunner
 
 @testitem "create discrete rv" begin
   rv = DiscreteRV("A")

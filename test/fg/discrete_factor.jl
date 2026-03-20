@@ -6,7 +6,7 @@ else
   using hACP
 end
 
-using Test
+using TestItemRunner
 
 @testitem "construct discrete factor" begin
   vec_rvs = [DiscreteRV("A")]

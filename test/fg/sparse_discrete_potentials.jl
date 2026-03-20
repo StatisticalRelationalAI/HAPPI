@@ -6,7 +6,7 @@ else
   using hACP
 end
 
-using Test
+using TestItemRunner
 
 @testitem "create empty potentials" begin
     potentials = SparseDiscretePotentials()

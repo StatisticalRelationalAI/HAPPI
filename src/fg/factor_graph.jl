@@ -179,8 +179,8 @@ Check whether the factor graph `fg` contains an edge between the random
 variable `rv` and the factor `f`.
 """
 function has_edge(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
-	b1 = f in edges(fg, rv)
-	b2 = rv in edges(fg, f)
+	b1 = haskey(fg.rv_edges, name(rv)) && name(f) in fg.rv_edges[name(rv)]
+	b2 = haskey(fg.factor_edges, name(f)) && name(rv) in fg.factor_edges[name(f)]
 	return b1 && b2
 end
 
@@ -281,10 +281,9 @@ function rem_factor!(fg::FactorGraph, factor_name::AbstractString)::Bool
 	# remove from factor_edges
 	delete!(fg.factor_edges, factor_name)
 
-	println("%%%%%", connected_rvs(fg, factor))
-	for rv in connected_rvs(fg, factor)
-		println("###### delete rv_edge for $(name(rv)) $(factor_name)")
-		delete!(fg.rv_edges[name(rv)], factor_name)
+	# remove from rv_edges
+	for key in keys(fg.rv_edges)
+		delete!(fg.rv_edges[key], factor_name)
 	end
 
 	return true
@@ -320,30 +319,34 @@ function remove_disconnected_nodes!(fg::FactorGraph)
 end
 
 """
-	add_edge!(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
+	add_edge!(fg::FactorGraph, rv_name::String, factor_name::String)::Bool
 
-Add an edge between the random variable `rv` and the factor `f` to the
-factor graph `fg`.
+Add an edge between the random variable given by `rv_name` and the factor given by `factor_name` to the
+factor graph `fg`. 
+DOES NOT UPDATE THE POTENTIALS AND RV-LIST OF THE FACTOR !
 Return `true` on success, else `false`.
 """
-function add_edge!(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
-	@assert has_factor(fg, name(f)) "factor $(name(f)) is not known in the factor graph"
-	@assert has_rv(fg, name(rv)) "rv $(name(rv)) is not known in the factor graph"
+function add_edge!(fg::FactorGraph, rv::RandVar, factor::Factor)::Bool
+	# check if factor exists in fg
+	!has_factor(fg, name(factor)) && return false
+	!has_rv(fg, name(rv)) && return false
 
-	has_edge(fg, rv, f) && return false
-	push!(fg.rv_edges[name(rv)], name(f))
-	push!(fg.factor_edges[name(f)], name(rv))
+	# check if edge exists already
+	has_edge(fg, rv, factor) && return false
+
+	push!(fg.rv_edges[name(rv)], name(factor))
+	push!(fg.factor_edges[name(factor)], name(rv))
 	return true
 
-	# TODO: potentials have to be updated for the factor
-	# add empty potentials ?
+	# Potentials are not updated here!
 end
 
 """
-	add_edge!(fg::FactorGraph, f::Factor, rv::RandVar)::Bool
+	add_edge!(fg::FactorGraph, factor::Factor, rv::RandVar)::Bool
 
-Add an edge between the random variable `rv` and the factor `f` to the
-factor graph `fg`.
+Add an edge between the random variable given by `rv_name` and the factor given by `factor_name` to the
+factor graph `fg`. 
+DOES NOT UPDATE THE POTENTIALS AND RV-LIST OF THE FACTOR !
 Return `true` on success, else `false`.
 """
 function add_edge!(fg::FactorGraph, f::Factor, rv::RandVar)::Bool

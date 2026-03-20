@@ -6,7 +6,7 @@ else
   using hACP
 end
 
-using Test
+using TestItemRunner
 
 @testsnippet TestSetupSnippet begin
   function add_one_rv!(fg::FactorGraph, rv_name="A")
@@ -40,17 +40,26 @@ end
   @test numnodes(fg) == 2 && numrvs(fg) == 1 && numfactors(fg) == 1
 end
 
-@testitem "add rvs!, has_rv" begin
+@testitem "add rvs!" begin
   fg = FactorGraph()
-  @test has_rv(fg, "A") == false
+  # add rv to empty fg
   @test add_rv!(fg, DiscreteRV("A")) == true
-  @test has_rv(fg, "A") == true
   @test length(keys(fg.rvs)) == 1
   @test get(fg.rvs, "A", nothing) == DiscreteRV("A")
   @test fg.rv_edges == Dict("A" => Set())
   @test fg.factors == Dict()
   @test fg.factor_edges == Dict()
-  @test add_rv!(fg, DiscreteRV("A")) == false # name already taken
+
+  # rv name already taken
+  @test add_rv!(fg, DiscreteRV("A")) == false
+end
+
+@testitem "has_rv" begin
+    fg = FactorGraph()
+    @test has_rv(fg, "A") == false
+    fg.rvs["A"] = DiscreteRV("A")
+	  fg.rv_edges["A"] = Set()
+    @test has_rv(fg, "A") == true
 end
 
 @testitem "rvs" begin
@@ -68,14 +77,40 @@ end
   @test get_rv(fg, "A") == DiscreteRV("A")
 end
 
-@testitem "add_factor!, has_factor" begin
+@testitem "add_factor!" begin
   fg = FactorGraph()
+  rv_a = DiscreteRV("A")
+  f1 = DiscreteFactor("f1", [rv_a], [((false,), 2.3), ((true,), 1.7)])
+
+  # rv is not present in FactorGraph
+  @test add_factor!(fg, f1) == false
+
+  # rv is given in FG
+  add_rv!(fg, rv_a)
+  @test add_factor!(fg, f1) == true
+  @test fg.factors["f1"] == f1 && fg.factor_edges["f1"] == Set(["A"]) && fg.rv_edges["A"] == Set(["f1"]) && length(fg.rv_edges) == 1
+
+  # factor name already exists
+  @test add_factor!(fg, DiscreteFactor("f1", [rv_a], [((false,), 2.3), ((true,), 1.7)])) == false 
+end
+
+@testitem "has_factor, get_factor" begin
+  fg = FactorGraph()
+
+  @test has_factor(fg, "A") == false
+  @test has_factor(fg,"f1") == false
+  @test isnothing(get_factor(fg, "A"))
+  @test isnothing(get_factor(fg, "f1"))
+
   rv_a = DiscreteRV("A")
   add_rv!(fg, rv_a)
   f1 = DiscreteFactor("f1", [rv_a], [((false,), 2.3), ((true,), 1.7)])
-  @test add_factor!(fg, f1) == true
-  @test fg.factors["f1"] == f1 && fg.factor_edges["f1"] == Set(["A"]) && fg.rv_edges["A"] == Set(["f1"]) && length(fg.rv_edges) == 1
-  @test add_factor!(fg, DiscreteFactor("f1", [rv_a], [((false,), 2.3), ((true,), 1.7)])) == false # name already exists
+  add_factor!(fg, f1)
+
+  @test has_factor(fg, "A") == false
+  @test has_factor(fg,"f1") == true
+  @test isnothing(get_factor(fg, "A"))
+  @test get_factor(fg, "f1") == f1
 end
 
 @testitem "factors" setup=[TestSetupSnippet] begin
@@ -95,16 +130,102 @@ end
   @test !any(x -> x == "C", values(fg.factor_edges))
 end
 
-@testitem "remove rv connected to any factors" begin
-  add_rv!(fg, DiscreteRV("C", FiniteRange(Set([1, 2, 3]))))
-  @test false
+@testitem "rem_rv! rv connected to factor" setup=[TestSetupSnippet] begin
+  fg = FactorGraph()
+  (rv_a, f1) = add_one_rv_and_factor!(fg)
+  @test rem_rv!(fg, name(rv_a)) == false
+  @test has_rv(fg, "A") == true
+  @test fg.rv_edges["A"] == Set(["f1"])
+  @test fg.factor_edges["f1"] == Set(["A"])
 end
 
-@testitem "edges, connected_factors, connected_rvs" begin
+@testitem "rem_factor!" setup=[TestSetupSnippet] begin
   fg = FactorGraph()
+  @test rem_factor!(fg, "f1") == false
+  (rv_a, f1) = add_one_rv_and_factor!(fg)
+  @test rem_factor!(fg, "f1") == true
+  @test length(fg.factors) == 0
+  @test haskey(fg.factor_edges, "f1") == false
+  @test fg.rv_edges["A"] == Set()
+end
+
+@testitem "edges, connected_factors, connected_rvs" setup=[TestSetupSnippet] begin
+  fg = FactorGraph()
+  rv_a = DiscreteRV("A")
+  f1 = DiscreteFactor("f1", [rv_a], [((false,), 2.3), ((true,), 1.7)])
+
   @test connected_rvs(fg, f1) == Set() && connected_factors(fg, rv_a) == Set()
   @test edges(fg, rv_a) == Set() && edges(fg, f1) == Set()
-  (rv_a, f1) = add_one_rv_and_factor!(fg)
+  add_rv!(fg, rv_a)
+  add_factor!(fg, f1)
+  
   @test connected_rvs(fg, f1) == Set([rv_a]) && connected_factors(fg, rv_a) == Set([f1])
   @test edges(fg, rv_a) == Set([f1]) && edges(fg, f1) == Set([rv_a])
+end
+
+@testitem "has_edge" setup=[TestSetupSnippet] begin
+  fg = FactorGraph()
+  rv_a = DiscreteRV("A")
+  f1 = DiscreteFactor("f1", [rv_a], [((false,), 2.3), ((true,), 1.7)])
+
+  # both nodes are not given or just rv
+  @test has_edge(fg, f1, rv_a) == false
+  add_rv!(fg, rv_a)
+  @test has_edge(fg, f1, rv_a) == false
+
+  # nodes are connected and given
+  add_factor!(fg, f1)
+  @test has_edge(fg, f1, rv_a) == true
+
+  # nodes are given but not connected
+  rv_b = DiscreteRV("B")
+  add_rv!(fg, rv_b)
+  @test has_edge(fg, f1, rv_b) == false
+end
+
+@testitem "add_edge!" setup=[TestSetupSnippet] begin
+  fg = FactorGraph()
+  rv_a = DiscreteRV("A")
+  rv_b = DiscreteRV("B")
+  f1 = DiscreteFactor("f1", [rv_a], [((false,), 2.3), ((true,), 1.7)])
+
+  add_rv!(fg, rv_a)
+  add_rv!(fg, rv_b)
+  add_factor!(fg, f1)
+
+  # edge exists already
+  @test add_edge!(fg, f1, rv_a) == false
+
+  # new edge
+  @test add_edge!(fg, f1, rv_b) == true
+  @test fg.factor_edges["f1"] == Set(["A", "B"])
+  @test fg.rv_edges["A"] == Set(["f1"])
+  @test fg.rv_edges["B"] == Set(["f1"])
+end
+
+@testitem "rem_edge!" setup=[TestSetupSnippet] begin
+  fg = FactorGraph()
+  rv_a = DiscreteRV("A")
+  rv_b = DiscreteRV("B")
+  f1 = DiscreteFactor("f1", [rv_a], [((false,), 2.3), ((true,), 1.7)])
+
+  # remove edge on empty FactorGraph
+  @test rem_edge!(fg, rv_a, f1) == false
+
+  add_rv!(fg, rv_a)
+  add_rv!(fg, rv_b)
+  add_factor!(fg, f1)
+  add_edge!(fg, f1, rv_b)
+
+  # remove edge from A to f1
+  @test rem_edge!(fg, f1, rv_a) == true
+  @test fg.factor_edges["f1"] == Set(["B"])
+  @test fg.rv_edges["A"] == Set([])
+  @test fg.rv_edges["B"] == Set(["f1"])
+
+  # remove edge from B to f1
+  @test rem_edge!(fg, f1, rv_b) == true
+  @test fg.factor_edges["f1"] == Set([])
+  @test fg.rv_edges["A"] == Set([])
+  @test fg.rv_edges["B"] == Set([])
 end

@@ -6,7 +6,7 @@ else
   using hACP
 end
 
-using Test
+using TestItemRunner
 
 @testitem "construct FiniteRange" begin
   @test_throws "the values set has to contain at least one element" FiniteRange(Set{Bool}())
