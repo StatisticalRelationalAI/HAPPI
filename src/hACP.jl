@@ -10,11 +10,6 @@ module hACP
     # helper
     is_equal_epsilon, load_from_file, save_to_file, load_df, execute_inference_algo, run_with_timeout, dist_to_str, dist_to_fn, kl_divergence, chan_distance, parse_blog_output, add_noise!, nanos_to_millis,
 
-    # color_passing
-    FactorGraphCache, is_rv_commutative, factors_are_eps_equivalent, has_same_arg_types,
-    ColorPassingResult, advanced_color_passing!, color_passing, 
-    initalize_factor_colors_h_acp!, hierarchical_advanced_color_passing!,
-
     # hierarchical_clustering
     distance_1DEED, hierarchical_clustering,
 

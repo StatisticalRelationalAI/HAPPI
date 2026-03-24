@@ -1,3 +1,5 @@
+export color_passing
+
 """
 	color_passing(fg::FactorGraph, node_colors = Dict{RandVar, Int}(), factor_colors = Dict{Factor, Int}())::Tuple{Dict{RandVar, Int}, Dict{Factor, Int}}
 

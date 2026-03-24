@@ -1,3 +1,5 @@
+export ColorPassingResult, advanced_color_passing!
+
 """
 This is the Result of Color Passing: A grouping for the random variabels and for the factors
 # Fields
@@ -26,6 +28,7 @@ julia> acp_result = advanced_color_passing!(fg)
 function advanced_color_passing!(
     fg::FactorGraph,
     factor_colors::Union{Nothing, Dict{Factor,Int}}=nothing,
+    evidence::Dict{String, Any}=Dict(),
     epsilon::Float64=0.0
 )::Tuple{ColorPassingResult,FactorGraphCache}
     fgc = FactorGraphCache(epsilon)
@@ -33,7 +36,7 @@ function advanced_color_passing!(
     # l. 1 [Color Passing Revised: Lifted Model Construction with Commutative Factors, Luttermann et. al]
     # initalize node colors
     rvs_colors = Dict{RandVar,Int}()
-    assigncolors_ccp!(rvs_colors, Dict{RandVar,Vector{Tuple{Int,Int}}}(), fg)
+    assigncolors_ccp!(rvs_colors, Dict{RandVar,Vector{Tuple{Int,Int}}}(), evidence, fg)
 
     # l. 2
     if factor_colors === nothing
@@ -62,13 +65,13 @@ function advanced_color_passing!(
         rv_signatures = Dict{RandVar,Vector{Tuple{Int,Int}}}()
         for node in rvs(fg)
             rv_signatures[node] = []
-            for f in edges(fg, node)
+            for f in connected_factors(fg, node)
                 # difference to [Counting Belief Proopagation, Kersting et. al  (Color Passing)]: also consider commutativity
                 # l. 16
                 if is_rv_commutative(fg, fgc, f, node)
                     push!(rv_signatures[node], (factor_colors[f], 0))
                 else
-                    push!(rv_signatures[node], (factor_colors[f], rvpos(f, node)))
+                    push!(rv_signatures[node], (factor_colors[f], rvpos(f, name(node))))
                 end
             end
             # l. 20 sort signatures according to the color
@@ -153,7 +156,7 @@ function assigncolors_ccp!(
     current_color = 0
     changed = false
     for rv in rvs(fg)
-        rv_evidence = evidence[name(rv)] ? haskey(evidence, name(rv)) : nothing
+        rv_evidence = haskey(evidence, name(rv)) ? evidence[name(rv)] : nothing
         key = isempty(rv_signatures) ? (range(rv), rv_evidence) : rv_signatures[rv]
         if !haskey(colors, key)
             colors[key] = current_color

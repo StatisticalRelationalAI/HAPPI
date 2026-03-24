@@ -1,3 +1,5 @@
+export is_equal_epsilon
+
 """
 	load_from_file(path::String)
 

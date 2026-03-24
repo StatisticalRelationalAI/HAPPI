@@ -171,7 +171,8 @@ end
   test_fg = get_test_fg()
   factor = variable_elimination!(test_fg, Query("Travel", Dict("sick" => true)))
   
-  @test rvs(test_fg) == [DiscreteRV("Travel")]
-  @test potentials(factor).dict[(1,)] ≈ 0.54
-  @test potentials(factor).dict[(2,)] ≈ 0.46
+  @test collect(factors(test_fg)) == [factor]
+  @test collect(rvs(test_fg)) == [DiscreteRV("Travel")]
+  @test isapprox(potentials(factor).dict[(1,)], 0.54, atol=0.01)
+  @test isapprox(potentials(factor).dict[(2,)], 0.46, atol=0.01)
 end

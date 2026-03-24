@@ -1,3 +1,5 @@
+export initalize_factor_colors_h_acp!, hierarchical_advanced_color_passing!
+
 using StatsPlots
 using Plots
 
@@ -103,8 +105,9 @@ end
 
 function hierarchical_advanced_color_passing!(
     fg::FactorGraph,
-    epsilon::Float64=0.0
+    evidence::Dict{String, Any}=Dict(),
+    epsilon::Float64=0.0,
 )::Tuple{ColorPassingResult,FactorGraphCache}
     init_factor_colors = initalize_factor_colors_h_acp!(fg, epsilon)
-    return advanced_color_passing!(fg, init_factor_colors, epsilon)
+    return advanced_color_passing!(fg, init_factor_colors, evidence, epsilon)
 end

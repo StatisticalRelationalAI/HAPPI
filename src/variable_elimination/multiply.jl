@@ -21,7 +21,6 @@ function create_new_factor_with_multiplied_potentials(factors::Vector{DiscreteFa
     end
 
     # create new factor
-    println(typeof(new_configuration_tuples_vector))
     new_sdp = SparseDiscretePotentials(new_configuration_tuples_vector, range.(rvs_new_factor))
 	return DiscreteFactor(name_new_factor, rvs_new_factor, new_sdp)
 end
