@@ -5,9 +5,6 @@ Build histograms for the factor `f` while considering only a subset `args`
 of the arguments of `f`.
 """
 function buildhistograms(f::Factor, args::Vector{DiscreteRV})::Dict
-    # Note: Currently only for Boolean RVs
-    @assert all(x -> range(x) == FiniteRange(Set([true, false])), args)
-
     # non_counted = are not considered in the histogram
     non_counted = setdiff(rvs(f), args)
     non_counted_pos = [findfirst(x -> x == rv, rvs(f)) for rv in non_counted]
@@ -15,8 +12,12 @@ function buildhistograms(f::Factor, args::Vector{DiscreteRV})::Dict
 
     # iterate all configurations (crossproduct on ranges of rv): c = configuration
     # for c in sort([collect((Base.Iterators.product(map(x -> range(x), rvs(f))...)))...], rev=true)
-    for c in RangeCartesianProduct(collect(rvs(f)))
+    for c in RangeCartesianProduct(collect(range.(rvs(f))))
         p = potential(f, c)
+
+        if !isnothing(p)
+            
+        end
 
         # counts = counted configuration (how often value in config occures)
         # for boolean RVs only two possible values
