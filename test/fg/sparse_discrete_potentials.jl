@@ -84,6 +84,7 @@ end
 @testitem "get_potential" begin
   bool_range = FiniteRange(Set([true, false]))
   sdp_example = SparseDiscretePotentials([((false, false, false), 120.0), ((false, false, true), 125.0), ((false, true, false), 45.0), ((false, true, true), 48.0), ((true, false, false), 168.0), ((true, false, true), 40.0), ((true, true, false), 63.0), ((true, true, true), 16.0)], [bool_range, bool_range, bool_range])
+
   @test isnothing(get_potential(sdp_example, (1,)))
   @test isnothing(get_potential(sdp_example, (5,6)))
   @test isnothing(get_potential(sdp_example, (1,1,1,1)))

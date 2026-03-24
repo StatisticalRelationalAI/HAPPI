@@ -18,23 +18,20 @@ Potentials stored sparsely in a Dict. If a configuration is not present in the D
 """
 struct SparseDiscretePotentials <: DiscretePotentials
     dict::Dict{ConfigurationIndex, Float64}
-end
 
-"""
+	"""
 	SparseDiscretePotentials()::SparseDiscretePotentials
 
-Construct empty sparse discrete potentials
-"""
-function SparseDiscretePotentials()::SparseDiscretePotentials
-	return SparseDiscretePotentials(Dict{ConfigurationIndex, Float64}())
-end
+	Construct empty sparse discrete potentials
+	"""
+	SparseDiscretePotentials() = new(Dict{ConfigurationIndex, Float64}())
 
-"""
+	"""
 	SparseDiscretePotentials(potentials::Vector{<:Tuple{<:Tuple, Float64}}, ranges::AbstractVector{<:FiniteRange})::SparseDiscretePotentials
 
-Construct Potentials from vector of tuples configurations and their potential like [((false,), 0.5), ((true), 0.5)]
-"""
-function SparseDiscretePotentials(potentials::Vector{<:Tuple{<:Tuple, Float64}}, ranges::AbstractVector{<:FiniteRange})::SparseDiscretePotentials
+	Construct Potentials from vector of tuples configurations and their potential like [((false,), 0.5), ((true), 0.5)]
+	"""
+	function SparseDiscretePotentials(potentials::Vector{<:Tuple{<:Tuple, Float64}}, ranges::AbstractVector{<:FiniteRange})::SparseDiscretePotentials
 		# create dict with configurations -> potential
 		dict = Dict()
 		for configuration_potential_tuple in values(potentials)
@@ -43,7 +40,9 @@ function SparseDiscretePotentials(potentials::Vector{<:Tuple{<:Tuple, Float64}},
 			@assert !haskey(dict, conf_index) "Double Configuration: The configuration $(configuration_potential_tuple[1]) is already present."
 			dict[conf_index] = configuration_potential_tuple[2] # float value
 		end
-	return SparseDiscretePotentials(dict)
+			
+		return new(dict)
+	end
 end
 
 """
@@ -76,10 +75,11 @@ function is_valid(sdp::SparseDiscretePotentials, ranges::AbstractVector{<:Finite
 
 	# check if all keys are a valid configuration
 	for config_index_tuple in keys(sdp.dict)
-
 		# check for each range that the config index is in its indexrange
 		for (idx, range) in enumerate(ranges)
 			config_tuple_index = config_index_tuple[idx]
+
+			# because these are the indices regarding the ranges
 			if config_tuple_index < 1 || config_tuple_index > length(range)
 				return false
 			end
@@ -146,6 +146,19 @@ function absorb_evidence(sdp::SparseDiscretePotentials, evidence::Tuple, origina
 end
 
 """
+	normalize!(sdp::SparseDiscretePotentials)
+
+Normalize the potentials to obtain a probability
+"""
+function normalize!(sdp::SparseDiscretePotentials)
+	total_sum = sum(values(sdp.dict))
+	@assert total_sum > 0
+	for (k, v) in sdp.dict
+		sdp.dict[k] = v / total_sum
+	end
+end
+
+"""
 	sum_out(sdp::SparseDiscretePotentials, rv_index::Int)::SparseDiscretePotentials
 
 Sum out a random variable
@@ -171,4 +184,9 @@ function Base.:(==)(a::SparseDiscretePotentials, b::SparseDiscretePotentials)::B
 end
 function Base.hash(sdp::SparseDiscretePotentials, h::UInt)::UInt
     return hash(sdp.dict, h)
+end
+function Base.show(io::IO, sdp::SparseDiscretePotentials)
+	for config_index_tuple in keys(sdp.dict)
+		println(io, config_index_tuple, " => ", sdp.dict[config_index_tuple])
+	end
 end

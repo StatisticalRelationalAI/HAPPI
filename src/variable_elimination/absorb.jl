@@ -2,7 +2,7 @@ export absorb_evidence!
 
 # nothing = no evidence
 # rvs evidence maps the name of the random variable to a value (nothing / no key for no evidence)
-function absorb_evidence!(fg::FactorGraph, rvs_evidence::Dict{String, <:Any})
+function absorb_evidence!(fg::FactorGraph, rvs_evidence::Dict{<:AbstractString, <:Any})
     # for each factor containing rv in the evidence
     rv_names_with_evidence = filter(x -> !isnothing(x), collect(keys(rvs_evidence)))
 
