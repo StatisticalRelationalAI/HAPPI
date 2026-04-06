@@ -8,7 +8,7 @@ end
 
 using TestItemRunner
 
-@testsnippet TestSetupSnippet begin
+@testsnippet TestSetupSnippetFG begin
   function add_one_rv!(fg::FactorGraph, rv_name="A")
     rv_a = DiscreteRV(rv_name)
     add_rv!(fg, rv_a)
@@ -31,7 +31,7 @@ end
   @test fg.rv_edges == Dict()
 end
 
-@testitem "numnodes, numrvs, numfactors" setup=[TestSetupSnippet] begin
+@testitem "numnodes, numrvs, numfactors" setup=[TestSetupSnippetFG] begin
   fg = FactorGraph()
   @test numnodes(fg) == 0 && numrvs(fg) == 0 && numfactors(fg) == 0
   rv_a = add_one_rv!(fg)
@@ -113,7 +113,7 @@ end
   @test get_factor(fg, "f1") == f1
 end
 
-@testitem "factors" setup=[TestSetupSnippet] begin
+@testitem "factors" setup=[TestSetupSnippetFG] begin
   fg = FactorGraph()
   @test isempty(collect(factors(fg)))
   (rv_a, f1) = add_one_rv_and_factor!(fg)
@@ -123,14 +123,14 @@ end
 @testitem "rem_rv!" begin
   fg = FactorGraph()
   @test rem_rv!(fg, "B") == false # B does not exist
-  add_rv!(fg, DiscreteRV("C", FiniteRange(Set([1, 2, 3]))))
+  add_rv!(fg, DiscreteRV("C", FiniteRange([1, 2, 3])))
   @test rem_rv!(fg, "C") == true
   @test has_rv(fg, "C") == false
   @test haskey(fg.rv_edges, "C") == false
   @test !any(x -> x == "C", values(fg.factor_edges))
 end
 
-@testitem "rem_rv! rv connected to factor" setup=[TestSetupSnippet] begin
+@testitem "rem_rv! rv connected to factor" setup=[TestSetupSnippetFG] begin
   fg = FactorGraph()
   (rv_a, f1) = add_one_rv_and_factor!(fg)
   @test rem_rv!(fg, name(rv_a)) == false
@@ -139,7 +139,7 @@ end
   @test fg.factor_edges["f1"] == Set(["A"])
 end
 
-@testitem "rem_factor!" setup=[TestSetupSnippet] begin
+@testitem "rem_factor!" setup=[TestSetupSnippetFG] begin
   fg = FactorGraph()
   @test rem_factor!(fg, "f1") == false
   (rv_a, f1) = add_one_rv_and_factor!(fg)
@@ -149,7 +149,7 @@ end
   @test fg.rv_edges["A"] == Set()
 end
 
-@testitem "edges, connected_factors, connected_rvs" setup=[TestSetupSnippet] begin
+@testitem "edges, connected_factors, connected_rvs" setup=[TestSetupSnippetFG] begin
   fg = FactorGraph()
   rv_a = DiscreteRV("A")
   f1 = DiscreteFactor("f1", [rv_a], [((false,), 2.3), ((true,), 1.7)])
@@ -163,7 +163,7 @@ end
   @test edges(fg, rv_a) == Set([f1]) && edges(fg, f1) == Set([rv_a])
 end
 
-@testitem "has_edge" setup=[TestSetupSnippet] begin
+@testitem "has_edge" setup=[TestSetupSnippetFG] begin
   fg = FactorGraph()
   rv_a = DiscreteRV("A")
   f1 = DiscreteFactor("f1", [rv_a], [((false,), 2.3), ((true,), 1.7)])
@@ -183,7 +183,7 @@ end
   @test has_edge(fg, f1, rv_b) == false
 end
 
-@testitem "add_edge!" setup=[TestSetupSnippet] begin
+@testitem "add_edge!" setup=[TestSetupSnippetFG] begin
   fg = FactorGraph()
   rv_a = DiscreteRV("A")
   rv_b = DiscreteRV("B")
@@ -203,7 +203,7 @@ end
   @test fg.rv_edges["B"] == Set(["f1"])
 end
 
-@testitem "rem_edge!" setup=[TestSetupSnippet] begin
+@testitem "rem_edge!" setup=[TestSetupSnippetFG] begin
   fg = FactorGraph()
   rv_a = DiscreteRV("A")
   rv_b = DiscreteRV("B")
@@ -228,4 +228,19 @@ end
   @test fg.factor_edges["f1"] == Set([])
   @test fg.rv_edges["A"] == Set([])
   @test fg.rv_edges["B"] == Set([])
+end
+
+@testitem "add_rv! same range" setup=[TestSetupSnippetFG] begin
+  fg = FactorGraph()
+  rv_a = DiscreteRV("A", FiniteRange(["1", "2", "3"]))
+  rv_b = DiscreteRV("B", FiniteRange(["3", "2", "1"]))
+
+  @assert rv_a.range == rv_b.range && rv_a != rv_b
+  @assert rv_a.range.values == ["1", "2", "3"]
+  @assert rv_b.range.values == ["3", "2", "1"]
+  add_rv!(fg, rv_a)
+  add_rv!(fg, rv_b)
+  # adapted the range of rv_b
+  @assert rv_a.range.values == ["1", "2", "3"]
+  @assert rv_b.range.values == ["1", "2", "3"]
 end

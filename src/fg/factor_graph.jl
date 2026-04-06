@@ -201,9 +201,18 @@ end
 
 Add the random variable `rv` to the factor graph `fg`.
 Return `true` on success, else `false`.
+Can change the FiniteRange of rv
 """
 function add_rv!(fg::FactorGraph, rv::RandVar)::Bool
 	has_rv(fg, name(rv)) && return false
+
+	# ensure that the indices are encoded like equal ranges already in the factor graph
+	for old_rv in rvs(fg)
+		if old_rv.range == rv.range # checks set equality
+			rv.range = old_rv.range # so that the indices are equal in the encoding
+		end
+	end
+
 	fg.rvs[name(rv)] = rv
 	fg.rv_edges[name(rv)] = Set()
 	return true
@@ -244,7 +253,7 @@ end
 	add_factor!(fg::FactorGraph, f::Factor)::Bool
 
 Add the factor `f` to the factor graph `fg`.
-Return `true` on success, else `false`.
+Return `true` on success, else `false` if factor name exists already
 """
 function add_factor!(fg::FactorGraph, f::Factor)::Bool
 	# factor with name should not exist
@@ -253,6 +262,7 @@ function add_factor!(fg::FactorGraph, f::Factor)::Bool
 	# rv have to exist in the factor graph
 	for rv in rvs(f)
 		if !has_rv(fg, name(rv))
+			# TODO: add RV to FactorGraph
 			return false
 		end
 	end

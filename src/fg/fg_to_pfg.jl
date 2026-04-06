@@ -167,6 +167,9 @@ function groups_to_pfg(
 				rest = replace(rest, "(" => "", ",)" => "")
 				key = string(hist, isempty(rest) ? "" : ", ", rest)
 				new_potentials[key] = mean(pot)
+
+				# TODO: change here for new adaptations
+				# caluclate new potentials
 			end
 			pf.potentials = new_potentials
 		end

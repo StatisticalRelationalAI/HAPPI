@@ -17,7 +17,7 @@ Struct that represents a discrete random variable
 """
 mutable struct DiscreteRV <: RandVar
 	name::String
-	range::FiniteRange
+	range::FiniteRange # needs to be changed if encoding change is necessary 
 
 	"""
 		DiscreteRV(n::String, r::FiniteRange, ev::Any)
@@ -26,7 +26,7 @@ mutable struct DiscreteRV <: RandVar
 
 	# Example
 	```@example
-	rv3 = DiscreteRV("C", FiniteRange(Set(["low", "medium", "high"])), "high")
+	rv3 = DiscreteRV("C", FiniteRange(["low", "medium", "high"]), "high")
 	```
 	"""
 	function DiscreteRV(n::String, r::FiniteRange)
@@ -41,7 +41,7 @@ Create a Discrete RV with the given range
 
 # Examples
 ```@example
-rv = DiscreteRV("B", FiniteRange(Set(["low", "medium", "high"])))
+rv = DiscreteRV("B", FiniteRange(["low", "medium", "high"]))
 ```
 """
 function DiscreteRV(n::AbstractString, r::FiniteRange)::DiscreteRV
@@ -59,7 +59,7 @@ rv = DiscreteRV("C")
 ```
 """
 function DiscreteRV(n::AbstractString)::DiscreteRV
-	return DiscreteRV(n, FiniteRange(Set([true, false])))
+	return DiscreteRV(n, FiniteRange([true, false]))
 end
 
 

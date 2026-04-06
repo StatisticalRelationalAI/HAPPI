@@ -91,8 +91,8 @@ function are_potentials_eps_equal(f1::Factor, f2::Factor, epsilon::Float64 = 0.0
 	@assert length(rvs(f1)) == length(rvs(f2))
 
     # Note: Currently only for Boolean RVs
-    @assert all(x -> range(x) == FiniteRange(Set([true, false])), rvs(f1))
-    @assert all(x -> range(x) == FiniteRange(Set([true, false])), rvs(f2))
+    @assert all(x -> range(x) == FiniteRange([true, false]), rvs(f1))
+    @assert all(x -> range(x) == FiniteRange([true, false]), rvs(f2))
 
 	for perm in permutations(1:length(rvs(f1)))
 		for c in RangeCartesianProduct(range.(f1))
@@ -167,6 +167,7 @@ function commutative_args(
 )::Vector{DiscreteRV}
     # Note: Currently only for Boolean RVs
     # Note: When generalized to non-Boolean RVs, ranges should be checked for equality first
+    # TODO: allow also non-Boolean RVs 
 
     subset_size = length(rvs(f))
     while subset_size > 1

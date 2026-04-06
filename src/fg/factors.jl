@@ -28,6 +28,8 @@ mutable struct DiscreteFactor <: Factor # mutable because of set_potentials!
 	Create a DiscreteFactor with the random variables `rvs` and potentials given like [((false,), 0.5), ((true,), 0.5)]
 	"""
 	function DiscreteFactor(name::String, rvs::Vector{DiscreteRV}, potentials::Vector{<:Tuple{<:Tuple, Float64}})
+		# if ranges of rvs are similar then its indices should be the same
+
 		pots = SparseDiscretePotentials(potentials, range.(rvs))
 		new(name, rvs, pots)
 	end

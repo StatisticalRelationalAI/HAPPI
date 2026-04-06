@@ -11,11 +11,11 @@ using TestItemRunner
 @testitem "create discrete rv" begin
   rv = DiscreteRV("A")
   @test rv.name == "A"
-  @test rv.range == FiniteRange(Set([true, false]))
+  @test rv.range == FiniteRange([true, false])
 end
 
 @testitem "create non boolean discrete_rv" begin
-  fr = FiniteRange(Set([1, 2, 3]))
+  fr = FiniteRange([1, 2, 3])
   rv = DiscreteRV("B", fr)
   @test rv.name == "B" 
   @test rv.range == fr
@@ -25,18 +25,18 @@ end
 end
 
 @testitem "name and range" begin
-  fr = FiniteRange(Set([1, 2, 3]))
+  fr = FiniteRange([1, 2, 3])
   rv = DiscreteRV("B", fr)
   @test name(rv) == "B"
   @test range(rv) == fr
 end
 
 @testitem "hash and equality" begin
-  rv = DiscreteRV("E", FiniteRange(Set([1, 2, 3])))
-  @test rv == DiscreteRV("E", FiniteRange(Set([1, 2, 3])))
-  @test rv != DiscreteRV("F", FiniteRange(Set([1, 2, 3]))) 
-  @test rv != DiscreteRV("E", FiniteRange(Set([1, 2, 4]))) 
-  @test hash(rv) == hash(DiscreteRV("E", FiniteRange(Set([1, 2, 3]))))
-  @test hash(rv) != hash(DiscreteRV("F", FiniteRange(Set([1, 2, 3]))))
-  @test hash(rv) != hash(DiscreteRV("E", FiniteRange(Set([1, 2, 4]))))
+  rv = DiscreteRV("E", FiniteRange([1, 2, 3]))
+  @test rv == DiscreteRV("E", FiniteRange([1, 2, 3]))
+  @test rv != DiscreteRV("F", FiniteRange([1, 2, 3]))
+  @test rv != DiscreteRV("E", FiniteRange([1, 2, 4]))
+  @test hash(rv) == hash(DiscreteRV("E", FiniteRange([1, 2, 3])))
+  @test hash(rv) != hash(DiscreteRV("F", FiniteRange([1, 2, 3])))
+  @test hash(rv) != hash(DiscreteRV("E", FiniteRange([1, 2, 4])))
 end

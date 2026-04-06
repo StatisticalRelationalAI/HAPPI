@@ -34,6 +34,7 @@ function configuration_index(vec_fr::AbstractVector{<:FiniteRange}, values::Tupl
 
     indices = []
     for (idx, value) in enumerate(values)
+        # use index in FiniteRange as index mapping
         found_index = index(vec_fr[idx], value)
         if isnothing(found_index)
             return nothing
