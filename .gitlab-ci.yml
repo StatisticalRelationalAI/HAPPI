@@ -4,14 +4,10 @@ stages:
   - test
   - deploy
 
-variables:
-  JULIA_DEPOT_PATH: "/julia_depot" 
-
 unit-tests:
   stage: test
   coverage: '/Coverage: \d+\.\d+%/'
   script:
-    - export JULIA_DEPOT_PATH="/julia_depot"
     - cd /builds/jan.speller/HACP_EACP_Julia/test
     - julia --project=. -e 'using Pkg; Pkg.status();'
     - julia --project=. -e 'using Pkg; Pkg.develop(PackageSpec(path = "../")); Pkg.instantiate();'
