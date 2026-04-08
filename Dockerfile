@@ -1,28 +1,50 @@
 FROM julia:latest
 
 # Environment variables
-# ENV JULIA_DEPOT_PATH="/julia_depot"
-# RUN addgroup --gid 1000 user \
-#	&& adduser user --uid 1000 --ingroup user --gecos "" --home /home/user/ --disabled-password
-# USER user
+ENV JULIA_DEPOT_PATH="/julia_depot" 
 
 # Install system dependencies
 # (Added rm -rf to keep the image size small)
 RUN apt-get update -qq && \
     apt-get install -y git
 
-WORKDIR /builds/jan.speller/HACP_EACP_Julia
+WORKDIR /app
 
-# Precompile
-COPY Project.toml /builds/jan.speller/HACP_EACP_Julia
-COPY test/runtests.jl /builds/jan.speller/HACP_EACP_Julia/test/
-COPY docs/Project.toml /builds/jan.speller/HACP_EACP_Julia/docs/
-RUN mkdir /builds/jan.speller/HACP_EACP_Julia/src
-RUN echo "module hACP end" > /builds/jan.speller/HACP_EACP_Julia/src/hACP.jl
+# -------------------------------------------------------------
+# STEP 1: Copy ONLY Project files to utilize Docker Layer Caching
+# -------------------------------------------------------------
+# If Manifest.toml exists, uncomment the lines below to ensure exact versions
+COPY Project.toml ./
+# COPY Manifest.toml ./ 
 
-RUN julia --project=/builds/jan.speller/HACP_EACP_Julia -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
-RUN julia --project=/builds/jan.speller/HACP_EACP_Julia/docs -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
-RUN julia --project=/builds/jan.speller/HACP_EACP_Julia -e 'using Pkg; Pkg.test();'
-# RUN julia --project=/builds/jan.speller/HACP_EACP_Julia -e 'using TestReports; TestReports.test("hACP"; coverage = true)'
+RUN mkdir -p test docs
+COPY test/Project.toml ./test/
+# COPY test/Manifest.toml ./test/
+COPY docs/Project.toml ./docs/
+# COPY docs/Manifest.toml ./docs/
 
-CMD ["/bin/bash"]
+# Create a dummy src file so Pkg.develop doesn't crash before we copy real source
+RUN mkdir src && echo "module Dummy end" > src/Dummy.jl
+
+# Download dependencies (This layer will be cached unless Project.toml changes)
+RUN julia --project=/app -e 'using Pkg; Pkg.instantiate()' && \
+    julia --project=/app/test -e 'using Pkg; Pkg.develop(PackageSpec(path = "/app/")); Pkg.instantiate()' && \
+    julia --project=/app/docs -e 'using Pkg; Pkg.develop(PackageSpec(path = "/app/")); Pkg.instantiate()'
+
+# -------------------------------------------------------------
+# STEP 2: Copy the actual Source Code and Precompile
+# -------------------------------------------------------------
+COPY src/ ./src/
+
+# Now precompile everything. 
+RUN julia --project=/app -e 'using Pkg; Pkg.precompile()' && \
+    julia --project=/app/test -e 'using Pkg; Pkg.precompile()' && \
+    julia --project=/app/docs -e 'using Pkg; Pkg.precompile()'
+
+# Make the depot writable by any user (useful for CI/CD environments)
+# Note: chmod 777 creates a massive Docker layer. If you know the UID 
+# running the container, it's better to use `chown -R <uid>:<gid>` instead.
+RUN chmod -R 777 ${JULIA_DEPOT_PATH}
+
+# DO NOT DELETE /app!
+# If you delete /app, Julia will invalidate the precompilation cache.
