@@ -1,7 +1,7 @@
 export FactorGraphCache, is_rv_commutative, factors_are_eps_equivalent, has_same_arg_types
 
 include("buildhistograms.jl")
-include("commutative_args.jl")
+
 """
     FactorGraphCache
 
@@ -22,6 +22,8 @@ struct FactorGraphCache
         epsilon
     )
 end
+
+include("commutative_args.jl")
 
 #region public_api
 

@@ -4,7 +4,7 @@
 Build histograms for the factor `f` while considering only a subset `counted_rvs`
 of the arguments of `f`. For each histogram (gained from one configuration) the potentials are saved into a multiset.
 """
-function buildhistograms(f::Factor, counted_rvs::Vector{DiscreteRV})::Dict{Union{Tuple{Vector, Vector}, Tuple{Vector}}, Multiset}
+function buildhistograms(f::Factor, counted_rvs::Vector{DiscreteRV})::Dict{Union{Tuple{Vector, Vararg{Int64}}, Tuple{Vector}}, Multiset}
     @assert length(counted_rvs) > 0 "at least one RV has to be selected"
     # assert that all counted rvs have the same range
     @assert all(x -> range(x) == range(first(counted_rvs)), counted_rvs) "all counted rvs have to have the same range"
@@ -31,6 +31,8 @@ function buildhistograms(f::Factor, counted_rvs::Vector{DiscreteRV})::Dict{Union
 
         # add value to the multiset of the new key
         key = isempty(non_counted_vals) ? (new_key,) : (new_key, non_counted_vals...)
+
+        println(typeof(key))
 
         if !haskey(histograms, key)
             histograms[key] = Multiset()

@@ -14,7 +14,9 @@ function commutative_args(
     fgc::FactorGraphCache,
     epsilon::Float64=0.0
 )::Vector{DiscreteRV}
-    # Note: Currently only for Boolean RVs, # Note: When generalized to non-Boolean RVs, ranges should be checked for equality first
+
+    # check that ranges of the rvs connected to the factor are equal
+    @assert allequal(collect(rvs(f)))
 
     subset_size = length(rvs(f))
     while subset_size > 1

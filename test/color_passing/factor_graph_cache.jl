@@ -80,9 +80,6 @@ end
   real_histogram = hACP.buildhistograms(tuple[1], tuple[2])
   expected_histogram = Dict(([2, 0], ) => Multiset([0.5]), ([1,1], ) => Multiset([10.2, 9.2]), ([0, 2], ) => Multiset([30.4]) )
   @test real_histogram == expected_histogram
-
-  rand_vars = Vector([tuple[2][1]])
-  print(hACP.buildhistograms(tuple[1],  ))
 end
 
 @testitem "buildhistograms bigger commutative" setup=[TestSetupFactorGraphCache] begin
@@ -118,7 +115,7 @@ end
   for rv in tuple2[2]
     add_rv!(fg2, rv)
   end
-  add_factor!(fg2, tuple[1])
+  add_factor!(fg2, tuple1[1])
   @test is_rv_commutative(fg2, FactorGraphCache(0.0), tuple2[1], tuple2[2][1]) == true # ev_1
   @test is_rv_commutative(fg2, FactorGraphCache(0.0), tuple2[1], tuple2[2][2]) == true # ev_2
   @test is_rv_commutative(fg2, FactorGraphCache(0.0), tuple2[1], tuple2[2][2]) == true # ev_3
