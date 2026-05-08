@@ -32,7 +32,7 @@ function buildhistograms(f::Factor, counted_rvs::Vector{DiscreteRV})::Dict{Union
         # add value to the multiset of the new key
         key = isempty(non_counted_vals) ? (new_key,) : (new_key, non_counted_vals...)
 
-        println(typeof(key))
+        # println(typeof(key))
 
         if !haskey(histograms, key)
             histograms[key] = Multiset()

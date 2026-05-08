@@ -96,7 +96,7 @@ end
   @test real_histogram[([4, 0], )] == Multiset([0.0])
 end
 
-@testitem "is_rv_commutative" setup=[TestSetupFactorGraphCache] begin
+@testitem "commutative_args" setup=[TestSetupFactorGraphCache] begin
   using Multisets
 
   # symetric potentials
@@ -106,8 +106,12 @@ end
     add_rv!(fg1, rv)
   end
   add_factor!(fg1, tuple1[1])
-  @test is_rv_commutative(fg1, FactorGraphCache(0.0), tuple1[1], tuple1[2][1]) == true # rv_a
-  @test is_rv_commutative(fg1, FactorGraphCache(0.0), tuple1[1], tuple1[2][2]) == true # rv_b
+  com_args = hACP.commutative_args(tuple1[1], fg1, FactorGraphCache(0.0), 0.0)
+  print("### ", com_args)
+  @test Set(com_args) == Set(tuple1[2])
+
+  # @test is_rv_commutative(fg1, FactorGraphCache(0.0), tuple1[1], tuple1[2][1]) == true # rv_a
+  # @test is_rv_commutative(fg1, FactorGraphCache(0.0), tuple1[1], tuple1[2][2]) == true # rv_b
 
   # non symetric rv
   tuple2 = get_factor_2()
@@ -120,8 +124,4 @@ end
   @test is_rv_commutative(fg2, FactorGraphCache(0.0), tuple2[1], tuple2[2][2]) == true # ev_2
   @test is_rv_commutative(fg2, FactorGraphCache(0.0), tuple2[1], tuple2[2][2]) == true # ev_3
   @test is_rv_commutative(fg2, FactorGraphCache(0.0), tuple2[1], tuple2[2][2]) == true # ev_4
-end
-
-@testitem "is_rv_commutative" begin
-    @test false
 end

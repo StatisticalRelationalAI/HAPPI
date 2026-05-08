@@ -16,11 +16,12 @@ function commutative_args(
 )::Vector{DiscreteRV}
 
     # check that ranges of the rvs connected to the factor are equal
-    @assert allequal(collect(rvs(f)))
+    @assert allequal(collect(range.(rvs(f))))
 
     subset_size = length(rvs(f))
+
     while subset_size > 1
-        for subset in powerset(rvs(f), subset_size, subset_size) # Consider subsets of a specific size only
+        for subset in powerset(collect(rvs(f)), subset_size, subset_size) # Consider subsets of a specific size only
             # Verify that all RVs have the same number of neighbors
             length(unique([length(edges(fg, rv)) for rv in subset])) == 1 || continue
 
@@ -28,8 +29,8 @@ function commutative_args(
 
             # get histogram
             histograms = get_or_compute_histogram!(fgc, f, subset)
-
-            for h in values(histograms)
+            for h in values(histograms) # h is a multiset of floats
+                
                 if !all_in_epsilon_range(h, epsilon)
                     is_commutative = false
                     break
