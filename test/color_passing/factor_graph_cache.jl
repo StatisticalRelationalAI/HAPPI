@@ -99,7 +99,7 @@ end
 @testitem "commutative_args" setup=[TestSetupFactorGraphCache] begin
   using Multisets
 
-  # symetric potentials
+  # non-symetric potentials
   tuple1 = get_factor_1()
   fg1 = FactorGraph()
   for rv in tuple1[2]
@@ -107,21 +107,33 @@ end
   end
   add_factor!(fg1, tuple1[1])
   com_args = hACP.commutative_args(tuple1[1], fg1, FactorGraphCache(0.0), 0.0)
-  print("### ", com_args)
-  @test Set(com_args) == Set(tuple1[2])
+  @test Set(com_args) == Set()
 
-  # @test is_rv_commutative(fg1, FactorGraphCache(0.0), tuple1[1], tuple1[2][1]) == true # rv_a
-  # @test is_rv_commutative(fg1, FactorGraphCache(0.0), tuple1[1], tuple1[2][2]) == true # rv_b
-
-  # non symetric rv
+  # symetric rv
   tuple2 = get_factor_2()
   fg2 = FactorGraph()
   for rv in tuple2[2]
     add_rv!(fg2, rv)
   end
-  add_factor!(fg2, tuple1[1])
-  @test is_rv_commutative(fg2, FactorGraphCache(0.0), tuple2[1], tuple2[2][1]) == true # ev_1
-  @test is_rv_commutative(fg2, FactorGraphCache(0.0), tuple2[1], tuple2[2][2]) == true # ev_2
-  @test is_rv_commutative(fg2, FactorGraphCache(0.0), tuple2[1], tuple2[2][2]) == true # ev_3
-  @test is_rv_commutative(fg2, FactorGraphCache(0.0), tuple2[1], tuple2[2][2]) == true # ev_4
+  add_factor!(fg2, tuple2[1])
+  com_args2 = hACP.commutative_args(tuple2[1], fg2, FactorGraphCache(0.0), 0.0)
+  @test Set(com_args2) == Set(tuple2[2])
+end
+
+@testitem "are_potentials_eps_equal" setup=[TestSetupFactorGraphCache] begin
+  using Multisets
+
+  fg1 = FactorGraph()
+  rv_a = DiscreteRV("A")
+  add_rv!(fg1, rv_a)
+  rv_b = DiscreteRV("B")
+  add_rv!(fg1, rv_b)
+  f_1 = DiscreteFactor("f1", [rv_a, rv_b], [((true, true), 0.5), ((true, false), 10.2), ((false, true), 9.2), ((false, false), 30.4)])
+  add_factor!(fg1, f_1)
+  f_2 = DiscreteFactor("f2", [rv_a, rv_b], [((true, true), 0.5), ((true, false), 9.2), ((false, true), 10.2), ((false, false), 30.4)])
+  add_factor!(fg1, f_2)
+
+  @test hACP.are_potentials_eps_equal(f_1, f_1, 0.0) == true
+  @test hACP.are_potentials_eps_equal(f_2, f_2, 0.0) == true
+  @test hACP.are_potentials_eps_equal(f_1, f_2, 0.0) == true
 end

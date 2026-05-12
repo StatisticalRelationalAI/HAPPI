@@ -80,7 +80,7 @@ function advanced_color_passing!(
         end
 
         # ll. 22-24 group rvs together with the same signature and set a unique color
-        changed |= assigncolors_ccp!(rvs_colors, rv_signatures, fg)
+        changed |= assigncolors_ccp!(rvs_colors, rv_signatures, evidence, fg)
 
         !changed && break
     end
@@ -140,6 +140,7 @@ function initalize_factor_colors_eps_acp(fg::FactorGraph, fgc::FactorGraphCache,
     return factor_colors
 end
 
+# assign randomvar color
 """
 	assigncolors_ccp!(node_colors::Dict{RandVar, Int}, rv_signatures::Dict{RandVar, Vector{Tuple{Int, Int}}}, fg::FactorGraph)::Bool
 
@@ -170,6 +171,7 @@ function assigncolors_ccp!(
     return changed
 end
 
+# assign factor color
 """
 	assigncolors_ccp!(factor_colors::Dict{Factor, Int}, f_signatures::Dict{Factor, Vector{Int}}, fg::FactorGraph, hist_cache::Dict{Factor, Dict{Set, Dict}}, epsilon::Float64 = 0.0)::Bool
 

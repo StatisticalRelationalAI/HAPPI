@@ -87,7 +87,7 @@ end
 """
 	are_potentials_eps_equal(f1::Factor, f2::Factor, epsilon::Float64 = 0.0)::Bool
 
-Check whether there exists a permutation of arguments such that the potentials
+Check whether there exists a permutation of arguments (rvs) such that the potentials
 of `f1` and `f2` are equal within a tolerance `epsilon`.
 """
 function are_potentials_eps_equal(f1::Factor, f2::Factor, epsilon::Float64 = 0.0)::Bool
@@ -97,11 +97,17 @@ function are_potentials_eps_equal(f1::Factor, f2::Factor, epsilon::Float64 = 0.0
     @assert all(x -> range(x) == FiniteRange([true, false]), rvs(f1))
     @assert all(x -> range(x) == FiniteRange([true, false]), rvs(f2))
 
+    # iterate all permutations of random variables of the first factor
 	for perm in permutations(1:length(rvs(f1)))
-		for c in RangeCartesianProduct(range.(f1))
-			conf = collect(c)
-			conf_permutated = [conf[perm[i]] for i in eachindex(conf)]
-			if !is_equal_epsilon(potential(f2, conf), potential(f1, conf_permutated), epsilon)
+
+        # iterate cartesian product of random variables of factor
+		for conf in RangeCartesianProduct(collect(range.(rvs(f1))))
+			conf_permutated = Tuple([conf[perm[i]] for i in eachindex(conf)])
+
+            p1 = potential(f2, conf)
+            p2 = potential(f1, conf_permutated)
+
+			if !is_equal_epsilon(p1, p2, epsilon)
 				return false
 			end
 		end
