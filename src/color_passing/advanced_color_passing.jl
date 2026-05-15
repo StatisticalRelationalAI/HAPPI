@@ -38,19 +38,21 @@ function advanced_color_passing!(
     rvs_colors = Dict{RandVar,Int}()
     assigncolors_ccp!(rvs_colors, Dict{RandVar,Vector{Tuple{Int,Int}}}(), evidence, fg)
 
-    # l. 2
+    # l. 2 initialize factor colors (REARRANGE arguments is not done here)
     if factor_colors === nothing
         # print("originally init factor_colors for ACP")
         factor_colors = initalize_factor_colors_eps_acp(fg, fgc, epsilon)
     end
 
-    # l. 3 (until grouping does not change)
+    # l. 3 (as long as grouping does not change)
     while true
         changed = false
 
         # ll. 4-9 send colors from factors to rvs (f_signatures is the current color configuration of factor)
         f_signatures = Dict{Factor,Vector{Int}}()
+        # factor signature is a vector e.g. [1,5,2,6, 7] where the first numbers are the colors of the rvs and the last one is the color of the factor
         for f in factors(fg)
+            # append color of node to the signature in order of the appearance in the factor
             f_signatures[f] = []
             for node in rvs(f)
                 push!(f_signatures[f], rvs_colors[node])
@@ -60,6 +62,8 @@ function advanced_color_passing!(
 
         # ll. 10-12 group factors together with the same signature and set a unique color
         changed |= assigncolors_ccp!(factor_colors, f_signatures, fg)
+
+        print("rvs to factor ", factor_colors, " # ", rvs_colors, "\n")
 
         # ll. 13-21 send colors back from rvs to factors
         rv_signatures = Dict{RandVar,Vector{Tuple{Int,Int}}}()
@@ -81,6 +85,8 @@ function advanced_color_passing!(
 
         # ll. 22-24 group rvs together with the same signature and set a unique color
         changed |= assigncolors_ccp!(rvs_colors, rv_signatures, evidence, fg)
+
+        print("factor to rvs ", factor_colors, " # ", rvs_colors, "\n")
 
         !changed && break
     end

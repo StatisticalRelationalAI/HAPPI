@@ -94,12 +94,13 @@ function are_potentials_eps_equal(f1::Factor, f2::Factor, epsilon::Float64 = 0.0
 	@assert length(rvs(f1)) == length(rvs(f2))
 
     # Note: Currently only for Boolean RVs
-    @assert all(x -> range(x) == FiniteRange([true, false]), rvs(f1))
-    @assert all(x -> range(x) == FiniteRange([true, false]), rvs(f2))
+    # @assert all(x -> range(x) == FiniteRange([true, false]), rvs(f1))
+    # @assert all(x -> range(x) == FiniteRange([true, false]), rvs(f2))
 
     # iterate all permutations of random variables of the first factor
 	for perm in permutations(1:length(rvs(f1)))
 
+        are_eps_equivalent = true
         # iterate cartesian product of random variables of factor
 		for conf in RangeCartesianProduct(collect(range.(rvs(f1))))
 			conf_permutated = Tuple([conf[perm[i]] for i in eachindex(conf)])
@@ -108,13 +109,16 @@ function are_potentials_eps_equal(f1::Factor, f2::Factor, epsilon::Float64 = 0.0
             p2 = potential(f1, conf_permutated)
 
 			if !is_equal_epsilon(p1, p2, epsilon)
-				return false
+                are_eps_equivalent = false
 			end
 		end
-		return true
+
+        if are_eps_equivalent
+            return true
+        end
 	end
 
-	return true
+	return false
 end
 
 function get_or_compute_histogram!(fgc::FactorGraphCache, f::DiscreteFactor, rvs::Vector{DiscreteRV})::Dict

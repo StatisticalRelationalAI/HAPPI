@@ -1,34 +1,28 @@
 export color_passing
 
 """
-	color_passing(fg::FactorGraph, node_colors = Dict{RandVar, Int}(), factor_colors = Dict{Factor, Int}())::Tuple{Dict{RandVar, Int}, Dict{Factor, Int}}
+	color_passing(fg::FactorGraph, evidence::Dict{String, Any})::ColorPassingResult
 
 Apply the color passing algorithm introduced by Kersting et al. (2009) to a
 given factor graph `fg`.
-Return a tuple of two dictionaries, the first mapping each random variable
-to a group of random variables and the second mapping each factor to a group
-of factors.
 
 ## References
 K. Kersting, B. Ahmadi, and S. Natarajan.
 Counting belief propagation.
 UAI, 2009.
-
-## Examples
-```jldoctest
-julia> fg = FactorGraph();
-julia> nc, fc = color_passing(fg)
-```
 """
 
 # Tuple{Dict{RandVar, Int}, Dict{Factor, Int}}
 function color_passing(
 	fg::FactorGraph,
-	node_colors = Dict{RandVar, Int}(),
-	factor_colors = Dict{Factor, Int}()
+	evidence::Dict{String, Any} = Dict{String, Any}(),
 )::ColorPassingResult
+	# create dicts for rvs and factor colors
+	node_colors = Dict{RandVar, Int}()
+	factor_colors = Dict{Factor, Int}()
+
 	# line 1: compute initial clusters (Kersting et al. Algorithm 1)
-	initcolors_cp!(node_colors, factor_colors, fg)
+	initcolors_cp!(node_colors, factor_colors, fg, evidence)
 
 	while true
 		changed = false
@@ -51,7 +45,7 @@ function color_passing(
 		for node in rvs(fg)
 			rv_signatures[node] = []
 			for f in edges(fg, node)
-				push!(rv_signatures[node], (factor_colors[f], rvpos(f, node)))
+				push!(rv_signatures[node], (factor_colors[f], rvpos(f, name(node))))
 			end
 			# first sorted after color, then after agument list position
 			sort!(rv_signatures[node])
@@ -59,7 +53,7 @@ function color_passing(
 		end
 
 		# line 16+17: assign color to each unique cluster
-		changed |= assigncolors_cp!(node_colors, rv_signatures, fg)
+		changed |= assigncolors_cp!(node_colors, rv_signatures, evidence, fg)
 
 		!changed && break
 	end
@@ -78,9 +72,10 @@ factor graph `fg`.
 function initcolors_cp!(
 	node_colors::Dict{RandVar, Int},
 	factor_colors::Dict{Factor, Int},
-	fg::FactorGraph
-)
-	assigncolors_cp!(node_colors, Dict{RandVar, Vector{Tuple{Int, Int}}}(), fg)
+	fg::FactorGraph,
+	evidence::Dict{String, Any}
+)	
+	assigncolors_cp!(node_colors, Dict{RandVar, Vector{Tuple{Int, Int}}}(), evidence, fg)
 	assigncolors_cp!(factor_colors, Dict{Factor, Vector{Int}}(), fg)
 end
 
@@ -104,7 +99,7 @@ function assigncolors_cp!(
 		# range(rv): the possible realisations of that random variable
 		# when rv doesnt have a signature (eg. at init): cluster by (range, evidence) tuple
 		# same range and evidence => same solor
-		rv_evidence = evidence[name(rv)] ? haskey(evidence, name(rv)) : nothing
+		rv_evidence = haskey(evidence, name(rv)) ? evidence[name(rv)] : nothing
 		key = isempty(rv_signatures) ? (range(rv), rv_evidence) : rv_signatures[rv]
 		if !haskey(colors, key)
 			colors[key] = current_color

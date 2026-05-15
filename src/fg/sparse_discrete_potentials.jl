@@ -35,6 +35,14 @@ struct SparseDiscretePotentials <: DiscretePotentials
 		# create dict with configurations -> potential
 		dict = Dict()
 		for configuration_potential_tuple in values(potentials)
+			# check that values in the potential tuple match the given ranges
+			for (idx, val) in enumerate(configuration_potential_tuple[1])
+				# if the index of the value in the coresponding range is not existing (=is nothing)
+				if isnothing(index(ranges[idx], val))
+					throw("the value $val at index $idx of the configuration_potential_tuple $configuration_potential_tuple is not valid for the range given at index $idx")
+				end
+			end
+			
 			conf_index = configuration_index(ranges, configuration_potential_tuple[1])
 			# check that key does not exists already
 			@assert !haskey(dict, conf_index) "Double Configuration: The configuration $(configuration_potential_tuple[1]) is already present."
