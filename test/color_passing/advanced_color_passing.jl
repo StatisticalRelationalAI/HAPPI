@@ -30,6 +30,24 @@ using TestItemRunner
 
 end
 
+@testitem "all_in_epsilon_range" begin
+  using Multisets
+
+  # for eps = 0
+  @test hACP.all_in_epsilon_range(Multiset([10.3, 10.3, -10.3]), 0.0) == false
+  @test hACP.all_in_epsilon_range(Multiset([10.3, 10.3, 2]), 0.0) == false
+  @test hACP.all_in_epsilon_range(Multiset([10.3, 10.3, 10.31]), 0.0) == false
+  @test hACP.all_in_epsilon_range(Multiset([10.3, 10.3, 10.30]), 0.0) == true
+
+  # for eps = 0.3
+  @test hACP.all_in_epsilon_range(Multiset([10, 10, 10.6]), 0.3) == true
+  @test hACP.all_in_epsilon_range(Multiset([10, 10, 13]), 0.3) == true
+  @test hACP.all_in_epsilon_range(Multiset([10, 10, 7.7]), 0.3) == true
+  @test hACP.all_in_epsilon_range(Multiset([10, 10, 7.69]), 0.3) == false
+  @test hACP.all_in_epsilon_range(Multiset([10, 10, 13.001]), 0.3) == false
+
+end
+
 @testitem "simple_advanced_color_passing" setup=[TestSetupSnippetACP] begin
   test_fg = get_acp_test_fg()
 

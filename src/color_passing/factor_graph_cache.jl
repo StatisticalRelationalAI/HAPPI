@@ -1,6 +1,7 @@
 export FactorGraphCache, is_rv_commutative, factors_are_eps_equivalent, has_same_arg_types
 
-include("histogram.jl")
+include("buildhistograms.jl")
+
 """
     FactorGraphCache
 
@@ -21,6 +22,8 @@ struct FactorGraphCache
         epsilon
     )
 end
+
+include("commutative_args.jl")
 
 #region public_api
 
@@ -84,7 +87,7 @@ end
 """
 	are_potentials_eps_equal(f1::Factor, f2::Factor, epsilon::Float64 = 0.0)::Bool
 
-Check whether there exists a permutation of arguments such that the potentials
+Check whether there exists a permutation of arguments (rvs) such that the potentials
 of `f1` and `f2` are equal within a tolerance `epsilon`.
 """
 function are_potentials_eps_equal(f1::Factor, f2::Factor, epsilon::Float64 = 0.0)::Bool
@@ -94,11 +97,17 @@ function are_potentials_eps_equal(f1::Factor, f2::Factor, epsilon::Float64 = 0.0
     @assert all(x -> range(x) == FiniteRange([true, false]), rvs(f1))
     @assert all(x -> range(x) == FiniteRange([true, false]), rvs(f2))
 
+    # iterate all permutations of random variables of the first factor
 	for perm in permutations(1:length(rvs(f1)))
-		for c in RangeCartesianProduct(range.(f1))
-			conf = collect(c)
-			conf_permutated = [conf[perm[i]] for i in eachindex(conf)]
-			if !is_equal_epsilon(potential(f2, conf), potential(f1, conf_permutated), epsilon)
+
+        # iterate cartesian product of random variables of factor
+		for conf in RangeCartesianProduct(collect(range.(rvs(f1))))
+			conf_permutated = Tuple([conf[perm[i]] for i in eachindex(conf)])
+
+            p1 = potential(f2, conf)
+            p2 = potential(f1, conf_permutated)
+
+			if !is_equal_epsilon(p1, p2, epsilon)
 				return false
 			end
 		end
@@ -147,49 +156,4 @@ function are_histograms_equal(h1::Dict, h2::Dict, epsilon::Float64=0.0)::Bool
     end
 
     return true
-end
-
-"""
-	commutative_args(
-		f::Factor,
-		fg::FactorGraph,
-		hist_cache::Dict{Factor, Dict{Set, Dict}},
-		epsilon::Float64 = 0.0
-	)::Vector{DiscreteRV}
-
-Compute the commutative arguments of `f` in the factor graph `fg`.
-"""
-function commutative_args(
-    f::Factor,
-    fg::FactorGraph,
-    fgc::FactorGraphCache,
-    epsilon::Float64=0.0
-)::Vector{DiscreteRV}
-    # Note: Currently only for Boolean RVs
-    # Note: When generalized to non-Boolean RVs, ranges should be checked for equality first
-    # TODO: allow also non-Boolean RVs 
-
-    subset_size = length(rvs(f))
-    while subset_size > 1
-        for subset in powerset(rvs(f), subset_size, subset_size) # Consider subsets of a specific size only
-            # Verify that all RVs have the same number of neighbors
-            length(unique([length(edges(fg, rv)) for rv in subset])) == 1 || continue
-
-            is_commutative = true
-
-            # get histogram
-            histograms = get_or_compute_histogram!(fgc, f, subset)
-
-            for h in values(histograms)
-                if !all_in_epsilon_range(h, epsilon)
-                    is_commutative = false
-                    break
-                end
-            end
-            is_commutative && return collect(subset)
-        end
-        subset_size -= 1
-    end
-
-    return [] # No commutative arguments found
 end
