@@ -44,6 +44,8 @@ function advanced_color_passing!(
         factor_colors = initalize_factor_colors_eps_acp(fg, fgc, epsilon)
     end
 
+    print("after init  ", factor_colors, " # ", rvs_colors, "\n")
+
     # l. 3 (as long as grouping does not change)
     while true
         changed = false
@@ -79,9 +81,10 @@ function advanced_color_passing!(
                 end
             end
             # l. 20 sort signatures according to the color
-            sort!(rv_signatures[node])
+            sort!(rv_signatures[node]) # e.g. sort!([(4, 2), (5, 0)]) first the first element of the tuple is used for comparisson, if they are equal the second one is used
             push!(rv_signatures[node], (rvs_colors[node], 0))
         end
+        print("# ", rv_signatures, "\n\n")
 
         # ll. 22-24 group rvs together with the same signature and set a unique color
         changed |= assigncolors_ccp!(rvs_colors, rv_signatures, evidence, fg)
@@ -107,7 +110,7 @@ function initalize_factor_colors_eps_acp(fg::FactorGraph, fgc::FactorGraphCache,
     push!(groups, initial_group)
 
     # ll. 2-11 find groups of eps-equivalent factors
-    # iterate all other factors and put them in the right group
+    # iterate all factors that are not yet in the group and put them in the right group
     for f in setdiff(factors(fg), initial_group)
         # l. 3 potential candidate group where factor can be added to
         candidates = Set{Set{Factor}}()
@@ -164,11 +167,13 @@ function assigncolors_ccp!(
     changed = false
     for rv in rvs(fg)
         rv_evidence = haskey(evidence, name(rv)) ? evidence[name(rv)] : nothing
-        key = isempty(rv_signatures) ? (range(rv), rv_evidence) : rv_signatures[rv]
+        key = isempty(rv_signatures) ? (range(rv), rv_evidence) : rv_signatures[rv] # only during init the key should be (range, evidence) else e.g. [(4, 2), (5, 0), (0, 0)]
+        # also the position of the arguemnt is used here in the key. To assign the same color, the arguments position thus also have to match
         if !haskey(colors, key)
             colors[key] = current_color
             current_color += 1
         end
+        # check if color of rv has changed
         if haskey(node_colors, rv) && node_colors[rv] != colors[key]
             changed = true
         end

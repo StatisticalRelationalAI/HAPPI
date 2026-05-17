@@ -116,3 +116,7 @@ end
   @test color_passing_result.factor_colors[f1] == color_passing_result.factor_colors[f3]
   @test color_passing_result.factor_colors[f1] != color_passing_result.factor_colors[f2]
 end
+
+@testitem "initalize_factor_colors_eps_acp" setup = [TestSetupSnippetACP] begin
+  @test false
+end
