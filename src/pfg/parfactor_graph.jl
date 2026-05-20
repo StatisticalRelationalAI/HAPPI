@@ -1,8 +1,6 @@
-export ParfactorGraph, to_json_representation, prvs, num_prvs, has_prv, get_prv, add_prv!, rem_prv!,
+export ParfactorGraph, prvs, num_prvs, has_prv, get_prv, add_prv!, rem_prv!,
 parfactors, numparfactors, has_parfactor, get_parfactor, add_parfactor!, rem_parfactor!, numnodes,
 edges, has_edge, add_edge!, rem_edge!
-
-import JSON
 
 """
 A Parameterized Factor Graph
@@ -19,32 +17,6 @@ struct ParfactorGraph
 	parfactors::Dict{AbstractString, Parfactor}
 	parfactor_edges::Dict{Parfactor, Set{PRV}}
 	ParfactorGraph() = new(Dict(), Dict(), Dict(), Dict())
-end
-
-# custom for viz 
-function to_json_representation(pfg::ParfactorGraph)::String
-	return JSON.json(pfg)
-
-	"""
-	# add prvs
-	rv = "'rvs': [ "
-	for key in keys(pfg.prvs)
-		# key and name are the same
-		str_range = join(string.(range(pfg.prvs[key])), ", ")
-    	rv *= "{ 'name': '$(name(pfg.prvs[key]))', 'range': [$(str_range)] }, "
-		print(pfg.prvs[key].counted_over)
-	end
-	rv *= " ], "
-
-	# parfactors
-	pf = "'pf': [ "
-	for key in keys(pfg.parfactors)
-    	pf *= "{ 'name': '$(name(pfg.parfactors[key]))', 'rvs': [\"$( join(string.(prvs(pfg.parfactors[key])), "\", \"") )\"] }, "
-	end
-	pf *= " ], "
-
-	return "{" * rv * pf * " }"
-	"""
 end
 
 """

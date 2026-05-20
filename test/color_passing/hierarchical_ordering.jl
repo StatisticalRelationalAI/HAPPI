@@ -1,6 +1,14 @@
-using Test, hACP
+if isdefined(@__MODULE__, :LanguageServer)
+  @info "Using VS Code workaround..."
+  include("../../src/hACP.jl")
+  using .hACP
+else
+  using hACP
+end
 
-@testset "distance_1DEED" begin
+using TestItemRunner
+
+@testitem "distance_1DEED" begin
     vec_1 = [1,6,9] # abs(delta) = [3, 1, 7], min = [1, 6, 2] : res = [3/1, 1/6, 7/2]
     vec_2 = [4,7,2]
     vec_3 = [1,2]

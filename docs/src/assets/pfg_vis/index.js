@@ -3,7 +3,9 @@ function truncateString(str) {
 }
 
 // step = 10
-const snap = (value) => Math.round(value / 10) * 10;
+function snap(value)  {
+    return Math.round(value / 10) * 10;
+}
 
 // src: ChatGPT
 function layoutRectangles(rectangles, edges, spacing = 40) {

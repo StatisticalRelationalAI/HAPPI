@@ -56,7 +56,12 @@ module hACP
     include("database/full_join_db.jl")
     include("database/cluster_df.jl")
 
-    include("vis.jl")
+    include("visualization/vis.jl")
 
     include("variable_elimination/variable_elimination.jl")
+
+    # other dependencies
+    include_dependency(joinpath(@__DIR__, "./visualization/index.js"))
+    include_dependency(joinpath(@__DIR__, "./visualization/styles.css"))
+
 end # module HACP
