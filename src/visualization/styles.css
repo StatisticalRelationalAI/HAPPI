@@ -106,6 +106,10 @@ path.connection {
         }
     }
 
+    text {
+        pointer-events: none;
+    }
+
     foreignObject {
         x: -40px;
         y: -10px;
@@ -129,7 +133,7 @@ path.connection {
     padding: 5px;
     background-color: white;
     box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 2px 1px -1px rgba(0, 0, 0, 0.12);
-    font-family: Roboto,sans-serif;
+    font-family: Roboto, sans-serif;
 
     .content {
         display: flex;
@@ -147,11 +151,11 @@ table {
 
 th,
 td {
-  border: 1px solid lightgrey;
-  padding: 0.25rem 0.75rem;
+    border: 1px solid lightgrey;
+    padding: 0.25rem 0.75rem;
 }
 
 thead {
-  border-block-end: 2px solid;
-  background: whitesmoke;
+    border-block-end: 2px solid;
+    background: whitesmoke;
 }

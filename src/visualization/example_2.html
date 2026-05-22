@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>Example PFG</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="layout_factor_graph.js"></script>
+  <script>
+    example_json = {
+      nodes: [
+        {
+          id: 0,
+          type: "randvar", // factor, parfactor, randvar, par_randvar
+          name: "SalA",
+          width: 110,
+          height: 60
+        },
+        {
+          id: 1,
+          type: "randvar",
+          name: "SalB",
+          width: 110,
+          height: 60
+        },
+        {
+          id: 2,
+          type: "randvar",
+          name: "SalC",
+          width: 110,
+          height: 60
+        },
+        {
+          id: 3,
+          type: "factor",
+          name: "phi_1",
+          width: 30,
+          height: 40
+        },
+        {
+          id: 4,
+          type: "factor",
+          name: "phi_2",
+          width: 30,
+          height: 40
+        },
+      ],
+      edges: [
+        {
+          node_1: 0,
+          node_2: 3,
+        },
+        {
+          node_1: 1,
+          node_2: 3,
+        },
+        {
+          node_1: 1,
+          node_2: 4,
+        },
+        {
+          node_1: 2,
+          node_2: 4,
+        },
+      ],
+      annotations: [
+        {
+          id: 0,
+          type: "latex", // text, latex,
+          label: "\\phi_1",
+          anchor: "node_3", // node_1, edge_0_1
+          position: "auto", // auto, top, bottom, left, right
+        },
+        {
+          id: 1,
+          type: "latex",
+          label: "\\phi_2",
+          anchor: "node_4",
+          position: "auto",
+        }
+      ],
+    }
+
+    window.addEventListener('load', function () {
+      let svgElement = document.getElementById("svgApp")
+      add_and_calculate_position_information(example_json, svgElement)
+      render_layout(example_json, svgElement)
+    });
+  </script>
+</head>
+
+<body>
+  <div style="width: 100%; height: 100%; display: flex; flex-direction: column;">
+    <svg class="factorgraph" style="border: 1px solid gray;" xmlns="http://www.w3.org/2000/svg"
+      aria-label="Link-Node Diagram" id="svgApp">
+    </svg>
+    <div style="width: 100%;height: 10px; align-items: center;">
+      <center><b>Example</b>: Factor Graph with 2 Factors and 3 Random Variables</center>
+    </div>
+    <div class="contextInfo" id="contextInfo">
+      <div class="content"></div>
+    </div>
+  </div>
+</body>
+
+</html>

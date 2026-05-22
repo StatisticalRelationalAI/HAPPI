@@ -11,7 +11,8 @@ export visualize_factor_graph, dummy_fg_to_pfg
 Base.show(io::IO, ::MIME"text/html", h::HTMLContent) = print(io, h.content)
 
 # add show html for FactorGraph
-Base.show(io::IO, ::MIME"text/html", pfg::ParfactorGraph) = print(io, visualize_factor_graph("FactorGraph", pfg))
+Base.show(io::IO, ::MIME"text/html", pfg::ParfactorGraph) = print(io, visualize_factor_graph("ParfactorGraph", pfg))
+Base.show(io::IO, ::MIME"text/html", fg::FactorGraph) = print(io, visualize_factor_graph("FactorGraph", fg))
 
 # Your function
 function create_badge(text::String, color::String="blue")
@@ -19,42 +20,18 @@ function create_badge(text::String, color::String="blue")
     return HTMLContent(html)
 end
 
-# DEPRECATED
-function to_json_representation(pfg::ParfactorGraph)::String
-	return JSON.json(pfg)
-
-	"""
-	# add prvs
-	rv = "'rvs': [ "
-	for key in keys(pfg.prvs)
-		# key and name are the same
-		str_range = join(string.(range(pfg.prvs[key])), ", ")
-    	rv *= "{ 'name': '$(name(pfg.prvs[key]))', 'range': [$(str_range)] }, "
-		print(pfg.prvs[key].counted_over)
-	end
-	rv *= " ], "
-
-	# parfactors
-	pf = "'pf': [ "
-	for key in keys(pfg.parfactors)
-    	pf *= "{ 'name': '$(name(pfg.parfactors[key]))', 'rvs': [\"$( join(string.(prvs(pfg.parfactors[key])), "\", \"") )\"] }, "
-	end
-	pf *= " ], "
-
-	return "{" * rv * pf * " }"
-	"""
+function visualize_factor_graph(title::AbstractString, graph::Union{ParfactorGraph, FactorGraph})::AbstractString
+    json = JSON.json(graph)
+    return generate_fg_vis(title, json)
 end
 
-function visualize_factor_graph(title::AbstractString, pfg::ParfactorGraph)::AbstractString
+function generate_fg_vis(title::String, json::String)::AbstractString 
     # add JavaScript and css
     css = read(joinpath(@__DIR__, "./styles.css"), String)
-    js  = read(joinpath(@__DIR__, "./index.js"), String)
+    js  = read(joinpath(@__DIR__, "./layout_factor_graph.js"), String)
 
     # generate random id
     id = randstring(6)
-
-    # get json representation of factor graph
-    json = JSON.json(pfg)
 
     script = """
     <style>$css</style>
@@ -62,18 +39,21 @@ function visualize_factor_graph(title::AbstractString, pfg::ParfactorGraph)::Abs
     <script>
     json = """*json*"""
 
-    node_positions = null
+    state = convert_json_to_state_representation(json)
+    svgElement = document.getElementById('"""*id*"""')
+    add_and_calculate_position_information(state, svgElement)
+    render_layout(state, svgElement)
+
     // window.addEventListener('load', function () {
-    init_svg_draggable_pfg(document.getElementById('"""*id*"""'), json, node_positions)
     // });
     </script>"""
     
     html = """<div style="width: 100%; height: 300px; display: flex; flex-direction: column;">
         <svg class="factorgraph" style="border: 1px solid gray;" xmlns="http://www.w3.org/2000/svg" aria-label="Link-Node Diagram of Factor Graph"
         id='""" * id * """'></svg>
-        <div style="width: 100%;height: 10px; align-items: center;">
+        <!--<div style="width: 100%;height: 10px; align-items: center;">
             <center><b>Example</b>: """ * title * """</center>
-        </div>
+        </div> --!>
     </div>"""
     return html * script
 end
