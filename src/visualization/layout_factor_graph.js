@@ -190,8 +190,10 @@ function add_and_calculate_position_information(state, svg_element) {
 
         edge.x1 = node_1.cx
         edge.y1 = node_1.cy
-        edge.x2 = node_2.cx
-        edge.y2 = node_2.cy
+
+        // node_2 is factor with is a rectangle
+        edge.x2 = node_2.cx + 10
+        edge.y2 = node_2.cy + 10
     }
 
     // add annotation positions
@@ -201,9 +203,10 @@ function add_and_calculate_position_information(state, svg_element) {
         if (annotation.anchor.startsWith("node")) {
             node_id = parseInt(annotation.anchor.substring(5))
             node = state.nodes.find(x => x.id == node_id)
+
             // TODO: add position top / ...
-            annotation.x = node.cx - (node.width / 2)
-            annotation.y = node.cy + (node.height / 2) + 15
+            annotation.x = node.cx + (node.width / 2 ) - annotation.label.length * 5
+            annotation.y = node.cy + node.height + 8
         }
         // edge
         else {
@@ -476,8 +479,9 @@ function updateNodePositionAndSubsequent(state, node_id, new_x, new_y) {
 
             edge.x1 = node_1.cx
             edge.y1 = node_1.cy
-            edge.x2 = node_2.cx
-            edge.y2 = node_2.cy
+            // factor
+            edge.x2 = node_2.cx + 10
+            edge.y2 = node_2.cy + 10
         }
     }
 
@@ -488,8 +492,9 @@ function updateNodePositionAndSubsequent(state, node_id, new_x, new_y) {
         if (annotation.anchor.startsWith("node") && parseInt(annotation.anchor.substring(5)) == node_id ) {
             
             node = state.nodes.find(x => x.id == node_id)
-            annotation.x = node.cx - (node.width / 2)
-            annotation.y = node.cy + (node.height / 2) + 15
+            
+            annotation.x = node.cx + (node.width / 2 ) - annotation.label.length * 5
+            annotation.y = node.cy + node.height + 8
         }
         // edge
         else if (annotation.anchor.startsWith("edge")){
@@ -592,8 +597,6 @@ function render_layout(state, svg_element) {
         add_node(state, node.id, svg_element)
     });
 
-    makeNodesMovable(state, svg_element)
-
     // add edges
     state.edges.forEach(edge => {
         add_edge(state, edge.node_1, edge.node_2, svg_element)
@@ -603,6 +606,8 @@ function render_layout(state, svg_element) {
     state.annotations.forEach(annotation => {
         add_annotation(state, annotation.id, svg_element)
     });
+
+    makeNodesMovable(state, svg_element)
 
     // add context info
 }
@@ -638,7 +643,7 @@ function convert_json_to_state_representation(json) {
             newNode["type"] = "factor"
             newNode["name"] = factor.name
             newNode["width"] = 30
-            newNode["height"] = 40
+            newNode["height"] = 30
             new_node_id += 1
             new_json.nodes.push(newNode)
 

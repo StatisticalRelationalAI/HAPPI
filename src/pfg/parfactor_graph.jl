@@ -13,9 +13,9 @@ A Parameterized Factor Graph
 """
 struct ParfactorGraph
 	prvs::Dict{AbstractString, PRV}
-	prv_edges::Dict{PRV, Set{Parfactor}}
 	parfactors::Dict{AbstractString, Parfactor}
 	parfactor_edges::Dict{Parfactor, Set{PRV}}
+	prv_edges::Dict{PRV, Set{Parfactor}}
 	ParfactorGraph() = new(Dict(), Dict(), Dict(), Dict())
 end
 
@@ -38,6 +38,15 @@ function numprvs(pfg::ParfactorGraph)::Int
 end
 
 """
+	has_prv(pfg::ParfactorGraph, name::AbstractString)::Bool
+
+Check whether `pfg` contains a PRV with name `name`.
+"""
+function has_prv(pfg::ParfactorGraph, name::AbstractString)::Bool
+	return haskey(pfg.prvs, name)
+end
+
+"""
 	add_prv!(pfg::ParfactorGraph, prv::PRV)::Bool
 
 Add the PRV `prv` to `pfg`.
@@ -52,21 +61,12 @@ function add_prv!(pfg::ParfactorGraph, prv::PRV)::Bool
 end
 
 """
-	has_prv(pfg::ParfactorGraph, name::AbstractString)::Bool
-
-Check whether `pfg` contains a PRV with name `name`.
-"""
-function has_prv(pfg::ParfactorGraph, name::AbstractString)::Bool
-	return haskey(pfg.prvs, name)
-end
-
-"""
 	get_prv(pfg::ParfactorGraph, name::AbstractString)::PRV
 
 Return the PRV with name `name` in `pfg`.
 """
-function get_prv(pfg::ParfactorGraph, name::AbstractString)::PRV
-	return pfg.prvs[name]
+function get_prv(pfg::ParfactorGraph, name::AbstractString)::Union{PRV, Nothing}
+	return get(pfg.prvs, name, nothing)
 end
 
 """

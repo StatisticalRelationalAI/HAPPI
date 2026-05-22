@@ -28,7 +28,7 @@ julia> acp_result = advanced_color_passing!(fg)
 function advanced_color_passing!(
     fg::FactorGraph,
     factor_colors::Union{Nothing, Dict{Factor,Int}}=nothing,
-    evidence::Dict{String, Any}=Dict(),
+    evidence::Dict{String, Any}=Dict{String, Any}(),
     epsilon::Float64=0.0
 )::Tuple{ColorPassingResult,FactorGraphCache}
     fgc = FactorGraphCache(epsilon)

@@ -12,6 +12,13 @@ svg.factorgraph {
     /* for the heading text*/
     display: block;
     font-family: Roboto, sans-serif;
+
+    text {
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+    }
 }
 
 .static {
@@ -104,10 +111,6 @@ path.connection {
             stroke-width: 2px;
             pointer-events: none;
         }
-    }
-
-    text {
-        pointer-events: none;
     }
 
     foreignObject {
