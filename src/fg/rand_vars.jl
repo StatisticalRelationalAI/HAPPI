@@ -3,11 +3,16 @@ import Base: range
 export RandVar, DiscreteRV, name, range
 
 """
-	RandVar
-
-Abstract type for random variables.
+	Abstract type for random variables. Types which inherit from `RandVar` should provide
+	a `name` method.
 """
 abstract type RandVar end
+
+"""
+	Abstract type for discrete random variables. Types which inherit from `DiscreteRandVar` should provide
+	a `name` method and a `range` method returning a `FiniteRange`.
+"""
+abstract type DiscreteRandVar end
 
 # mutable struct because evidence can change
 """
@@ -20,9 +25,7 @@ mutable struct DiscreteRV <: RandVar
 	range::FiniteRange # needs to be changed if encoding change is necessary 
 
 	"""
-		DiscreteRV(n::String, r::FiniteRange, ev::Any)
-
-	If evidence is invalid no evidence will be set
+		DiscreteRV(n::String, r::FiniteRange)
 
 	# Example
 	```@example
@@ -90,7 +93,4 @@ function Base.:(==)(rv1::RandVar, rv2::RandVar)::Bool
 end
 function Base.hash(rv::RandVar, h::UInt)::UInt
     return hash(rv.name, hash(rv.range, h))
-end
-function Base.show(io::IO, rv::RandVar)
-	print(io, name(rv))
 end
