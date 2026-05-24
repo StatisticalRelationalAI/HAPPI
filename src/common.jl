@@ -1,6 +1,6 @@
 import Base: range
 
-export SampleSpaceType, Continuous, CountableFinite, CountableInfinite, name, range
+export SampleSpaceType, Continuous, CountableFinite, CountableInfinite, name, range, CountableFiniteRV
 
 """
     SampleSpaceType
@@ -46,6 +46,9 @@ name(rv::RandomVariable{<:SampleSpaceType}) = rv.name
 sample_space_type(::Type{<:RandomVariable{SST}}) where {SST} = SST
 
 # CountableFinite RandomVariables have a FiniteRange
-function range(rv::RandomVariable{CountableFinite})::FiniteRange
+
+const CountableFiniteRV = RandomVariable{CountableFinite}
+
+function range(rv::T)::FiniteRange where {T<:CountableFiniteRV}
     return rv.range
 end

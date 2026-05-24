@@ -18,6 +18,8 @@ module hACP
     
     visualize_factor_graph
 
+    include("common.jl")
+
     include("database/schema.jl")
     include("database/database.jl")
     include("database/dataframes.jl")
