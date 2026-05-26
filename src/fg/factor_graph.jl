@@ -13,7 +13,7 @@ A Factor Graph.
 - factor_edge: edges (saved double for faster access)
 """
 struct FactorGraph
-	rvs::Dict{String, RandVar}
+	rvs::Dict{String, DiscreteRV}
 	factors::Dict{String, Factor}
 	factor_edges::Dict{String, Set{String}} # mutable struct -> not as key or element because hash may change
 	rv_edges::Dict{String, Set{String}}
@@ -80,11 +80,11 @@ function has_rv(fg::FactorGraph, name::AbstractString)::Bool
 end
 
 """
-	get_rv(fg::FactorGraph, name::AbstractString)::RandVar
+	get_rv(fg::FactorGraph, name::AbstractString)::DiscreteRV
 
 Return the random variable with name `name` in `fg`.
 """
-function get_rv(fg::FactorGraph, name::AbstractString)::Union{RandVar, Nothing}
+function get_rv(fg::FactorGraph, name::AbstractString)::Union{DiscreteRV, Nothing}
 	return get(fg.rvs, name, nothing)
 end
 
@@ -135,37 +135,37 @@ function numnodes(fg::FactorGraph)::Int
 end
 
 """
-	connected_factors(fg::FactorGraph, rv::RandVar)::Set{Factor}
+	connected_factors(fg::FactorGraph, rv::DiscreteRV)::Set{Factor}
 
 Return all factors in the given factor graph `fg` that are connected
 to the random variable `rv` via an edge.
 """
-function connected_factors(fg::FactorGraph, rv::RandVar)::Set{Factor}
+function connected_factors(fg::FactorGraph, rv::DiscreteRV)::Set{Factor}
 	factor_names = get(fg.rv_edges, name(rv), Set())
 	factors = [get_factor(fg, factor_name) for factor_name in factor_names]
 	return Set(factors)
 end
 
 """
-	connected_rvs(fg::FactorGraph, f::Factor)::Set{RandVar}
+	connected_rvs(fg::FactorGraph, f::Factor)::Set{DiscreteRV}
 
 Return all random variables in the given factor graph `fg` that are
 connected to the factor `f` via an edge.
 """
-function connected_rvs(fg::FactorGraph, f::Factor)::Set{RandVar}
+function connected_rvs(fg::FactorGraph, f::Factor)::Set{DiscreteRV}
 	rvs_strings = get(fg.factor_edges, name(f), Set())
 	rvs = [get_rv(fg, rvs_name) for rvs_name in rvs_strings]
 	return Set(rvs)
 end
 
 """
-	edges(fg::FactorGraph, node::Union{Factor, RandVar})::Set{Uniom{RandVar, Factor}}
+	edges(fg::FactorGraph, node::Union{Factor, DiscreteRV})::Set{Uniom{DiscreteRV, Factor}}
 
 Return all nodes connected to the node `node` in the given factor graph `fg` that are
 connected via an edge.
 """
-function edges(fg::FactorGraph, node::Union{Factor, RandVar})::Set{Union{RandVar, Factor}}
-	if isa(node, RandVar)
+function edges(fg::FactorGraph, node::Union{Factor, DiscreteRV})::Set{Union{DiscreteRV, Factor}}
+	if isa(node, DiscreteRV)
 		return connected_factors(fg, node)
 	else
 		return connected_rvs(fg, node)
@@ -173,37 +173,37 @@ function edges(fg::FactorGraph, node::Union{Factor, RandVar})::Set{Union{RandVar
 end
 
 """
-	has_edge(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
+	has_edge(fg::FactorGraph, rv::DiscreteRV, f::Factor)::Bool
 
 Check whether the factor graph `fg` contains an edge between the random
 variable `rv` and the factor `f`.
 """
-function has_edge(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
+function has_edge(fg::FactorGraph, rv::DiscreteRV, f::Factor)::Bool
 	b1 = haskey(fg.rv_edges, name(rv)) && name(f) in fg.rv_edges[name(rv)]
 	b2 = haskey(fg.factor_edges, name(f)) && name(rv) in fg.factor_edges[name(f)]
 	return b1 && b2
 end
 
 """
-	has_edge(fg::FactorGraph, f::Factor, rv::RandVar)::Bool
+	has_edge(fg::FactorGraph, f::Factor, rv::DiscreteRV)::Bool
 
 Check whether the factor graph `fg` contains an edge between the random
 variable `rv` and the factor `f`.
 """
-function has_edge(fg::FactorGraph, f::Factor, rv::RandVar)::Bool
+function has_edge(fg::FactorGraph, f::Factor, rv::DiscreteRV)::Bool
 	return has_edge(fg, rv, f)
 end
 
 ### Functions that change the Graph ###
 
 """
-	add_rv!(fg::FactorGraph, rv::RandVar)::Bool
+	add_rv!(fg::FactorGraph, rv::DiscreteRV)::Bool
 
 Add the random variable `rv` to the factor graph `fg`.
 Return `true` on success, else `false`.
 Can change the FiniteRange of rv
 """
-function add_rv!(fg::FactorGraph, rv::RandVar)::Bool
+function add_rv!(fg::FactorGraph, rv::DiscreteRV)::Bool
 	has_rv(fg, name(rv)) && return false
 
 	# ensure that the indices are encoded like equal ranges already in the factor graph
@@ -329,14 +329,14 @@ function remove_disconnected_nodes!(fg::FactorGraph)
 end
 
 """
-	add_edge!(fg::FactorGraph, rv_name::String, factor_name::String)::Bool
+	add_edge!(fg::FactorGraph, rv::DiscreteRV, factor_name::String)::Bool
 
 Add an edge between the random variable given by `rv_name` and the factor given by `factor_name` to the
 factor graph `fg`. 
 DOES NOT UPDATE THE POTENTIALS AND RV-LIST OF THE FACTOR !
 Return `true` on success, else `false`.
 """
-function add_edge!(fg::FactorGraph, rv::RandVar, factor::Factor)::Bool
+function add_edge!(fg::FactorGraph, rv::DiscreteRV, factor::Factor)::Bool
 	# check if factor exists in fg
 	!has_factor(fg, name(factor)) && return false
 	!has_rv(fg, name(rv)) && return false
@@ -352,26 +352,26 @@ function add_edge!(fg::FactorGraph, rv::RandVar, factor::Factor)::Bool
 end
 
 """
-	add_edge!(fg::FactorGraph, factor::Factor, rv::RandVar)::Bool
+	add_edge!(fg::FactorGraph, factor::Factor, rv::DiscreteRV)::Bool
 
 Add an edge between the random variable given by `rv_name` and the factor given by `factor_name` to the
 factor graph `fg`. 
 DOES NOT UPDATE THE POTENTIALS AND RV-LIST OF THE FACTOR !
 Return `true` on success, else `false`.
 """
-function add_edge!(fg::FactorGraph, f::Factor, rv::RandVar)::Bool
+function add_edge!(fg::FactorGraph, f::Factor, rv::DiscreteRV)::Bool
 	return add_edge!(fg, rv, f)
 end
 
 """
-	rem_edge!(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
+	rem_edge!(fg::FactorGraph, rv::DiscreteRV, f::Factor)::Bool
 
 Remove the edge between the random variable `rv` and the factor `f` from
 the factor graph `fg`.
 Return `true` on success, else `false`.
 IMPORTANT: DOES NOT CHANGE THE REFERENCES IN FACTOR! USE `update_rvs_and_potentials!` for that
 """
-function rem_edge!(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
+function rem_edge!(fg::FactorGraph, rv::DiscreteRV, f::Factor)::Bool
 	!has_edge(fg, rv, f) && return false
 
 	# remove from fg
@@ -382,14 +382,14 @@ function rem_edge!(fg::FactorGraph, rv::RandVar, f::Factor)::Bool
 end
 
 """
-	rem_edge!(fg::FactorGraph, f::Factor, rv::RandVar)::Bool
+	rem_edge!(fg::FactorGraph, f::Factor, rv::DiscreteRV)::Bool
 
 Remove the edge between the random variable `rv` and the factor `f` from
 the factor graph `fg`.
 Return `true` on success, else `false`.
 IMPORTANT: DOES NOT CHANGE THE REFERENCES IN FACTOR! USE `update_rvs_and_potentials!` for that
 """
-function rem_edge!(fg::FactorGraph, f::Factor, rv::RandVar)::Bool
+function rem_edge!(fg::FactorGraph, f::Factor, rv::DiscreteRV)::Bool
 	return rem_edge!(fg, rv, f)
 end
 

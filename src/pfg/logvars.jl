@@ -8,23 +8,24 @@ export LogVar, name, domain, domain_size
 - domain: domain of the logical variable
 """
 mutable struct LogVar
-	name::AbstractString
+	name::String
 	domain::Vector
+
 	"""create a logvar with a domain given by dom"""
-	LogVar(name::AbstractString, dom::Vector) = new(name, dom)
+	LogVar(name::String, dom::Vector) = new(name, dom)
 	"""create a logvar with a categorical domain of size d with names lower(name)_i"""
-	LogVar(name::AbstractString, d::Int) = begin
+	LogVar(name::String, d::Int) = begin
 		dom = [string(lowercase(name)[1], "_", i) for i in 1:d]
 		return new(name, dom)
 	end
 end
 
 """
-	name(lv::LogVar)::AbstractString
+	name(lv::LogVar)::String
 
 Return the name of `lv`.
 """
-function name(lv::LogVar)::AbstractString
+function name(lv::LogVar)::String
 	return lv.name
 end
 

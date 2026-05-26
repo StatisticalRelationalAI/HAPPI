@@ -50,11 +50,11 @@ function get_new_factor_name(factor_names::Vector{String})::String
 end
 
 """
-    online_greedy_heuristic(fg::FactorGraph, query_var::String)::RandVar
+    online_greedy_heuristic(fg::FactorGraph, query_var::String)::DiscreteRV
 
 Choose variable R with smallest intermediate result
 """
-function online_greedy_heuristic(fg::FactorGraph, query_var::String)::RandVar
+function online_greedy_heuristic(fg::FactorGraph, query_var::String)::DiscreteRV
     dict = Dict()
 
     for rv in rvs(fg)

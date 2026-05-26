@@ -7,7 +7,7 @@ This is the Result of Color Passing: A grouping for the random variabels and for
 - factor_colors: contains assignment of group id (color) to each factor
 """
 struct ColorPassingResult
-    rvs_colors::Dict{RandVar,Int}
+    rvs_colors::Dict{DiscreteRV,Int}
     factor_colors::Dict{Factor,Int}
 end
 
@@ -35,8 +35,8 @@ function advanced_color_passing!(
 
     # l. 1 [Color Passing Revised: Lifted Model Construction with Commutative Factors, Luttermann et. al]
     # initalize node colors
-    rvs_colors = Dict{RandVar,Int}()
-    assigncolors_ccp!(rvs_colors, Dict{RandVar,Vector{Tuple{Int,Int}}}(), evidence, fg)
+    rvs_colors = Dict{DiscreteRV,Int}()
+    assigncolors_ccp!(rvs_colors, Dict{DiscreteRV,Vector{Tuple{Int,Int}}}(), evidence, fg)
 
     # l. 2 initialize factor colors (REARRANGE arguments is not done here)
     if factor_colors === nothing
@@ -68,7 +68,7 @@ function advanced_color_passing!(
         print("rvs to factor ", factor_colors, " # ", rvs_colors, "\n")
 
         # ll. 13-21 send colors back from rvs to factors
-        rv_signatures = Dict{RandVar,Vector{Tuple{Int,Int}}}()
+        rv_signatures = Dict{DiscreteRV,Vector{Tuple{Int,Int}}}()
         for node in rvs(fg)
             rv_signatures[node] = []
             for f in connected_factors(fg, node)
@@ -151,14 +151,14 @@ end
 
 # assign randomvar color
 """
-	assigncolors_ccp!(node_colors::Dict{RandVar, Int}, rv_signatures::Dict{RandVar, Vector{Tuple{Int, Int}}}, fg::FactorGraph)::Bool
+	assigncolors_ccp!(node_colors::Dict{DiscreteRV, Int}, rv_signatures::Dict{DiscreteRV, Vector{Tuple{Int, Int}}}, fg::FactorGraph)::Bool
 
 Re-assign colors to the random variables in `fg` based on the signatures `rv_signatures`.
 Original like [Counting Belief Proopagation, Kersting et. al  (Color Passing)]
 """
 function assigncolors_ccp!(
-    node_colors::Dict{RandVar,Int},
-    rv_signatures::Dict{RandVar,Vector{Tuple{Int,Int}}},
+    node_colors::Dict{DiscreteRV,Int},
+    rv_signatures::Dict{DiscreteRV,Vector{Tuple{Int,Int}}},
     evidence::Dict{String, Any},
     fg::FactorGraph
 )::Bool

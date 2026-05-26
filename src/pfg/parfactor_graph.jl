@@ -1,5 +1,5 @@
 export ParfactorGraph, prvs, num_prvs, has_prv, get_prv, add_prv!, rem_prv!,
-parfactors, numparfactors, has_parfactor, get_parfactor, add_parfactor!, rem_parfactor!, numnodes,
+parfactors, numparfactors, has_parfactor, get_parfactor, add_parfactor!, rem_parfactor!, numnodes, numprvs,
 edges, has_edge, add_edge!, rem_edge!
 
 """

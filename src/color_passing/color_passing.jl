@@ -12,13 +12,13 @@ Counting belief propagation.
 UAI, 2009.
 """
 
-# Tuple{Dict{RandVar, Int}, Dict{Factor, Int}}
+# Tuple{Dict{DiscreteRV, Int}, Dict{Factor, Int}}
 function color_passing(
 	fg::FactorGraph,
 	evidence::Dict{String, Any} = Dict{String, Any}(),
 )::ColorPassingResult
 	# create dicts for rvs and factor colors
-	node_colors = Dict{RandVar, Int}()
+	node_colors = Dict{DiscreteRV, Int}()
 	factor_colors = Dict{Factor, Int}()
 
 	# line 1: compute initial clusters (Kersting et al. Algorithm 1)
@@ -40,8 +40,8 @@ function color_passing(
 		changed |= assigncolors_cp!(factor_colors, f_signatures, fg)
 
 		# ll. 11-15: rvs receive colors from factors and append its own color at position 0 (rvs argument list index starts at 1)
-		# the received colors of the factors are stored with their position in the argument list of the randvar
-		rv_signatures = Dict{RandVar, Vector{Tuple{Int,Int}}}()
+		# the received colors of the factors are stored with their position in the argument list of the DiscreteRV
+		rv_signatures = Dict{DiscreteRV, Vector{Tuple{Int,Int}}}()
 		for node in rvs(fg)
 			rv_signatures[node] = []
 			for f in edges(fg, node)
@@ -64,30 +64,30 @@ end
 
 # following init see line 1
 """
-	initcolors_cp!(node_colors::Dict{RandVar, Int}, factor_colors::Dict{Factor, Int}, fg::FactorGraph)
+	initcolors_cp!(node_colors::Dict{DiscreteRV, Int}, factor_colors::Dict{Factor, Int}, fg::FactorGraph)
 
 Initialize the color dictionaries `node_colors` and `factor_colors` for the
 factor graph `fg`.
 """
 function initcolors_cp!(
-	node_colors::Dict{RandVar, Int},
+	node_colors::Dict{DiscreteRV, Int},
 	factor_colors::Dict{Factor, Int},
 	fg::FactorGraph,
 	evidence::Dict{String, Any}
 )	
-	assigncolors_cp!(node_colors, Dict{RandVar, Vector{Tuple{Int, Int}}}(), evidence, fg)
+	assigncolors_cp!(node_colors, Dict{DiscreteRV, Vector{Tuple{Int, Int}}}(), evidence, fg)
 	assigncolors_cp!(factor_colors, Dict{Factor, Vector{Int}}(), fg)
 end
 
 """
-	assigncolors_cp!(node_colors::Dict{RandVar, Int}, rv_signatures::Dict{RandVar, Vector{Tuple{Int, Int}}}, fg::FactorGraph)::Bool
+	assigncolors_cp!(node_colors::Dict{DiscreteRV, Int}, rv_signatures::Dict{DiscreteRV, Vector{Tuple{Int, Int}}}, fg::FactorGraph)::Bool
 
 Re-assign colors to the random variables in `fg` based on the signatures
 `rv_signatures`.
 """
 function assigncolors_cp!(
-	node_colors::Dict{RandVar, Int},
-	rv_signatures::Dict{RandVar, Vector{Tuple{Int, Int}}},
+	node_colors::Dict{DiscreteRV, Int},
+	rv_signatures::Dict{DiscreteRV, Vector{Tuple{Int, Int}}},
 	evidence::Dict{String, Any},
 	fg::FactorGraph
 )::Bool

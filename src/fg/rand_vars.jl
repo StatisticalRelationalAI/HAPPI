@@ -1,18 +1,6 @@
 import Base: range
 
-export RandVar, DiscreteRV, name, range
-
-"""
-	Abstract type for random variables. Types which inherit from `RandVar` should provide
-	a `name` method.
-"""
-abstract type RandVar end
-
-"""
-	Abstract type for discrete random variables. Types which inherit from `DiscreteRandVar` should provide
-	a `name` method and a `range` method returning a `FiniteRange`.
-"""
-abstract type DiscreteRandVar end
+export DiscreteRV, name, range
 
 # mutable struct because evidence can change
 """
@@ -20,7 +8,7 @@ abstract type DiscreteRandVar end
 
 Struct that represents a discrete random variable
 """
-mutable struct DiscreteRV <: RandVar
+mutable struct DiscreteRV <: RandomVariable{CountableFinite}
 	name::String
 	range::FiniteRange # needs to be changed if encoding change is necessary 
 
@@ -66,31 +54,13 @@ function DiscreteRV(n::AbstractString)::DiscreteRV
 end
 
 
-"""
-	name(rv::RandVar)::String
-
-Return the name of the random variable `rv`.
-"""
-function name(rv::RandVar)::String
-	return rv.name
-end
-
-"""
-	range(rv::RandVar)::FiniteRange
-
-Return the range of the random variable `rv`.
-"""
-function range(rv::DiscreteRV)::FiniteRange
-	return rv.range
-end
-
 # Base functions
 function Base.deepcopy(rv::DiscreteRV)::DiscreteRV
 	return DiscreteRV(name(rv), deepcopy(range(rv)))
 end
-function Base.:(==)(rv1::RandVar, rv2::RandVar)::Bool
+function Base.:(==)(rv1::DiscreteRV, rv2::DiscreteRV)::Bool
 	return rv1.name == rv2.name && rv1.range == rv2.range
 end
-function Base.hash(rv::RandVar, h::UInt)::UInt
+function Base.hash(rv::DiscreteRV, h::UInt)::UInt
     return hash(rv.name, hash(rv.range, h))
 end

@@ -28,11 +28,11 @@ include("commutative_args.jl")
 #region public_api
 
 """
-    is_rv_commutative(fg::FactorGraph, fgc::FactorGraphCache, f::Factor, rv::RandVar)::Bool
+    is_rv_commutative(fg::FactorGraph, fgc::FactorGraphCache, f::Factor, rv::DiscreteRV)::Bool
 
 Check if a random variable is commutative based on its arguments
 """
-function is_rv_commutative(fg::FactorGraph, fgc::FactorGraphCache, f::Factor, rv::RandVar)::Bool
+function is_rv_commutative(fg::FactorGraph, fgc::FactorGraphCache, f::Factor, rv::DiscreteRV)::Bool
     rvs = get_or_compute_commutative_args!(fgc, fg, f)
 
     if rv in rvs

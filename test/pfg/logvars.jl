@@ -1,0 +1,37 @@
+if isdefined(@__MODULE__, :LanguageServer)
+  @info "Using VS Code workaround..."
+  include("../../src/hACP.jl")
+  using .hACP
+else
+  using hACP
+end
+
+using TestItemRunner
+
+@testitem "create logvar and name" begin
+  lv = LogVar("A", ["Peter", "Anette"])
+  @test lv.name == "A"
+  @test lv.domain == ["Peter", "Anette"]
+
+  @test name(lv) == "A"
+end
+
+@testitem "create logvar with numbers" begin
+  lv = LogVar("A", 6)
+  @test lv.name == "A"
+  @test lv.domain == ["A_1", "A_2", "A_3", "A_4", "A_5", "A_6"]
+  @test domain_size(lv) == 6
+end
+
+@testitem "create empty logvar" begin
+  lv = LogVar("B", [])
+  @test name(lv) == "B"
+  @test domain(lv) == []
+  @test domain_size(lv) == 0
+end
+
+@testitem "domain logvar" begin
+  lv = LogVar("A", ["Peter", "Anette"])
+  @test domain(lv) == ["Peter", "Anette"]
+  @test domain_size(lv) == 2
+end

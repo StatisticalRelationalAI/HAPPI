@@ -27,7 +27,7 @@ function blog_to_queries(file::IO)::Vector{Query}
 end
 
 """
-	query_to_blog(q::Query, d::Dict{RandVar, String})::Vector{String}
+	query_to_blog(q::Query, d::Dict{DiscreteRV, String})::Vector{String}
 
 Transform a query into BLOG syntax.
 The resulting strings are stored in a vector with one entry for each
@@ -38,7 +38,7 @@ The dictionary `d` maps the random variables to their names in the BLOG
 syntax (e.g., names might change after replacing random variables by
 parameterized random variables).
 """
-function query_to_blog(q::Query, d::Dict{RandVar, String})::Vector{String}
+function query_to_blog(q::Query, d::Dict{DiscreteRV, String})::Vector{String}
 	result = []
 	d = Dict(name(key) => value for (key, value) in d)
 	for (evidence, assignment) in q.evidence

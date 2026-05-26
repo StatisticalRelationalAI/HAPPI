@@ -7,11 +7,11 @@ end
 """
 	groups_to_pfg(
 		fg::FactorGraph,
-		node_colors::Dict{RandVar, Int},
+		node_colors::Dict{DiscreteRV, Int},
 		factor_colors::Dict{Factor, Int},
 		commutative_args_cache::Dict = Dict(),
 		hist_cache::Dict = Dict()
-	)::Tuple{ParfactorGraph, Dict{RandVar, String}}
+	)::Tuple{ParfactorGraph, Dict{DiscreteRV, String}}
 
 Convert the groups in a factor graph `fg` to a parfactor graph.
 Return a tuple consisting of the parfactor graph and a dictionary which
@@ -19,11 +19,11 @@ contains a mapping from each random variable to an individual object.
 """
 function groups_to_pfg(
 	fg::FactorGraph,
-	node_colors::Dict{RandVar, Int},
+	node_colors::Dict{DiscreteRV, Int},
 	factor_colors::Dict{Factor, Int},
 	commutative_args_cache::Dict = Dict(),
 	hist_cache::Dict = Dict()
-)::Tuple{ParfactorGraph, Dict{RandVar, String}}
+)::Tuple{ParfactorGraph, Dict{DiscreteRV, String}}
 	pfg = ParfactorGraph()
 	rv_groups, factor_groups = colors_to_groups(node_colors, factor_colors)
 	rv_group_to_prv = Dict()
@@ -211,7 +211,7 @@ end
 
 """
 	colors_to_groups(
-		node_colors::Dict{RandVar, Int},
+		node_colors::Dict{DiscreteRV, Int},
 		factor_colors::Dict{Factor, Int}
 	)::Tuple{Dict, Dict}
 
@@ -219,7 +219,7 @@ Convert colors returned by a color passing algorithm to groups of random
 variables and factors, respectively.
 """
 function colors_to_groups(
-	node_colors::Dict{RandVar, Int},
+	node_colors::Dict{DiscreteRV, Int},
 	factor_colors::Dict{Factor, Int}
 )::Tuple{Dict, Dict}
 	rv_groups, factor_groups = Dict(), Dict()
