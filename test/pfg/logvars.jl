@@ -19,7 +19,7 @@ end
 @testitem "create logvar with numbers" begin
   lv = LogVar("A", 6)
   @test lv.name == "A"
-  @test lv.domain == ["A_1", "A_2", "A_3", "A_4", "A_5", "A_6"]
+  @test lv.domain == ["a_1", "a_2", "a_3", "a_4", "a_5", "a_6"]
   @test domain_size(lv) == 6
 end
 

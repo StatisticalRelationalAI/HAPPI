@@ -3,17 +3,22 @@ export Constraint, RConstraint, TopConstraint, logvars, add_lvs!, add_assignment
 abstract type Constraint end
 
 """
-JHH comment: assignments  valid assignments for the logvars 
+	RConstraint(name::String)
+
+Symbolizes a restriction on a subset of LogVars and/or a restriction on a subset of the cartesian product of the LogVars domains.
+When the vector lvs or the assignments are emtpty no restrictions apply.
 """
 struct RConstraint <: Constraint
-	name::AbstractString
-	lvs::Vector{LogVar}
-	assignments::Set{Tuple}
-	RConstraint(name::AbstractString) = new(name, Vector{LogVar}(), Set{Tuple}())
+	name::String
+	lvs::Vector{LogVar} # empty means no restrictions
+	assignments::Set{Tuple} # empty means no restrictions
+	RConstraint(name::String) = new(name, Vector{LogVar}(), Set{Tuple}())
 end
 
 """
-JHH comment: \top "no restrictions apply" constraint
+	TopConstraint
+
+Symbolizes that no resstrictions apply on the LogVars and its domains
 """
 struct TopConstraint <: Constraint
 	TopConstraint() = RConstraint("T")
@@ -34,7 +39,11 @@ end
 Add the logical variables `lvs` to the constraint `c`.
 """
 function add_lvs!(c::Constraint, lvs::Vector{LogVar})
-	c.lvs = union(c.lvs, lvs)
+	@assert length(c.assignments) == 0 "The LogVars can only be changed if there are no restrictions on the domain existing"
+
+	for lv in  setdiff(lvs, c.lvs)
+		push!(c.lvs, lv)
+	end
 end
 
 """
@@ -43,7 +52,11 @@ end
 Add the variable assignment `assignment` to the constraint `c`.
 """
 function add_assignment!(c::Constraint, assignment::Tuple)
-	@assert length(assignment) == length(c.lvs)
+	@assert length(c.lvs) > 0 "can not add an assignment if there are no restrictions on logvars"
+	@assert length(assignment) == length(c.lvs) "the assignment $assignment has to be compatible to the logvars"
 	@assert all([assignment[i] in domain(c.lvs[i]) for i in eachindex(c.lvs)])
-	c.assignments = union(c.assignments, [assignment])
+
+	if !(assignments in c.assignments)
+		push!(c.assignments, assignment)
+	end
 end
