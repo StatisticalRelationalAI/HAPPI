@@ -66,6 +66,14 @@ end
   @test cartesian_set == proposed_set
 end
 
+@testitem "new finite range from cross product" begin
+  finite_range3 = FiniteRange([true, false])
+  finite_range4 = FiniteRange(["einfach", "mittel", "schwer"])
+  cartesian_range = cross_product([finite_range4, finite_range3])
+  cartesian_set = Set([("einfach", false), ("mittel", false), ("schwer", false), ("einfach", true), ("mittel", true), ("schwer", true)])
+  @test cartesian_set == Set(cartesian_range.values)
+end
+
 @testitem "get configuration index" begin
   finite_range3 = FiniteRange([true, false])
   finite_range4 = FiniteRange(["einfach", "mittel", "schwer"])

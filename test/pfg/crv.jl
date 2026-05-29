@@ -1,0 +1,69 @@
+if isdefined(@__MODULE__, :LanguageServer)
+  @info "Using VS Code workaround..."
+  include("../../src/hACP.jl")
+  using .hACP
+else
+  using hACP
+end
+
+using TestItemRunner
+
+@testitem "create simple crv" begin
+    lv1 = LogVar("A", 2)
+    lv2 = LogVar("B",2)
+    lv3 = LogVar("C",2)
+    prv1 = PRV("prv1", FiniteRange([true, false]), [lv1])
+    prv2 = PRV("prv2", FiniteRange([true, false]), [lv2])
+    constraint = TopConstraint()
+
+    # counted lv is not in prvs
+    @test_throws AssertionError CRV("crv1", [prv1, prv2], Set([lv3]), constraint)
+    # no prvs given
+    @test_throws AssertionError CRV("crv1", Vector{PRV}([]), Set([lv1]), constraint)
+    # no counted logvars given
+    @test_throws AssertionError CRV("crv1", [prv1], Set(Vector{LogVar}([])), constraint)
+    # mising prv from constraint
+    c1 = RConstraint("lol")
+    add_lvs!(c1, [lv2])
+    @test_throws AssertionError CRV("crv1", [prv1], Set([lv1]), c1)
+
+    crv1 = CRV("crv1", [prv1], Set(Vector{LogVar}([lv1])), constraint)
+    @test crv1.constraint == constraint
+    @test crv1.counted_logvars == Set([lv1])
+    @test crv1.name == "crv1"
+    @test crv1.prvs == [prv1]
+
+    crv2 = CRV("crv2", [prv1, prv2], Set(Vector{LogVar}([lv1, lv2])), constraint)
+    @test crv2.constraint == constraint
+    @test crv2.counted_logvars == Set([lv1, lv2])
+    @test crv2.name == "crv2"
+    @test crv2.prvs == [prv1, prv2]
+end
+
+@testitem "getters of crv" begin
+    lv1 = LogVar("A", 2)
+    prv1 = PRV("prv1", FiniteRange([true, false]), [lv1])
+    cnstr = TopConstraint()
+    crv1 = CRV("crv1", [prv1], Set([lv1]), cnstr)
+
+    @test counted_logvars(crv1) == Set([lv1])
+    @test name(crv1) == "crv1"
+    @test prvs(crv1) == [prv1]
+    @test constraint(crv1) == cnstr
+end
+
+@testitem "hash and equality" begin
+    lv1 = LogVar("A", 2)
+    lv2 = LogVar("B",2)
+    lv3 = LogVar("C",2)
+    prv1 = PRV("prv1", FiniteRange([true, false]), [lv1])
+    prv2 = PRV("prv2", FiniteRange([true, false]), [lv2])
+    constraint = TopConstraint()
+
+    crv = CRV("abc", [prv1, prv2], Set([lv1]), constraint)
+    @test crv == CRV("abc", [PRV("prv1", FiniteRange([true, false]), [LogVar("A", 2)]), PRV("prv2", FiniteRange([true, false]), [LogVar("B",2)])],  Set([LogVar("A", 2)]), TopConstraint())
+    @test crv !=  CRV("ab2c", [prv1, prv2],  Set([lv1]), constraint)
+    @test crv !=  CRV("abc", [prv1], Set([lv1]), constraint)
+    @test crv !=  CRV("abc", [prv1, prv2],  Set([lv2]), constraint)
+    @test crv !=  CRV("abc", [prv1, prv2],  Set([lv1]), RConstraint("lol"))
+end

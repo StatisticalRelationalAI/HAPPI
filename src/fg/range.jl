@@ -1,6 +1,6 @@
 import Base: length
 
-export Range, FiniteRange, length, index, value, potentials_to_ranges
+export Range, FiniteRange, length, index, value, potentials_to_ranges, cross_product
 
 """
 	range of a function (random variable)
@@ -84,6 +84,16 @@ function potentials_to_ranges(potentials::Vector{<:Tuple{<:Tuple, Float64}})::Ve
 
 	return ranges
 end
+
+"""
+    cross_product(ranges::Vector{FiniteRange})::FiniteRange
+
+Returns a finite range with the cross product of the given ranges
+"""
+function cross_product(ranges::Vector{FiniteRange})::FiniteRange
+    return FiniteRange(collect(RangeCartesianProduct(ranges)))
+end
+
 
 # Base Functions
 function Base.deepcopy(fr::FiniteRange)::FiniteRange

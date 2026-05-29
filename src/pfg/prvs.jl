@@ -61,6 +61,10 @@ function Base.:(==)(prv1::PRV, prv2::PRV)::Bool
 		prv1.logvars == prv2.logvars
 end
 
+function Base.hash(prv::PRV, h::UInt)::UInt
+    return hash(prv.rv, hash(prv.logvars, h))
+end
+
 function Base.show(io::IO, prv::PRV)
 	if isempty(logvars(prv)) # Propositional random variable
 		print(io, name(prv))

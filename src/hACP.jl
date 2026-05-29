@@ -9,12 +9,6 @@ module hACP
     export
     # helper
     is_equal_epsilon, load_from_file, save_to_file, load_df, execute_inference_algo, run_with_timeout, dist_to_str, dist_to_fn, kl_divergence, chan_distance, parse_blog_output, add_noise!, nanos_to_millis,
-
-    # hierarchical_clustering
-    distance_1DEED, hierarchical_clustering,
-
-    # tmp
-    to_json_representation, 
     
     visualize_factor_graph
 
@@ -37,6 +31,8 @@ module hACP
     include("pfg/logvars.jl")
     include("pfg/constraints.jl")
     include("pfg/prvs.jl")
+    include("pfg/crv.jl")
+    
     include("pfg/parfactors.jl")
     include("pfg/parfactor_graph.jl")
     include("pfg/ground.jl")
@@ -61,6 +57,7 @@ module hACP
     include("visualization/vis.jl")
 
     include("variable_elimination/variable_elimination.jl")
+
 
     # other dependencies
     include_dependency(joinpath(@__DIR__, "./visualization/index.js"))

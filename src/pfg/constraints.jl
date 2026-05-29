@@ -60,3 +60,13 @@ function add_assignment!(c::Constraint, assignment::Tuple)
 		push!(c.assignments, assignment)
 	end
 end
+
+function Base.deepcopy(constr::RConstraint)::RConstraint
+	return RConstraint(deepcopy(name(constr)), deepcopy(logvars(constr)), deepcopy(constr.assignments))
+end
+function Base.:(==)(c1::RConstraint, c2::RConstraint)::Bool
+	return c1.name == c2.name && c1.lvs == c2.lvs && c1.assignments == c2.assignments
+end
+function Base.hash(c::RConstraint, h::UInt)::UInt
+    return hash(c.name, hash(c.lvs, hash(c.assignments, h)))
+end

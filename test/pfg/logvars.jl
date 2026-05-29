@@ -35,3 +35,14 @@ end
   @test domain(lv) == ["Peter", "Anette"]
   @test domain_size(lv) == 2
 end
+
+@testitem "hash/equality" begin
+  lv = LogVar("A", ["Peter", "Anette"])
+  @test lv != LogVar("B", ["Peter", "Anette"])
+  @test lv != LogVar("A", ["Anette"])
+  @test lv != LogVar("A", ["peter", "Anette"])
+
+  @test hash(lv) != hash(LogVar("B", ["Peter", "Anette"]))
+  @test hash(lv) != hash(LogVar("A", ["Anette"]))
+  @test hash(lv) != hash(LogVar("A", ["peter", "Anette"]))
+end

@@ -8,8 +8,40 @@ end
 
 using TestItemRunner
 
-@testitem "create discrete prv" begin
-  # TODO: continue here
-  @test true
-  @test rv.range == FiniteRange([true, false])
+@testitem "create boolean discrete prv" begin
+  prv = PRV("A")
+  @test prv.rv.name == "A"
+  @test prv.rv.range == FiniteRange([true, false])
+  @test prv.logvars == []
+end
+
+@testitem "create non boolean prv" begin
+  fr = FiniteRange([1, 2, 3])
+  prv = PRV("B", fr)
+  @test prv.rv.name == "B"
+  @test prv.rv.range == fr
+  @test prv.logvars == []
+
+  logvars = [LogVar("A", 4)]
+  prv2 = PRV("C", fr, logvars)
+  @test prv2.rv.name == "C"
+  @test prv2.rv.range == fr
+  @test prv2.logvars == logvars
+end
+
+@testitem "name and range" begin
+  fr = FiniteRange([1, 2, 3])
+  rv = PRV("B", fr)
+  @test name(rv) == "B"
+  @test range(rv) == fr
+end
+
+@testitem "hash and equality" begin
+  prv = PRV("E", FiniteRange([1, 2, 3]))
+  @test prv == PRV("E", FiniteRange([1, 2, 3]))
+  @test prv != PRV("F", FiniteRange([1, 2, 3]))
+  @test prv != PRV("E", FiniteRange([1, 2, 4]))
+  @test hash(prv) == hash(PRV("E", FiniteRange([1, 2, 3])))
+  @test hash(prv) != hash(PRV("F", FiniteRange([1, 2, 3])))
+  @test hash(prv) != hash(PRV("E", FiniteRange([1, 2, 4])))
 end

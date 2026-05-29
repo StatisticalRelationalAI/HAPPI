@@ -17,10 +17,10 @@ end
 @testitem "create non boolean discrete_rv" begin
   fr = FiniteRange([1, 2, 3])
   rv = DiscreteRV("B", fr)
-  @test rv.name == "B" 
+  @test rv.name == "B"
   @test rv.range == fr
   rv = DiscreteRV("C", fr)
-  @test rv.name == "C" 
+  @test rv.name == "C"
   @test rv.range == fr
 end
 

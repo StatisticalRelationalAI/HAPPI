@@ -6,24 +6,22 @@ export Parfactor, name, prvs, logvars, potentials, potentials_ordered, potential
 # Fields
 - name: name
 - prvs: parameterized random variables
-- potentials: Potentials (Dict where configurations are represented by a string)
+- potentials: Potentials
 - constraint: Constraint of the parameterized factor
 """
 mutable struct Parfactor
-	name::AbstractString
-	prvs::Vector{PRV}
-	potentials::Dict{String, AbstractFloat}
+	name::String
+	prvs::Vector{Union{PRV, CRV}}
+	potentials::SparseDiscretePotentials
 	constraint::Constraint
-	Parfactor(
-		name::AbstractString,
-		prvs::Vector{PRV},
-		ps::Array # Vector{Tuple{Vector, AbstractFloat}}
-	) = new(
-		name,
-		prvs,
-		Dict(join(tuple[1], ",") => tuple[2] for tuple in ps),
-		TopConstraint()
+
+	function Parfactor(name::String, prvs::Vector{Union{PRV, CRV}}, potentials::Vector{<:Tuple{<:Tuple, Float64}},
+		constraint::Constraint=TopConstraint()
 	)
+		# TODO: convert potentials
+		pots = SparseDiscretePotentials(potentials, range.(rvs))
+		new(name, prvs, pots, constraint)
+	end
 end
 
 """

@@ -47,6 +47,12 @@ function domain_size(lv::LogVar)::Int
 	return length(lv.domain)
 end
 
-function Base.show(io::IO, lv::LogVar)
-	print(io, name(lv))
+function Base.deepcopy(lv::LogVar)::LogVar
+	return LogVar(deepcopy(name(lv)), deepcopy(lv.domain))
+end
+function Base.:(==)(lv1::LogVar, lv2::LogVar)::Bool
+	return lv1.name == lv2.name && lv1.domain == lv2.domain
+end
+function Base.hash(lv::LogVar, h::UInt)::UInt
+    return hash(lv.name, hash(lv.domain, h))
 end

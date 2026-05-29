@@ -1,33 +1,83 @@
+export CRV, counted_logvars, prvs, name, constraint
+
+"""
+	Counting Random Variable (CRV)
+
+	Parameterized Random Variable that can count over logicial variables
+"""
 struct CRV
-	prv::PRV
-	counted_over::Vector{LogVar}
-    counted_in::Vector{}
+	name::String
+	prvs::Vector{PRV}
+	counted_logvars::Set{LogVar} # the bound variables
+	constraint::Constraint
 
-    # überlegen
-    CRV()
-	PRV(name::String) = 
-		new(DiscreteRV(name), [])
-	PRV(name::String, range::FiniteRange) =
-		new(DiscreteRV(name, range), [])
-	PRV(name::String, range::FiniteRange, lvs::Vector{LogVar}) =
-		new(DiscreteRV(name, range), lvs)
+	function CRV(name::String, prvs::Vector{PRV}, counted_logvars::Set{LogVar}, constraint::Constraint)
+		# assert that all prvs have the same range
+		@assert length(prvs) > 0 "A CRV needs at least one PRV"
+		@assert length(counted_logvars) > 0 "A CRV needs at least one LogVar which is counted over"
+		all_logvars =  Set(Iterators.flatten(logvars.(prvs)))
+		@assert all(l -> (l in all_logvars), counted_logvars) "not all counted logvars exist in the prvs"
+		@assert all(l -> (l in all_logvars), logvars(constraint)) "not all logvars given in the constraint exist in the prvs"
+		for prv in prvs
+			@assert range(prv) == range(prvs[1]) "all prvs have to have the same range"
+		end
+
+		new(name, prvs, counted_logvars, constraint)
+	end
+end
+
+function range(crv::CRV)::FiniteRange
+	# TODO: consider constraints ?
+	lengths_multiplied = 1
+	for counted_logvar in counted_logvars(crv)
+		lengths_multiplied = lengths_multiplied * length(domain(counted_logvar))
+	end
+	counted_range = FiniteRange()
+
 end
 
 """
-    counted_over(prv::PRV)::Union{LogVar, Nothing}
+    counted_logvars(crv::CRV)::Set{LogVar}
 
-Return the logvar that `prv` is counted over, or `nothing` if it is not
-counted over any logvar.
+Return the logvars that `crv` is counting.
 """
-function counted_over(prv::PRV)::Union{LogVar, Nothing}
-    return prv.counted_over
+function counted_logvars(crv::CRV)::Set{LogVar}
+    return crv.counted_logvars
 end
 
 """
-    counted_in(prv::PRV)::Vector
+    prvs(crv::CRV)::Vector{PRV}
 
-Return the parfactors in which `prv` appears count converted.
+PRVS of the CRV
 """
-function counted_in(prv::PRV)::Vector
-    return prv.counted_in
+function prvs(crv::CRV)::Vector{PRV}
+    return crv.prvs
+end
+
+"""
+	name(crv::CRV)::String
+
+name of the CRV
+"""
+function name(crv::CRV)::String
+	return crv.name
+end
+
+"""
+	constraint(crv::CRV)::Constraint
+
+constraint of the CRV
+"""
+function constraint(crv::CRV)::Constraint
+	return crv.constraint
+end
+
+function Base.deepcopy(crv::CRV)::CRV
+	return CRV(deepcopy(name(crv)), deepcopy(crv.prvs), deepcopy(crv.counted_logvars), deepcopy(crv.constraint))
+end
+function Base.:(==)(crv1::CRV, crv2::CRV)::Bool
+    return crv1.name == crv2.name && crv1.prvs == crv2.prvs && crv1.counted_logvars == crv2.counted_logvars && crv1.constraint == crv2.constraint
+end
+function Base.hash(crv::CRV, h::UInt)::UInt
+    return hash(crv.name, hash(crv.prvs, hash(crv.counted_logvars, hash(crv.constraint, h))))
 end
