@@ -52,6 +52,20 @@ end
     @test constraint(crv1) == cnstr
 end
 
+@testitem "range of crv" begin
+    lv1 = LogVar("A", 2)
+    lv2 = LogVar("B", 3)
+    prv1 = PRV("prv1", FiniteRange([true, false]), [lv1])
+    prv2 = PRV("prv2", FiniteRange([true, false]), [lv2])
+
+    crv1 = CRV("crv1", [prv1], Set([lv1]), TopConstraint())
+    @test Set(range(crv1).values) == Set([[0, 2], [1, 1], [2, 0]])
+
+    crv2 = CRV("crv2", [prv1, prv2], Set([lv1, lv2]), TopConstraint())
+    @test length(range(crv2)) == 7
+    @test Set(range(crv2).values) == Set([[0, 6], [1, 5], [2, 4], [3, 3], [4, 2], [5, 1], [6, 0]])
+end
+
 @testitem "hash and equality" begin
     lv1 = LogVar("A", 2)
     lv2 = LogVar("B",2)

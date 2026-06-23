@@ -1,4 +1,4 @@
-export initalize_factor_colors_h_acp!, hierarchical_advanced_color_passing!
+export initalize_factor_colors_h_acp!, hierarchical_advanced_color_passing!, distance_1DEED
 
 using StatsPlots
 using Plots
