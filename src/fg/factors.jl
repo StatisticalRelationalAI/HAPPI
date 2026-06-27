@@ -202,7 +202,7 @@ end
 Create a deep copy of `f`.
 """
 function Base.deepcopy(f::Factor)::Factor
-	return DiscreteFactor(name(f), deepcopy(rvs(f)), deepcopy(potentials(f)))
+	return DiscreteFactor(name(f), deepcopy(collect(rvs(f))), deepcopy(potentials(f)))
 end
 
 """

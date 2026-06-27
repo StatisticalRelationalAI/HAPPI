@@ -402,29 +402,14 @@ Create a deep copy of `fg`.
 function Base.deepcopy(fg::FactorGraph)::FactorGraph
 	fg_cpy = FactorGraph()
 
-	for f in factors(fg)
-		f_cpy = deepcopy(f)
-		add_factor!(fg_cpy, f_cpy)
-		for rv_cpy in rvs(f_cpy)
-			if !haskey(fg_cpy.rvs, name(rv_cpy))
-				add_rv!(fg_cpy, rv_cpy)
-				add_edge!(fg_cpy, rv_cpy, f_cpy)
-			else
-				f_cpy_rvs = rvs(f_cpy)
-				new_rv = fg_cpy.rvs[name(rv_cpy)]
-				f_cpy_rvs[findfirst(rv -> rv == rv_cpy, f_cpy_rvs)] = new_rv
-				add_edge!(fg_cpy, new_rv, f_cpy)
-			end
-		end
+	for rv in rvs(fg)
+		add_rv!(fg_cpy, deepcopy(rv))
 	end
 
-	# If there are random variables not connected to any factor,
-	# they are added now (without edges, as they are unconnected)
-	rv_names = map(rv -> name(rv), rvs(fg_cpy))
-	for rv in rvs(fg)
-		if !(name(rv) in rv_names)
-			add_rv!(fg_cpy, deepcopy(rv))
-		end
+	for f in factors(fg)
+		f_cpy_rvs = [get_rv(fg_cpy, name(rv)) for rv in rvs(f)]
+		f_cpy = DiscreteFactor(name(f), f_cpy_rvs, deepcopy(potentials(f)))
+		add_factor!(fg_cpy, f_cpy)
 	end
 
 	return fg_cpy
