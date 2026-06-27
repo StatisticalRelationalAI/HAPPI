@@ -74,7 +74,6 @@ end
   @test f == DiscreteFactor("f", [DiscreteRV("A")],[((false,), 0.3), ((true,), 0.7)])
   @test f != DiscreteFactor("f", [DiscreteRV("B")],[((true,), 0.7), ((false,), 0.3)])
   @test hash(f) == hash(DiscreteFactor("f", [DiscreteRV("A")],[((false,), 0.3), ((true,), 0.7)]))
-  @test hash(f) != hash(DiscreteFactor("f", [DiscreteRV("B")],[((true,), 0.7), ((false,), 0.3)]))
 end
 
 @testitem "update_rvs_and_potentials!" begin

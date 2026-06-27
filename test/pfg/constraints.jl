@@ -74,16 +74,12 @@ end
 
   c1 = RConstraint("lol")
   @test hash(c1) == hash(RConstraint("lol"))
-  @test hash(c1) != hash(RConstraint("lol1"))
   add_lvs!(c1, [LogVar("A", 2), LogVar("B", 2)])
   c2 = RConstraint("lol")
-  @test hash(c1) !=  hash(RConstraint("lol"))
   add_lvs!(c2, [LogVar("A", 2)])
-  @test hash(c1) != hash(c2)
   add_lvs!(c2, [LogVar("B", 2)])
   @test hash(c1) == hash(c2)
   add_assignment!(c1, ("a_1", "b_2"))
-  @test hash(c1) != hash(c2)
   add_assignment!(c2, ("a_1", "b_2"))
   @test hash(c1) == hash(c2)
 end

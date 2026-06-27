@@ -211,11 +211,11 @@ end
 Check whether two factors `f1` and `f2` are identical.
 """
 function Base.:(==)(f1::Factor, f2::Factor)::Bool
-	return f1.name == f2.name && Set(f1.rvs) == Set(f2.rvs) &&
+	return f1.name == f2.name && f1.rvs == f2.rvs &&
 		f1.potentials == f2.potentials
 end
 function Base.hash(f::Factor, h::UInt)::UInt
-    return hash(f.name, hash(Set(f.rvs), hash(f.potentials, h)))
+    return hash(f.name, hash(f.rvs, hash(f.potentials, h)))
 end
 
 """

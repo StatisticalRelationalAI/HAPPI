@@ -444,3 +444,7 @@ function Base.:(==)(fg1::FactorGraph, fg2::FactorGraph)::Bool
 
 	return true
 end
+
+function Base.hash(fg::FactorGraph, h::UInt)::UInt
+	return hash(fg.rvs, hash(fg.factors, hash(fg.factor_edges, hash(fg.rv_edges, h))))
+end

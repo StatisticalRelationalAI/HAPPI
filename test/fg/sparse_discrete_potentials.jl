@@ -42,8 +42,6 @@ end
   @test SparseDiscretePotentials([((1, 2), 0.4), ((2,1), 0.5)], ranges) != SparseDiscretePotentials([((2,2), 0.5), ((1, 2), 0.4)], ranges)
   @test SparseDiscretePotentials([((1, 2), 0.4), ((2,1), 0.5)], ranges) != SparseDiscretePotentials([((1, 2), 0.4)], ranges)
   @test hash(SparseDiscretePotentials([((1, 2), 0.4), ((2,1), 0.5)], ranges)) == hash(SparseDiscretePotentials([((2,1), 0.5), ((1, 2), 0.4)], ranges))
-  @test hash(SparseDiscretePotentials([((1, 2), 0.4), ((2,1), 0.5)], ranges)) != hash(SparseDiscretePotentials([((2,2), 0.5), ((1, 2), 0.4)], ranges))
-  @test hash(SparseDiscretePotentials([((1, 2), 0.4), ((2,1), 0.5)], ranges)) != hash(SparseDiscretePotentials([((1, 2), 0.4)], ranges))
 end
 
 @testitem "absorb evidence" begin

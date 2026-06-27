@@ -125,6 +125,10 @@ function Base.:(==)(f1::Parfactor, f2::Parfactor)::Bool
 		f1.potentials == f2.potentials && f1.constraint == f2.constraint
 end
 
+function Base.hash(f::Parfactor, h::UInt)::UInt
+	return hash(f.name, hash(f.prvs, hash(f.potentials, hash(f.constraint, h))))
+end
+
 function Base.show(io::IO, f::Parfactor)
 	print(io, name(f))
 end

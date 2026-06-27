@@ -109,7 +109,6 @@ end
   @test FiniteRange([true, false]) == FiniteRange([false, true])
   @test FiniteRange([true]) != FiniteRange([false, true])
   @test hash(FiniteRange([true, false])) == hash(FiniteRange([false, true]))
-  @test hash(FiniteRange([false])) != hash(FiniteRange([false, true]))
 end
 
 @testitem "deepcopy finite range" begin

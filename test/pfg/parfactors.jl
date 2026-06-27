@@ -25,3 +25,14 @@ using TestItemRunner
   @test parfactor_copy.potentials !== parfactor.potentials
   @test parfactor_copy.constraint !== parfactor.constraint
 end
+
+@testitem "hash and equality" begin
+  lv = LogVar("A", 2)
+  prv = PRV("E", FiniteRange([true, false]), [lv])
+  parfactor = Parfactor("pf", [prv], [((true,), 0.3), ((false,), 0.7)])
+  equal_parfactor = Parfactor("pf", [PRV("E", FiniteRange([true, false]), [LogVar("A", 2)])], [((false,), 0.7), ((true,), 0.3)])
+
+  @test parfactor == equal_parfactor
+  @test hash(parfactor) == hash(equal_parfactor)
+  @test parfactor != Parfactor("pf2", [prv], [((true,), 0.3), ((false,), 0.7)])
+end

@@ -75,7 +75,9 @@ end
     constraint = TopConstraint()
 
     crv = CRV("abc", [prv1, prv2], Set([lv1]), constraint)
-    @test crv == CRV("abc", [PRV("prv1", FiniteRange([true, false]), [LogVar("A", 2)]), PRV("prv2", FiniteRange([true, false]), [LogVar("B",2)])],  Set([LogVar("A", 2)]), TopConstraint())
+    equal_crv = CRV("abc", [PRV("prv1", FiniteRange([true, false]), [LogVar("A", 2)]), PRV("prv2", FiniteRange([true, false]), [LogVar("B",2)])],  Set([LogVar("A", 2)]), TopConstraint())
+    @test crv == equal_crv
+    @test hash(crv) == hash(equal_crv)
     @test crv !=  CRV("ab2c", [prv1, prv2],  Set([lv1]), constraint)
     @test crv !=  CRV("abc", [prv1], Set([lv1]), constraint)
     @test crv !=  CRV("abc", [prv1, prv2],  Set([lv2]), constraint)

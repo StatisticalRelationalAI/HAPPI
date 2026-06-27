@@ -260,3 +260,29 @@ end
   @test fg_copy.rv_edges !== fg.rv_edges
   @test fg_copy.factor_edges !== fg.factor_edges
 end
+
+@testitem "hash and equality" begin
+  fg = FactorGraph()
+  rv_a = DiscreteRV("A", FiniteRange([[1], [2]]))
+  add_rv!(fg, rv_a)
+  add_factor!(fg, DiscreteFactor("f1", [rv_a], [(([1],), 0.3), (([2],), 0.7)]))
+
+  fg_copy = deepcopy(fg)
+
+  @test fg == fg_copy
+  @test hash(fg) == hash(fg_copy)
+
+  # different rv
+  add_rv!(fg_copy, DiscreteRV("B"))
+  @test fg != fg_copy
+
+  # different potential for factor
+  fg_different_factor = deepcopy(fg)
+  set_potentials!(get_factor(fg_different_factor, "f1"), SparseDiscretePotentials([(([1],), 0.4), (([2],), 0.6)], [range(rv_a)]))
+  @test fg != fg_different_factor
+
+  # different edge
+  fg_different_edge = deepcopy(fg)
+  fg_different_edge.factor_edges["f1"] = Set{String}()
+  @test fg != fg_different_edge
+end
