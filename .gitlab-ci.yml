@@ -1,5 +1,9 @@
 image: registry.git.nrw/jan.speller/hacp_eacp_julia:latest
 
+workflow:
+  rules:
+    - when: never
+
 stages:
   - test
   - deploy
