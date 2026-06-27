@@ -66,6 +66,15 @@ end
     @test Set(range(crv2).values) == Set([[0, 6], [1, 5], [2, 4], [3, 3], [4, 2], [5, 1], [6, 0]])
 end
 
+@testitem "range of crv counts attends over three people" begin
+    people = LogVar("X", ["anna", "peter", "dieter"])
+    attends = PRV("attends", FiniteRange([true, false]), [people])
+
+    crv = CRV("count_attends", [attends], Set([people]), TopConstraint())
+
+    @test Set(range(crv).values) == Set([[0, 3], [1, 2], [2, 1], [3, 0]])
+end
+
 @testitem "hash and equality" begin
     lv1 = LogVar("A", 2)
     lv2 = LogVar("B",2)
