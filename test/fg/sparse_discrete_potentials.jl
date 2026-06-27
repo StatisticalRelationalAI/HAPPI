@@ -44,6 +44,22 @@ end
   @test hash(SparseDiscretePotentials([((1, 2), 0.4), ((2,1), 0.5)], ranges)) == hash(SparseDiscretePotentials([((2,1), 0.5), ((1, 2), 0.4)], ranges))
 end
 
+@testitem "deepcopy sparse discrete potentials" begin
+  using hACP
+
+  ranges = [FiniteRange([1, 2, 3]), FiniteRange([1, 2, 3])]
+  sdp = SparseDiscretePotentials([((1, 2), 0.4), ((2,1), 0.5)], ranges)
+  sdp_copy = deepcopy(sdp)
+
+  @test sdp_copy == sdp
+  @test sdp_copy !== sdp
+  @test sdp_copy.dict !== sdp.dict
+
+  sdp_copy.dict[(1, 2)] = 0.9
+  @test sdp.dict[(1, 2)] == 0.4
+  @test sdp_copy.dict[(1, 2)] == 0.9
+end
+
 @testitem "absorb evidence" begin
   bool_range = FiniteRange([true, false])
 

@@ -8,7 +8,27 @@ end
 
 using TestItemRunner
 
-# written by ChatGPT 5.5
+@testitem "create parfactor" begin
+  lv = LogVar("A", 2)
+  prv = PRV("E", FiniteRange([true, false]), [lv])
+  potentials = [((true,), 0.3), ((false,), 0.7)]
+
+  parfactor = Parfactor("pf", [prv], potentials)
+  @test name(parfactor) == "pf"
+  @test prvs(parfactor) == [prv]
+  @test parfactor.potentials == SparseDiscretePotentials(potentials, [range(prv)])
+  @test constraint(parfactor) == TopConstraint()
+
+  constraint = RConstraint("constraint")
+  add_lvs!(constraint, [lv])
+  add_assignment!(constraint, ("a_1",))
+  constrained_parfactor = Parfactor("pf", [prv], SparseDiscretePotentials(potentials, [range(prv)]), constraint)
+  @test name(constrained_parfactor) == "pf"
+  @test prvs(constrained_parfactor) == [prv]
+  @test constrained_parfactor.potentials == SparseDiscretePotentials(potentials, [range(prv)])
+  @test hACP.constraint(constrained_parfactor) == constraint
+end
+
 @testitem "deepcopy parfactor" begin
   lv = LogVar("A", [[1], [2]])
   prv = PRV("E", FiniteRange([true, false]), [lv])

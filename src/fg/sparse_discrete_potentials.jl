@@ -193,6 +193,11 @@ end
 function Base.hash(sdp::SparseDiscretePotentials, h::UInt)::UInt
     return hash(sdp.dict, h)
 end
+function Base.deepcopy(sdp::SparseDiscretePotentials)::SparseDiscretePotentials
+	copy_sdp = SparseDiscretePotentials()
+	merge!(copy_sdp.dict, deepcopy(sdp.dict))
+	return copy_sdp
+end
 function Base.show(io::IO, sdp::SparseDiscretePotentials)
 	for config_index_tuple in keys(sdp.dict)
 		println(io, config_index_tuple, " => ", sdp.dict[config_index_tuple])
