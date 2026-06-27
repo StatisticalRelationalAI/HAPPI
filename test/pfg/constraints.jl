@@ -87,3 +87,17 @@ end
   add_assignment!(c2, ("a_1", "b_2"))
   @test hash(c1) == hash(c2)
 end
+
+@testitem "deepcopy restriction constraint" begin
+  constraint = RConstraint("test_constraint")
+  lv = LogVar("A", [[1], [2]])
+  add_lvs!(constraint, [lv])
+  add_assignment!(constraint, ([1],))
+
+  constraint_copy = deepcopy(constraint)
+
+  @test constraint_copy == constraint
+  @test constraint_copy !== constraint
+  @test logvars(constraint_copy) !== logvars(constraint)
+  @test constraint_copy.assignments !== constraint.assignments
+end

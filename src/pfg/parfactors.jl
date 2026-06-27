@@ -15,12 +15,19 @@ mutable struct Parfactor
 	potentials::SparseDiscretePotentials
 	constraint::Constraint
 
-	function Parfactor(name::String, prvs::Vector{Union{PRV, CRV}}, potentials::Vector{<:Tuple{<:Tuple, Float64}},
+	function Parfactor(name::String, prvs::AbstractVector{<:Union{PRV, CRV}}, potentials::Vector{<:Tuple{<:Tuple, Float64}},
 		constraint::Constraint=TopConstraint()
 	)
 		# TODO: convert potentials
-		pots = SparseDiscretePotentials(potentials, range.(rvs))
-		new(name, prvs, pots, constraint)
+		pots = SparseDiscretePotentials(potentials, range.(prvs))
+		new(name, Vector{Union{PRV, CRV}}(prvs), pots, constraint)
+	end
+
+	function Parfactor(name::String, prvs::AbstractVector{<:Union{PRV, CRV}}, potentials::SparseDiscretePotentials,
+		constraint::Constraint=TopConstraint()
+	)
+		@assert is_valid(potentials, range.(prvs)) "the given potentials are not compatible to the parameterized random variables"
+		new(name, Vector{Union{PRV, CRV}}(prvs), potentials, constraint)
 	end
 end
 
@@ -110,12 +117,12 @@ function set_constraint!(f::Parfactor, c::Constraint)
 end
 
 function Base.deepcopy(f::Parfactor)::Parfactor
-	return Parfactor(name(f), deepcopy(prvs(f)), deepcopy(potentials(f)))
+	return Parfactor(name(f), deepcopy(prvs(f)), deepcopy(f.potentials), deepcopy(constraint(f)))
 end
 
 function Base.:(==)(f1::Parfactor, f2::Parfactor)::Bool
 	return f1.name == f2.name && f1.prvs == f2.prvs &&
-		f1.potentials == f2.potentials
+		f1.potentials == f2.potentials && f1.constraint == f2.constraint
 end
 
 function Base.show(io::IO, f::Parfactor)

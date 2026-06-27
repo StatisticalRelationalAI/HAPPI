@@ -81,3 +81,20 @@ end
     @test crv !=  CRV("abc", [prv1, prv2],  Set([lv2]), constraint)
     @test crv !=  CRV("abc", [prv1, prv2],  Set([lv1]), RConstraint("lol"))
 end
+
+@testitem "deepcopy crv" begin
+    lv = LogVar("A", [[1], [2]])
+    prv = PRV("prv1", FiniteRange([true, false]), [lv])
+    constraint = RConstraint("constraint")
+    add_lvs!(constraint, [lv])
+    add_assignment!(constraint, ([1],))
+    crv = CRV("crv1", [prv], Set([lv]), constraint)
+
+    crv_copy = deepcopy(crv)
+
+    @test crv_copy == crv
+    @test crv_copy !== crv
+    @test prvs(crv_copy) !== prvs(crv)
+    @test counted_logvars(crv_copy) !== counted_logvars(crv)
+    @test crv_copy.constraint !== crv.constraint
+end

@@ -46,3 +46,12 @@ end
   @test hash(lv) != hash(LogVar("A", ["Anette"]))
   @test hash(lv) != hash(LogVar("A", ["peter", "Anette"]))
 end
+
+@testitem "deepcopy logvar" begin
+  lv = LogVar("A", [[1], [2]])
+  lv_copy = deepcopy(lv)
+
+  @test lv_copy == lv
+  @test lv_copy !== lv
+  @test domain(lv_copy) !== domain(lv)
+end

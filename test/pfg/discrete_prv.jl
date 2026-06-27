@@ -45,3 +45,14 @@ end
   @test hash(prv) != hash(PRV("F", FiniteRange([1, 2, 3])))
   @test hash(prv) != hash(PRV("E", FiniteRange([1, 2, 4])))
 end
+
+@testitem "deepcopy prv" begin
+  lv = LogVar("A", [[1], [2]])
+  prv = PRV("E", FiniteRange([[true], [false]]), [lv])
+  prv_copy = deepcopy(prv)
+
+  @test prv_copy == prv
+  @test prv_copy !== prv
+  @test range(prv_copy) !== range(prv)
+  @test logvars(prv_copy) !== logvars(prv)
+end

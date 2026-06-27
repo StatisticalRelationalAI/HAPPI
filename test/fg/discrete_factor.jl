@@ -114,3 +114,14 @@ end
   @test isnothing(get_configuration_index(f2, Dict("A" => false, "B" => "hi")))
   @test_throws "the given dict is not compatible to the rvs connected to the factor" get_configuration_index(f2, Dict("A" => false, "C" => "hi"))
 end
+
+@testitem "deepcopy discrete factor" begin
+  rv = DiscreteRV("A", FiniteRange([[1], [2]]))
+  factor = DiscreteFactor("f", [rv], [(([1],), 0.3), (([2],), 0.7)])
+  factor_copy = deepcopy(factor)
+
+  @test factor_copy == factor
+  @test factor_copy !== factor
+  @test factor_copy.rvs !== factor.rvs
+  @test factor_copy.potentials !== factor.potentials
+end

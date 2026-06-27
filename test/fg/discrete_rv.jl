@@ -40,3 +40,12 @@ end
   @test hash(rv) != hash(DiscreteRV("F", FiniteRange([1, 2, 3])))
   @test hash(rv) != hash(DiscreteRV("E", FiniteRange([1, 2, 4])))
 end
+
+@testitem "deepcopy discrete rv" begin
+  rv = DiscreteRV("A", FiniteRange([[1], [2]]))
+  rv_copy = deepcopy(rv)
+
+  @test rv_copy == rv
+  @test rv_copy !== rv
+  @test range(rv_copy) !== range(rv)
+end

@@ -111,3 +111,12 @@ end
   @test hash(FiniteRange([true, false])) == hash(FiniteRange([false, true]))
   @test hash(FiniteRange([false])) != hash(FiniteRange([false, true]))
 end
+
+@testitem "deepcopy finite range" begin
+  finite_range = FiniteRange([[1], [2]])
+  finite_range_copy = deepcopy(finite_range)
+
+  @test finite_range_copy == finite_range
+  @test finite_range_copy !== finite_range
+  @test finite_range_copy.values !== finite_range.values
+end

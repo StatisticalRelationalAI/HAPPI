@@ -13,6 +13,7 @@ struct RConstraint <: Constraint
 	lvs::Vector{LogVar} # empty means no restrictions
 	assignments::Set{Tuple} # empty means no restrictions
 	RConstraint(name::String) = new(name, Vector{LogVar}(), Set{Tuple}())
+	RConstraint(name::String, lvs::Vector{LogVar}, assignments::Set{Tuple}) = new(name, lvs, assignments)
 end
 
 """
@@ -62,7 +63,7 @@ function add_assignment!(c::Constraint, assignment::Tuple)
 end
 
 function Base.deepcopy(constr::RConstraint)::RConstraint
-	return RConstraint(deepcopy(name(constr)), deepcopy(logvars(constr)), deepcopy(constr.assignments))
+	return RConstraint(deepcopy(constr.name), deepcopy(logvars(constr)), deepcopy(constr.assignments))
 end
 function Base.:(==)(c1::RConstraint, c2::RConstraint)::Bool
 	return c1.name == c2.name && c1.lvs == c2.lvs && c1.assignments == c2.assignments

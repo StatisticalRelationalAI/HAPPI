@@ -244,3 +244,19 @@ end
   @assert rv_a.range.values == ["1", "2", "3"]
   @assert rv_b.range.values == ["1", "2", "3"]
 end
+
+@testitem "deepcopy factor graph" begin
+  fg = FactorGraph()
+  rv_a = DiscreteRV("A", FiniteRange([[1], [2]]))
+  add_rv!(fg, rv_a)
+  add_factor!(fg, DiscreteFactor("f1", [rv_a], [(([1],), 0.3), (([2],), 0.7)]))
+
+  fg_copy = deepcopy(fg)
+
+  @test fg_copy == fg
+  @test fg_copy !== fg
+  @test fg_copy.rvs !== fg.rvs
+  @test fg_copy.factors !== fg.factors
+  @test fg_copy.rv_edges !== fg.rv_edges
+  @test fg_copy.factor_edges !== fg.factor_edges
+end
