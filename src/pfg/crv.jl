@@ -32,7 +32,7 @@ function range(crv::CRV)::FiniteRange
 	for counted_logvar in counted_logvars(crv)
 		lengths_multiplied = lengths_multiplied * length(domain(counted_logvar))
 	end
-	num_categories = length(range(first(prvs(crv))))
+	num_categories = prod(length.(range.(prvs(crv))))
 	counted_values = Vector{Vector{Int}}()
 	current_counts = zeros(Int, num_categories)
 

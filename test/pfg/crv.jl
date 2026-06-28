@@ -62,17 +62,57 @@ end
     @test Set(range(crv1).values) == Set([[0, 2], [1, 1], [2, 0]])
 
     crv2 = CRV("crv2", [prv1, prv2], Set([lv1, lv2]), TopConstraint())
-    @test length(range(crv2)) == 7
-    @test Set(range(crv2).values) == Set([[0, 6], [1, 5], [2, 4], [3, 3], [4, 2], [5, 1], [6, 0]])
+    expected_histograms = Set(
+        [[a, b, c, 6 - a - b - c] for a in 0:6 for b in 0:(6 - a) for c in 0:(6 - a - b)]
+    )
+    @test length(range(crv2)) == 84
+    @test Set(range(crv2).values) == expected_histograms
 end
 
-@testitem "range of crv counts attends over three people" begin
+@testitem "range of crv simple boolsch lv" begin
     people = LogVar("X", ["anna", "peter", "dieter"])
     attends = PRV("attends", FiniteRange([true, false]), [people])
+    crv = CRV("count_attends", [attends], Set([people]), TopConstraint())
+    @test Set(range(crv).values) == Set([[0, 3], [1, 2], [2, 1], [3, 0]])
+end
+
+@testitem "range of crv categorical rv" begin
+    people = LogVar("X", ["anna", "peter", "dieter"])
+    attends = PRV("attends", FiniteRange([1, 2, 3, 4]), [people])
 
     crv = CRV("count_attends", [attends], Set([people]), TopConstraint())
 
-    @test Set(range(crv).values) == Set([[0, 3], [1, 2], [2, 1], [3, 0]])
+    expected_histograms = Set(
+        [[a, b, c, 3 - a - b - c] for a in 0:3 for b in 0:(3 - a) for c in 0:(3 - a - b)]
+    )
+
+    @test Set(range(crv).values) == expected_histograms
+end
+
+@testitem "range of crv with two bound variables" begin
+    people = LogVar("X", ["anna", "peter", "dieter"])
+    courses = LogVar("Y", ["math", "cs"])
+    attends = PRV("attends", FiniteRange([true, false]), [people, courses])
+
+    crv = CRV("count_attends", [attends], Set([people, courses]), TopConstraint())
+
+    @test Set(range(crv).values) == Set([[0, 6], [1, 5], [2, 4], [3, 3], [4, 2], [5, 1], [6, 0]])
+end
+
+@testitem "range of crv with two prvs sharing one counted lv" begin
+    people = LogVar("X", ["anna", "peter", "dieter"])
+    attends = PRV("attends", FiniteRange([true, false]), [people])
+    smokes = PRV("smokes", FiniteRange([true, false]), [people])
+
+    crv = CRV("count_attends_smokes", [attends, smokes], Set([people]), TopConstraint())
+
+    expected_histograms = Set(
+        [[a, b, c, 3 - a - b - c] for a in 0:3 for b in 0:(3 - a) for c in 0:(3 - a - b)]
+    )
+
+    print(expected_histograms)
+
+    @test Set(range(crv).values) == expected_histograms
 end
 
 @testitem "hash and equality" begin
