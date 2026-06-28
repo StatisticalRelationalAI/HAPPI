@@ -59,12 +59,12 @@ function logvars(f::Parfactor)::Set{LogVar}
 end
 
 """
-	potentials(f::Parfactor)::Array
+	potentials(f::Parfactor)::SparseDiscretePotentials
 
-Return the potentials of `f` (in any order).
+Return the potentials of `f`.
 """
-function potentials(f::Parfactor)::Array
-	return [(split(c, ","), p) for (c, p) in f.potentials]
+function potentials(f::Parfactor)::DiscretePotentials
+	return f.potentials
 end
 
 """
@@ -73,29 +73,30 @@ end
 Return the potentials of `f` in order of descending variable assignments.
 """
 function potentials_ordered(f::Parfactor)::Array
-	sorted_keys = sort(collect(keys(f.potentials)), rev = true)
-	return [f.potentials[key] for key in sorted_keys]
+	sorted_keys = sort(collect(keys(f.potentials.dict)), rev = true)
+	return [f.potentials.dict[key] for key in sorted_keys]
 end
 
 """
-	potential(f::Parfactor, conf::Vector)::AbstractFloat
+	potential(f::Parfactor, conf::Tuple)::Union{Nothing, AbstractFloat}
 
 Return the potential of the parfactor `f` for the variable assignment `conf`.
 """
-function potential(f::Parfactor, conf::Vector)::AbstractFloat
-	return get(f.potentials, join(conf, ","), NaN)
+function potential(f::Parfactor, conf::Tuple)::Union{Nothing, AbstractFloat}
+	config_index = configuration_index(range.(prvs(f)), conf)
+	isnothing(config_index) && return nothing
+	return get_potential(f.potentials, config_index)
 end
 
 """
-	set_potentials!(f::Parfactor, ps::Array)
+	set_potentials!(f::Parfactor, sdp::SparseDiscretePotentials)
 
-Set the potentials of `f` to `ps`, which is an array of tuples consisting of
-a variable assignment (in form of an array) and a potential value.
-For example, `ps` could be `[([true], 0.5), ([false], 0.5)]` for a parfactor
-with a single PRV with domain `[true, false]`.
+Set the potentials of the parfactor `f` to `sdp`.
 """
-function set_potentials!(f::Parfactor, ps::Array)
-	f.potentials = Dict(join(tuple[1], ",") => tuple[2] for tuple in ps)
+function set_potentials!(f::Parfactor, sdp::SparseDiscretePotentials)::Bool
+	!is_valid(sdp, range.(prvs(f))) && return false
+	f.potentials = sdp
+	return true
 end
 
 """
