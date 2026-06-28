@@ -28,11 +28,8 @@ end
 
 function range(crv::CRV)::FiniteRange
 	# TODO: consider constraints ?
-	lengths_multiplied = 1
-	for counted_logvar in counted_logvars(crv)
-		lengths_multiplied = lengths_multiplied * length(domain(counted_logvar))
-	end
-	num_categories = prod(length.(range.(prvs(crv))))
+	total_count = prod(length(domain(lv)) for lv in counted_logvars(crv))
+	num_categories = prod(length(range(prv)) for prv in prvs(crv))
 	counted_values = Vector{Vector{Int}}()
 	current_counts = zeros(Int, num_categories)
 
@@ -49,7 +46,7 @@ function range(crv::CRV)::FiniteRange
 		end
 	end
 
-	collect_counts!(1, lengths_multiplied)
+	collect_counts!(1, total_count)
 	return FiniteRange(counted_values)
 end
 
