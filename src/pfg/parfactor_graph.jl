@@ -77,8 +77,13 @@ Return `true` if the PRV was successfully removed, and `false` if `pfg` does
 not contain a PRV with name `name`.
 """
 function rem_prv!(pfg::ParfactorGraph, name::AbstractString)::Bool
-	!has_prv(pfg, name) && return false
+	prv = get_prv(pfg, name)
+	isnothing(prv) && return false
+	for f in edges(pfg, prv)
+		delete!(pfg.parfactor_edges[f], prv)
+	end
 	delete!(pfg.prvs, name)
+	delete!(pfg.prv_edges, prv)
 	return true
 end
 
@@ -124,12 +129,12 @@ function has_parfactor(pfg::ParfactorGraph, name::AbstractString)::Bool
 end
 
 """
-	get_parfactor(pfg::ParfactorGraph, name::AbstractString)::Parfactor
+	get_parfactor(pfg::ParfactorGraph, name::AbstractString)::Union{Parfactor, Nothing}
 
 Return the parfactor with name `name` in `pfg`.
 """
-function get_parfactor(pfg::ParfactorGraph, name::AbstractString)::Parfactor
-	return pfg.parfactors[name]
+function get_parfactor(pfg::ParfactorGraph, name::AbstractString)::Union{Parfactor, Nothing}
+	return get(pfg.parfactors, name, nothing)
 end
 
 """
@@ -140,8 +145,13 @@ Return `true` if the parfactor was successfully removed, and `false` if `pfg`
 does not contain a parfactor with name `name`.
 """
 function rem_parfactor!(pfg::ParfactorGraph, name::AbstractString)::Bool
-	!has_parfactor(pfg, name) && return false
+	f = get_parfactor(pfg, name)
+	isnothing(f) && return false
+	for prv in edges(pfg, f)
+		delete!(pfg.prv_edges[prv], f)
+	end
 	delete!(pfg.parfactors, name)
+	delete!(pfg.parfactor_edges, f)
 	return true
 end
 
@@ -182,6 +192,9 @@ already contains the edge.
 """
 function add_edge!(pfg::ParfactorGraph, prv::PRV, f::Parfactor)::Bool
 	has_edge(pfg, prv, f) && return false
+	!has_prv(pfg, name(prv)) && return false
+	!has_parfactor(pfg, name(f)) && return false
+
 	push!(pfg.prv_edges[prv], f)
 	push!(pfg.parfactor_edges[f], prv)
 	return true
