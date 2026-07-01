@@ -12,6 +12,7 @@ function ground(pfg::ParfactorGraph)::FactorGraph
 	fg = FactorGraph()
 
 	for prv in prvs(pfg)
+		# TODO: how to treat counted random variable ??
 		@assert isnothing(counted_over(prv)) && isempty(counted_in(prv))
 		doms = [domain(lv) for lv in logvars(prv)]
 		for conf in Iterators.product(doms...)
@@ -36,7 +37,7 @@ function ground(pfg::ParfactorGraph)::FactorGraph
 				lvs_joined = join([lv_d[lv] for lv in logvars(prv)], ".")
 				push!(rvs, get_rv(fg, string(name(prv), ".", lvs_joined)))
 			end
-			f = DiscreteFactor(string(name(pf), "_", idx), rvs, [])
+			f = DiscreteFactor(string(name(pf), "_", idx), rvs, SparseDiscretePotentials())
 			f.potentials = pf.potentials
 			add_factor!(fg, f)
 			for rv in rvs

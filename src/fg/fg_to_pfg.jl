@@ -41,15 +41,15 @@ function groups_to_pfg(
 			dom = [string("l", rv_group_id, "_", i) for i in 1:length(rv_group)]
 			lvs = [LogVar(string("L", rv_group_id), dom)]
 		else
-			lvs = []
+			lvs = LogVar[]
 		end
-		prv = PRV(string("R", rv_group_id), r, lvs, nothing, [])
+		prv = PRV(string("R", rv_group_id), r, lvs)
 		rv_group_to_prv[rv_group_id] = prv
 		prv_to_rv_group[prv] = rv_group
 		add_prv!(pfg, prv)
 	end
 	for (f_group_id, f_group) in factor_groups
-		pf = Parfactor(string("pf", f_group_id), Vector{PRV}(), [])
+		pf = Parfactor(string("pf", f_group_id), Vector{PRV}(), SparseDiscretePotentials())
 		f_group_to_pf[f_group_id] = pf
 		add_parfactor!(pfg, pf)
 		for f in f_group, rv in rvs(f)
@@ -128,6 +128,7 @@ function groups_to_pfg(
 		if num_rvs == num_prvs # Number of neighbors unchanged: No CRV
 			pf.potentials = f_group[1].potentials
 		else # Number of neighbors has changed: CRV needed
+			# TODO: use CRV here
 			@assert haskey(commutative_args_cache, f_group[1])
 			# Commutative args are the same for all factors in group
 			commutative_rvs = commutative_args_cache[f_group[1]]
@@ -351,6 +352,7 @@ function assign_logvars_rec!(prv::PRV, shared_logvars::Dict, visited::Set)
 		if length(logvars(prv)) == length(logvars(prv2))
 			# Domain sizes are already set in this case.
 			prv2.logvars = prv.logvars
+			# TODO: use CRV for this
 			# Update counted logvar after replacement.
 			!isnothing(counted_over(prv2)) && (prv2.counted_over = logvars(prv2)[1])
 		elseif length(logvars(prv2)) == 2
