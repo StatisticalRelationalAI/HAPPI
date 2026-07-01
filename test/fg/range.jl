@@ -103,6 +103,13 @@ end
   vec_finite_ranges2 = potentials_to_ranges(array_potentials2)
   @test length(vec_finite_ranges2) == 2
   @test Set(collect(RangeCartesianProduct(vec_finite_ranges2))) == Set([(false, 1), (false, 2), (true, 1), (true, 2)])
+
+  # test that ranges are created correctly when values occur multiple times
+  array_potentials3 = [((false, false), 0.4), ((false, true), 0.5), ((true, false), 0.6), ((true, true), 0.7)]
+  vec_finite_ranges3 = potentials_to_ranges(array_potentials3)
+  @test length(vec_finite_ranges3) == 2
+  print(vec_finite_ranges3)
+  @test Set(collect(RangeCartesianProduct(vec_finite_ranges3))) == Set([(false, false), (false, true), (true, false), (true, true)])
 end
 
 @testitem "equality and hash" begin

@@ -78,7 +78,7 @@ function potentials_to_ranges(potentials::Vector{<:Tuple{<:Tuple, Float64}})::Ve
 
 	# get ranges based on set
 	for i in 1:n
-		new_range = FiniteRange(values_per_index[i])
+		new_range = FiniteRange(unique(values_per_index[i]))
 		push!(ranges, new_range)
 	end
 

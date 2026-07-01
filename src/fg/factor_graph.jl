@@ -309,7 +309,7 @@ Given the information in the FactorGraph, remove nodes that have no edge anymore
 """
 function remove_disconnected_nodes!(fg::FactorGraph)
 	# remove disconnected random variables
-	for rv in rvs(fg)
+	for rv in collect(rvs(fg))
 		if haskey(fg.rv_edges, name(rv)) && isempty(fg.rv_edges[name(rv)])
 			# the entries in the values of fg.factor_edges should be symetrical!
 			@assert rem_rv!(fg, name(rv))

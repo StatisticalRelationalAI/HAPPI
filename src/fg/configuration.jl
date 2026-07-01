@@ -1,7 +1,7 @@
 export ConfigurationIndex, ConfigurationIndexMask, configuration, RangeCartesianProduct, configuration_index_mask, configuration_index
 
-const ConfigurationIndex = Tuple{Int, Vararg{Int}}
-const ConfigurationIndexMask = Tuple{Union{Nothing, Int}, Vararg{Union{Nothing, Int}}}
+const ConfigurationIndex = Tuple{Vararg{Int}}
+const ConfigurationIndexMask = Tuple{Vararg{Union{Nothing, Int}}}
 
 """
     get a configuration (tuple) of a set of ranges given the indices as a vector. Returns nothing if any index is out of bounds
