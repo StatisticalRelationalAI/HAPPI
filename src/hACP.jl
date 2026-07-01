@@ -46,8 +46,6 @@ module hACP
     include("fg/fg_to_pfg.jl")
 
     include("queries.jl")
-    include("BLOG/query_blog_conversion.jl")
-    include("BLOG/model_to_blog.jl")
 
     include("database/learning.jl")
     include("database/full_join_db.jl")
@@ -56,6 +54,7 @@ module hACP
     include("visualization/vis.jl")
 
     include("variable_elimination/variable_elimination.jl")
+    include("lifted_variable_elimination/lifted_variable_elimination.jl")
 
 
     # other dependencies
