@@ -1,0 +1,157 @@
+html,
+body {
+    height: 100%;
+    margin: 0;
+}
+
+/* Pins the SVG to the viewport so it always fills the page */
+svg {
+    inset: 0;
+    width: calc(100% - 2px);
+    height: calc(100% - 22px);
+    /* for the heading text*/
+    display: block;
+    font-family: Roboto, sans-serif;
+}
+
+.static {
+    cursor: not-allowed;
+}
+
+.draggable {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+path.connection {
+    stroke: #333;
+    stroke-width: 2px;
+    fill: none;
+    pointer-events: none;
+}
+
+/* for parfactor polygon and factor*/
+.hoverFactor {
+    stroke-width: 10px;
+    stroke: transparent;
+    fill: transparent;
+
+    &:hover {
+        stroke: rgba(2, 136, 255, 0.2);
+    }
+}
+
+.factor {
+    rect {
+        x: 0px;
+        y: 0px;
+        width: 20px;
+        height: 20px;
+
+        &.hoverFactor {
+            stroke-width: 10px;
+            stroke: transparent;
+            fill: transparent;
+
+            &:hover {
+                stroke: rgba(2, 136, 255, 0.2);
+            }
+        }
+
+        &.factor {
+            fill: lightgray;
+            stroke: #333;
+            stroke-width: 2px;
+            pointer-events: none;
+        }
+    }
+
+    foreignObject {
+        x: -30px;
+        y: 20px;
+        height: 20px;
+        width: 80px;
+        pointer-events: none;
+        text-anchor: middle;
+
+        div {
+            display: flex;
+            justify-content: center;
+        }
+    }
+}
+
+.rv {
+    ellipse {
+        cx: 0px;
+        cy: 0px;
+        rx: 50px;
+        ry: 25px;
+
+        &.hoverEllipse {
+            stroke-width: 10px;
+            stroke: transparent;
+            fill: transparent;
+
+            &:hover {
+                stroke: rgba(2, 136, 255, 0.2);
+            }
+        }
+
+        &.state {
+            fill: #fff;
+            stroke: #333;
+            stroke-width: 2px;
+            pointer-events: none;
+        }
+    }
+
+    foreignObject {
+        x: -40px;
+        y: -10px;
+        height: 20px;
+        width: 80px;
+        pointer-events: none;
+        text-anchor: middle;
+
+        div {
+            display: flex;
+            justify-content: center;
+        }
+    }
+}
+
+/* deprecated */
+.contextInfo {
+    position: absolute;
+    display: none;
+    border: 1px solid #f0f0f0;
+    padding: 5px;
+    background-color: white;
+    box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 2px 1px -1px rgba(0, 0, 0, 0.12);
+    font-family: Roboto,sans-serif;
+
+    .content {
+        display: flex;
+        flex-direction: column;
+
+        .title {
+            margin-bottom: 5px;
+        }
+    }
+}
+
+table {
+    border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid lightgrey;
+  padding: 0.25rem 0.75rem;
+}
+
+thead {
+  border-block-end: 2px solid;
+  background: whitesmoke;
+}

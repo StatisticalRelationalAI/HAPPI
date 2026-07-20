@@ -1,0 +1,13 @@
+*.ser
+*.jar
+*.pdf
+*.blog
+.DS_STORE
+results/**/*.png
+Manifest.toml
+docs/build/
+Manifest.toml
+*.swp
+.vscode
+**/*.cov
+testlog.xml

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>Example PFG</title>
+  <link rel="stylesheet" href="pfg_vis/styles.css">
+  <link rel="stylesheet" href="pfg_vis/temml/Temml-Local.css">
+  <script type="module" src="pfg_vis/temml/temml.min.js"></script>
+  <script type="module" src="pfg_vis/index.js"></script>
+  <script type="module" id="elks" defer src="pfg_vis/elk.bundled.min.js"></script>
+  <script>
+    function addStylesheets() {
+      style_sheets = ["pfg_vis/styles.css", "pfg_vis/temml/Temml-Local.css"]
+
+      style_sheets.forEach(href => {
+        if(document.head.querySelector('link[href="'+href+'"]') == null) {
+          let link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = href;
+          document.head.appendChild(link);
+        }
+      });
+    }
+    addStylesheets()
+
+    json = {
+      "prvs":
+      {
+        "SalA": { "name": "SalA", "range": ["high", "low"], "logvars": [], "counted_over": null, "counted_in": [] },
+        "Rev": { "name": "Rev", "range": ["high", "low"], "logvars": [], "counted_over": null, "counted_in": [] },
+        "SalB": { "name": "SalB", "range": ["high", "low"], "logvars": [], "counted_over": null, "counted_in": [] },
+      },
+      "parfactors": {
+        "p1": {
+          "name": "ϕ1",
+          "prvs": [
+            { "name": "SalA", "range": ["high", "low"], "logvars": [], "counted_over": null, "counted_in": [] },
+            { "name": "Rev", "range": ["high", "low"], "logvars": [], "counted_over": null, "counted_in": [] },
+          ],
+          "potentials": {
+            "low,low": 0.24,
+            "low,high": 0.0,
+            "high,high": 0.0,
+            "high,low": 0.0
+          },
+          "constraint": {
+            "name": "T",
+            "lvs": [],
+            "assignments": []
+          }
+        },
+        "p2": {
+          "name": "ϕ2",
+          "prvs": [
+            { "name": "SalB", "range": ["high", "low"], "logvars": [], "counted_over": null, "counted_in": [] },
+            { "name": "Rev", "range": ["high", "low"], "logvars": [], "counted_over": null, "counted_in": [] },
+          ],
+          "potentials": {
+            "low,low": 0.4,
+            "low,high": 0.6,
+            "high,high": 5.1,
+            "high,low": 1.0
+          },
+          "constraint": {
+            "name": "T",
+            "lvs": [],
+            "assignments": []
+          }
+        },
+      },
+    }
+    node_positions = { "rSalA": { "x": 70, "y": 50 }, "rRev": { "x": 70, "y": 130 }, "rSalB": { "x": 70, "y": 210 }, "fp1": { "x": 170, "y": 80 }, "fp2": { "x": 170, "y": 160 } }
+
+    window.addEventListener('load', function () {
+      init_svg_draggable_pfg(document.getElementById("svgApp"), json, node_positions)
+    });
+  </script>
+</head>
+
+<body>
+  <div style="width: 100%; height: 100%; display: flex; flex-direction: column;">
+    <svg style="border: 1px solid gray;" xmlns="http://www.w3.org/2000/svg" aria-label="Link-Node Diagram"
+      id="svgApp"></svg>
+    <div style="width: 100%;height: 10px; align-items: center;">
+      <center><b>Example</b>: Factor Graph with 2 Factors and 3 Random Variables</center>
+    </div>
+    <div class="contextInfo" id="contextInfo">
+      <div class="content"></div>
+    </div>
+  </div>
+</body>
+
+</html>

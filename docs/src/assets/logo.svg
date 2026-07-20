@@ -1,0 +1,22 @@
+<svg viewBox="0 0 220 220" width="220px" height="220px" xmlns="http://www.w3.org/2000/svg">
+
+  
+  <!-- padding of 20 x: [20-200], y: [20-200] <rect x="10" y="10" height="200" width="200" fill="transparent" stroke="rgba(0,0,0,0.5)" stroke-width="20"></rect>--> 
+  
+  <!--dendrogram top-->
+  <line x1="106" x2="106" y1="20"  y2="60" stroke="black" stroke-linecap="round" stroke-width="8" />
+  <line x1="48" x2="172" y1="60"  y2="60" stroke="black" stroke-linecap="round" stroke-width="8" />
+  
+  <!--to red circle-->
+  <line x1="48" x2="48" y1="60"  y2="172" stroke="black" stroke-linecap="round" stroke-width="8" />
+  <!--to green circle-->
+  <line x1="48" x2="110" y1="112"  y2="112" stroke="black" stroke-linecap="round" stroke-width="8" />
+  <line x1="110" x2="110" y1="112"  y2="172" stroke="black" stroke-linecap="round" stroke-width="8" />
+  <!--to lila circle-->
+  <line x1="172" x2="172" y1="60"  y2="116" stroke="black" stroke-linecap="round" stroke-width="8" />
+
+  <!--julia circles: diameter: 2*24 * ceil(7/2)*2-->
+  <circle r="24" cx="48" cy="172" fill="#ca3a33" stroke="black" stroke-width="7"/>
+  <circle r="24" cx="110" cy="172" fill="#389723" stroke="black" stroke-width="7"/>
+  <circle r="24" cx="172" cy="116" fill="#9475b0" stroke="black" stroke-width="7"/>
+</svg>
