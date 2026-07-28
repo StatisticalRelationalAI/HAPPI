@@ -1,5 +1,8 @@
-# hACP
-Package for Hierarchical Advanced Color Passing
+# Human-aware PGMs and Probabilistic Inference via Lifted Model Reconciliation (HAPPI)
+More Information can be found [here](https://www.uni-muenster.de/Informatik.AGBraun/en/research/projects/happi.shtml)
+
+# Acknowledgments
+This work was partially funded by the Ministry of Culture and Science of the German State of North Rhine-Westphalia.
 
 ## Source Code Structure
 * [docs/](./hacp/docs) Documentation
