@@ -1,8 +1,13 @@
-<p align="center">
-  <img src="docs/juliaACPHAPPI.png" width="300">
-</p>
-
-# Human-aware PGMs and Probabilistic Inference via Lifted Model Reconciliation (HAPPI)
+<table>
+  <tr>
+    <td>
+      <img src="docs/juliaACPHAPPI.png" width="300">
+    </td>
+    <td>
+      <h1>Human-aware PGMs and Probabilistic Inference via Lifted Model Reconciliation (HAPPI)</h1>
+    </td>
+  </tr>
+</table>
 More Information can be found [here](https://www.uni-muenster.de/Informatik.AGBraun/en/research/projects/happi.shtml)
 
 # Acknowledgments
