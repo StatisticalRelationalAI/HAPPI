@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/juliapicusedHAPPI.png" width="300">
+  <img src="docs/juliaACPHAPPI.png" width="300">
 </p>
 
 # Human-aware PGMs and Probabilistic Inference via Lifted Model Reconciliation (HAPPI)
