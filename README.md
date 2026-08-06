@@ -47,6 +47,7 @@ julia --project=.
 add package_name
 ```
 ### Prepare and Build the Documentation
+- Notice: because of API changes the Documentation does not build currently. This will be updated soon.
 ```bash
 cd HAPPI/docs
 julia --project=.
