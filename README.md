@@ -1,7 +1,7 @@
 <table style="border:none;">
   <tr>
     <td style="border:none;">
-      <h1>
+      <h1 style="border:none;">
         Human-aware PGMs and Probabilistic Inference via Lifted Model Reconciliation (HAPPI)
       </h1>
     </td>
@@ -18,32 +18,43 @@ This work was partially funded by the Ministry of Culture and Science of the Ger
 
 ## Getting started
 
-### prepare hACP project
+### Prepare the main Project
 ```bash
-cd hACP
+cd HAPPI
 julia --project=.
 ]
 instantiate
 ```
 
-### prepare docs project
+### Prepare and Run the Tests
 ```bash
-cd hACP/docs
+cd HAPPI/test
+julia --project=.
+]
+dev ../
+instantiate
+```
+```bash
+cd HAPPI/test
+julia --project=. runtests.jl
+```
+
+### Add as Package
+```bash
+cd HAPPI
+julia --project=.
+]
+add package_name
+```
+### Prepare and Build the Documentation
+```bash
+cd HAPPI/docs
 julia --project=.
 ]
 dev ../
 add Documenter
 ```
-
 ```bash
-cd hACP/docs
+cd HAPPI/docs
 julia --project=. make.jl
-```
-
-### add package
-```bash
-cd hACP
-julia --project=.
-]
-add package_name
 ```
